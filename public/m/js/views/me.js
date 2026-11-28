@@ -2,7 +2,7 @@
 // install as app, news, desktop view, sign out – plus the news and two-factor pages.
 import { THEMES, getTheme, setTheme } from '/js/theme.js';
 import { api } from '/js/api.js';
-import { h, icon, avatar, fmtDate, toast } from '/js/dom.js';
+import { h, mount, icon, avatar, fmtDate, toast } from '/js/dom.js';
 import { t, getLang } from '/js/i18n.js';
 import { state } from '/js/state.js';
 import { coffeeBox } from '/js/coffee.js';
@@ -40,7 +40,8 @@ export function renderMe(page) {
   const mfaOn = !!state.boot?.mfa?.enabled;
   const installed = isStandalone();
 
-  page.body.replaceChildren(
+  // mount, not replaceChildren: that one would show a left-out part (null) as the text "null"
+  mount(page.body,
     h('div.m-profile',
       avatar(u, 'xl'),
       h('div.m-profile-name', u.displayName),
@@ -296,7 +297,7 @@ export async function renderMfa(page) {
           } catch (e) { toast(e.message, 'error'); start.disabled = false; }
         },
       }, icon('shield'), t('mfa.setup'));
-      page.body.replaceChildren(
+      mount(page.body,
         statusCard(false),
         st.sso === 'confirmed' ? h('div.m-alert.m-alert-info', icon('info'), h('span', t('mfa.ssoInfoConfirmed'))) : null,
         st.canSetup ? h('p.m-intro', t('m.mfa.startText')) : h('div.m-alert.m-alert-info', icon('info'), h('span', t(st.setupNeedsPasskey ? 'mfa.setupNeedsPasskey' : 'mfa.setupOnlyInternal'))),

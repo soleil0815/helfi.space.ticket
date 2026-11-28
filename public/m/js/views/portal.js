@@ -1,7 +1,7 @@
 // Portal in the phone app (users): search, "my requests" counters and the departments; per department
 // its offerings, "report something else" (fixed to that project) and its public articles.
 import { api } from '/js/api.js';
-import { h, icon } from '/js/dom.js';
+import { h, mount, icon } from '/js/dom.js';
 import { t } from '/js/i18n.js';
 import { state } from '/js/state.js';
 import { pullToRefresh } from '../ptr.js';
@@ -59,7 +59,7 @@ export async function renderPortalDepartment(page, ctx) {
   page.body.replaceChildren(skeletonList(3));
   const { department: d, offers, faq } = await api.portalDepartment(key);
   page.title(d.name);
-  page.body.replaceChildren(
+  mount(page.body,
     h('div.m-portal-dept-head', deptIcon(d), d.intro || d.description ? h('p', d.intro || d.description) : null),
     section(t('portal.whatToRequest'),
       offers.length
