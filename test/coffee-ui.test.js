@@ -59,3 +59,13 @@ test('Phone app, "Me": box for admins', { skip }, async () => {
   await p.waitForSelector('.m-coffee [data-coffee] >> text=Einen Kaffee spendieren');
   assert.deepEqual(errors, []);
 });
+
+test('Phone app, "Me" for agents: no box and no stray "null" text', { skip }, async () => {
+  const { p, errors } = await page('anna', true);
+  await p.goto(`${S.base}/m/me`);
+  await p.waitForSelector('.m-version');
+  assert.equal(await p.locator('[data-coffee]').count(), 0);
+  const text = await p.locator('main, body').first().innerText();
+  assert.doesNotMatch(text, /\bnull\b/, 'a left-out part must not appear as "null"');
+  assert.deepEqual(errors, []);
+});

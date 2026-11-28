@@ -917,7 +917,7 @@ function aiModelPicker(s, onChange) {
       const cloud = models.filter((m) => m.cloud);
       const opt = (m) => h('option', { value: m.id }, label(m));
       const known = models.some((m) => m.id === current);
-      sel.replaceChildren(
+      mount(sel,
         current ? null : h('option', { value: '', disabled: true }, t('ai.modelChoose')),
         current && !known ? h('option', { value: current }, t('ai.modelMissing', { model: current })) : null,
         local.length ? h('optgroup', { label: t('ai.modelsLocal') }, local.map(opt)) : null,
