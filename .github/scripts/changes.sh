@@ -24,7 +24,7 @@ IFS="$nl"
 set -f
 for f in $files; do
   case "$f" in
-    README.md|README.en.md|SECURITY.md|LICENSE|docs/*|*.md) ;;
+    README.md|README.de.md|README.en.md|SECURITY.md|LICENSE|docs/*|*.md) ;;
     *) code=true ;;
   esac
   case "$f" in
