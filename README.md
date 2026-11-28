@@ -2,78 +2,78 @@
 
 # Helfi.Space
 
-**Deutsch** · [English](README.en.md) · [helfi.space](https://helfi.space)
+**English** · [Deutsch](README.de.md) · [helfi.space](https://helfi.space)
 
-Ein schlankes Ticketsystem für IT-Abteilungen und Institute, auf Deutsch und Englisch. Helfi.Space läuft als ein einzelner Docker-Container mit SQLite.
+A lightweight ticket system for IT departments and institutes, in German and English. Helfi.Space runs as a single Docker container with SQLite.
 
-> **Für den eigenen Einsatz gebaut – Nutzung in eigener Verantwortung.** Ich habe Helfi.Space in erster Linie für mich selbst entwickelt, weil ich genau so ein Programm in meiner eigenen Umgebung einsetzen wollte. Ich nutze es selbst im Betrieb; Fehler fallen mir dadurch meist schnell auf und werden zügig behoben. Wenn du Helfi.Space ebenfalls einsetzen möchtest: gern – aber in eigener Verantwortung. Es gibt keine Gewährleistung und keine Haftung (Abschnitte 15 und 16 der [Lizenz](LICENSE)). Probier es zuerst in einer Testumgebung aus und leg Sicherungen an. Fehlerberichte und Verbesserungsvorschläge sind willkommen – am besten als [Issue](https://github.com/soleil0815/helfi.space.ticket/issues); Sicherheitslücken bitte nicht öffentlich, sondern wie in [SECURITY.md](SECURITY.md) beschrieben melden. Support oder feste Antwortzeiten kann ich nicht zusagen.
+> **Built for my own use – use at your own responsibility.** I built Helfi.Space primarily for myself, because I wanted exactly this kind of program for my own environment. I run it in production myself, so I usually notice bugs quickly and fix them promptly. If you would like to use Helfi.Space too: you are welcome to – at your own responsibility. There is no warranty and no liability (sections 15 and 16 of the [license](LICENSE)). Try it in a test environment first and keep backups. Bug reports and suggestions for improvement are welcome – preferably as an [issue](https://github.com/soleil0815/helfi.space.ticket/issues); please report security vulnerabilities privately, as described in [SECURITY.md](SECURITY.md). I cannot promise support or response times.
 
-![Board mit Tickets in vier Spalten](docs/images/board-de.png)
+![Board with tickets in four columns](docs/images/board-en.png)
 
-- **Active Directory** (Windows Server oder Samba AD): Anmeldung mit Windows-Konten, Rollen über AD-Gruppen (auch verschachtelt), **LDAPS-Zertifikat per Knopfdruck abrufen**
-- **Single Sign-on** über OpenID Connect: Microsoft Entra ID, ADFS, Keycloak, Authentik …
-- **E-Mail → Ticket:** Ein Postfach wird per IMAP abgerufen, neue Mails werden zu Tickets und Antworten landen im passenden Ticket. Kunden bekommen Antworten per E-Mail.
-- **Übersichtlich:** Seitenleiste mit Warteschlangen (offen, mir zugewiesen, nicht zugewiesen, wartet, kürzlich erledigt, alle) samt Live-Zahlen, Zusammenfassung je Projekt, Board mit Drag & Drop, Ticketliste mit Filtern und Seiten (50/100/250/500 pro Seite; bei einer Suche die besten 5000 Treffer), Ticketansicht mit Details, Kommentaren, internen Notizen, Anhängen und Verlauf
-- **Umzug leicht gemacht:** Import aus **Zammad**, **Znuny/OTRS**, **GLPI**, **Zendesk**, **Freshdesk**, **Jira** (Cloud, Server/Data Center) oder einer **CSV-Datei** – mit Kommentaren, internen Notizen und Anhängen; Ticketnummern bleiben erhalten, ein zweiter Lauf ergänzt nur Neues.
-- **Formatierte Antworten:** eine Werkzeugleiste über dem Kommentarfeld (Ticket, Wissensartikel, Handy) mit KI, fett/kursiv, Listen, Zitat, Code, Link, Bild, Emoji, @-Erwähnung und vorformulierten Antworten – formatiert beim Schreiben, formatiert in der Mail
-- **Screenshots einfügen:** Bilder aus der Zwischenablage mit Strg+V direkt in Kommentar, Beschreibung oder „Ticket erstellen“. In internen Notizen bleiben sie intern.
-- **IT-Service-Management nach ITIL** (alles optional): Verknüpfungen und Unteraufgaben, Auswirkung/Dringlichkeit und Major Incidents, Service Level, Probleme und bekannte Fehler, Change-Management mit Genehmigung und Kalender, Wissensdatenbank, Servicekatalog mit Formularen und Genehmigung, Geräte & Dienste, Zufriedenheitsumfrage und Kennzahlen
-- **Suche mit Treffern beim Tippen** – mit Fundstelle, Tastatursteuerung und den zuletzt geöffneten Tickets, am PC und auf dem Handy
-- **Gespeicherte Filter und eigene Warteschlangen:** Filter der Ticketliste unter einem Namen speichern – persönlich oder vom Admin für alle Bearbeiter freigegeben, in der Seitenleiste mit Anzahl, auf dem Handy als Chip
-- **Komponenten mit Zuständigkeit:** Projekte in Bereiche wie „VPN & Fernzugriff“ oder „Drucker & Scanner“ aufteilen, je mit verantwortlicher Person und Vertretung (zur Info). Neue Tickets und Mails werden über Schlagwörter oder den Absender der richtigen Komponente und dem richtigen Projekt zugeordnet; zugewiesen wird nie automatisch – mit fertigen Beispielen für IT, Haustechnik und Verwaltung
-- **Zusammenarbeit im Team:** **@-Erwähnungen** in Antworten und internen Notizen (mit Mail und Ansicht „Erwähnt mich“), Anfrage-Teilnehmer, Antwortvorlagen, **Mehrfachauswahl** (Status, Zuweisung, Kommentar oder Verknüpfung für viele Tickets auf einmal), **Verknüpfen mit Suche und Vorschlägen** (mögliche Ursachen, ähnliche Tickets)
-- **KI-Unterstützung (optional, jede Funktion einzeln schaltbar):** Zusammenfassung, Antwortvorschlag, Umformulieren, Hilfe beim Schreiben von Wissensartikeln, Erkennen der Komponente und von Duplikaten (mit Trefferquote) mit einem eigenen Modell (Ollama, LM Studio, vLLM …) oder einem beliebigen OpenAI-kompatiblen Dienst – nur Vorschläge, nichts wird automatisch verschickt
-- **Handy-App:** eigene, app-artige Oberfläche unter `/m`, als App installierbar, mit Fotos, Vorlagen, Erwähnungen und 2FA-Einrichtung
-- **Selbstregistrierung und „Kennwort vergessen“** für lokale Konten (Selbstregistrierung standardmäßig aus, „Kennwort vergessen“ standardmäßig für Benutzer-Konten), optional nur für bestimmte Domänen und mit Freigabe
-- **Automatische Abmeldung bei Inaktivität,** für Admins und Zugriffe von außen strenger einstellbar, mit „Noch da?“-Hinweis
-- **Wissensartikel mit 👍/👎-Bewertung** und Rückmeldungen, was gefehlt hat – Artikel, die eine Überarbeitung brauchen, auf einen Blick
-- **Rollen:** Administrator (darf alles und richtet alles ein) und Benutzer (sieht nur seine eigenen Anfragen). **Wer Tickets bearbeitet, steht im Projekt:** Leitung, Vertretung, Bearbeiter-Gruppe aus AD/SSO und einzelne Personen – wer nur für die Haustechnik zuständig ist, sieht keine IT-Tickets ([Projektrechte](#projektrechte)).
-- **Zwei-Faktor-Anmeldung (TOTP):** Im internen Netz reicht das Kennwort, von außen ist der Code aus einer Authenticator-App Pflicht – einstellbar je Rolle.
-- **Passkeys:** Anmelden per Face ID, Touch ID, Windows Hello oder Geräte-PIN statt Kennwort und Code – für lokale und Active-Directory-Konten, am Desktop und in der Handy-App.
-- **Lokaler Notfall-Admin:** Er wird bei der Ersteinrichtung angelegt und funktioniert auch, wenn das AD nicht erreichbar ist.
-- **Dunkelmodus:** Unten in der Seitenleiste unter *Design* zwischen *System* (Standard, folgt dem Gerät), *Hell* und *Dunkel* wählen – am Handy unter *Ich → Design*. Die Wahl gilt für das Konto auf allen Geräten, auch mit eigener Firmenfarbe.
-- **Neuigkeiten:** Nach einem Update zeigt Helfi.Space jedem einmal, was sich für ihn geändert hat; alle Versionen stehen im Benutzermenü unter *Neuigkeiten*.
-- Automatische Sicherungen täglich und vor jedem Update
+- **Active Directory** (Windows Server or Samba AD): sign in with Windows accounts, roles from AD groups (nested groups too), **fetch the LDAPS certificate with one click**
+- **Single sign-on** via OpenID Connect: Microsoft Entra ID, ADFS, Keycloak, Authentik …
+- **Email → ticket:** a mailbox is polled via IMAP, new mails become tickets and replies land in the matching ticket. Customers get answers by email.
+- **Clear and simple:** sidebar with queues (open, assigned to me, unassigned, waiting, recently resolved, all) with live counts, per-project summary, board with drag & drop, ticket list with filters and pages (50/100/250/500 per page; a search shows the best 5000 matches), ticket view with details, comments, internal notes, attachments and history
+- **Easy migration:** import from **Zammad**, **Znuny/OTRS**, **GLPI**, **Zendesk**, **Freshdesk**, **Jira** (cloud, Server/Data Center) or a **CSV file** – with comments, internal notes and attachments; ticket numbers are kept, a second run only adds what is new.
+- **Paste screenshots:** images from the clipboard with Ctrl+V right into a comment, the description or "Create ticket". In internal notes they stay internal.
+- **IT service management following ITIL** (all optional): links and subtasks, impact/urgency and major incidents, service levels, problems and known errors, change management with approval and calendar, knowledge base, service catalog with forms and approval, devices & services, satisfaction survey and key figures
+- **Search with results while typing** – with where it matched, keyboard control and recently opened tickets, on desktop and phone
+- **Saved filters and custom queues:** save the ticket list filters under a name – personal or shared by an admin with all agents, in the sidebar with a count, on phones as a chip
+- **Components with ownership:** split projects into areas such as “VPN & remote access” or “Printers & scanners”, each with a responsible person and a deputy (for information). New tickets and mails are matched to the right component and project by keywords or the sender; nothing is ever assigned automatically – with ready-made examples for IT, facilities and administration
+- **Formatted replies:** one toolbar above the comment field (ticket, knowledge articles, phone) with AI, bold/italic, lists, quote, code, link, image, emoji, @-mention and canned responses – formatted while writing, formatted in the mail
+- **Teamwork:** **@-mentions** in replies and internal notes (with email and a "Mentions me" view), request participants, reply templates, **multi-select** (status, assignment, comment or link for many tickets at once), **linking with search and suggestions** (possible causes, similar tickets)
+- **AI assistance (optional, every function can be switched on its own):** summary, reply suggestion, rewriting, help writing knowledge articles, detecting the component and duplicates (with hit rate) with your own model (Ollama, LM Studio, vLLM …) or any OpenAI-compatible service – suggestions only, nothing is sent automatically
+- **Phone app:** its own app-like interface under `/m`, installable as an app, with photos, templates, mentions and 2FA setup
+- **Self-registration and "forgot password"** for local accounts (self-registration off by default, "forgot password" on for user accounts by default), optionally only for certain domains and with approval
+- **Automatic sign-out when idle,** stricter for admins and access from outside if desired, with a "Still there?" prompt
+- **Knowledge articles with 👍/👎 rating** and feedback on what was missing – articles that need rework at a glance
+- **Roles:** administrator (may do and sets up everything) and user (only sees their own requests). **Who works on tickets is set in the project:** lead, deputy, agent group from AD/SSO and single people – someone only responsible for facilities never sees IT tickets ([Project rights](#project-rights)).
+- **Two-factor sign-in (TOTP):** on the internal network a password is enough, from outside a code from an authenticator app is required – configurable per role.
+- **Passkeys:** sign in with Face ID, Touch ID, Windows Hello or the device PIN instead of password and code – for local and Active Directory accounts, on the desktop and in the phone app.
+- **Local emergency admin:** created during first setup, works even when the AD is unreachable.
+- **Dark mode:** choose *System* (default, follows the device), *Light* or *Dark* under *Theme* at the bottom of the sidebar – on phones under *Me → Theme*. The choice is stored with the account on all devices, also with a custom brand colour.
+- **What's new:** after an update Helfi.Space shows everyone once what changed for them; all versions are listed in the user menu under *What's new*.
+- Automatic backups daily and before every update
 
-![Ticketansicht mit Kommentaren, interner Notiz und Details](docs/images/ticket-de.png)
+![Ticket view with comments, internal note and details](docs/images/ticket-en.png)
 
-**Handbuch (PDF):** [Deutsch](docs/Handbuch.pdf) · [English](docs/Manual.en.pdf) – für Benutzer, Bearbeiter und Administratoren.
+**Manual (PDF):** [English](docs/Manual.en.pdf) · [Deutsch](docs/Handbuch.pdf) – for users, agents and administrators.
 
 ---
 
 ## Installation
 
-Voraussetzung: Docker mit Compose (Linux-Server, Synology, …).
+Requirement: Docker with Compose (Linux server, Synology, …).
 
 ```sh
 mkdir helfi && cd helfi
-# docker-compose.yml, env.example und update.sh aus dem neuesten Release herunterladen
+# download docker-compose.yml, env.example and update.sh from the latest release
 cp env.example .env
-nano .env            # mindestens HELFI_BASE_URL anpassen
+nano .env            # at least set HELFI_BASE_URL
 docker compose up -d
-docker compose logs helfi   # zeigt den Einrichtungscode
+docker compose logs helfi   # shows the setup code
 ```
 
-Dann `HELFI_BASE_URL` im Browser öffnen. Der Einrichtungsassistent fragt nach dem **Einrichtungscode** aus dem Protokoll und legt den **lokalen Administrator** und das erste Projekt an. Danach geht es direkt zur AD-Einrichtung.
+Then open `HELFI_BASE_URL` in the browser. The setup wizard asks for the **setup code** from the log and creates the **local administrator** and the first project. After that it takes you straight to the AD setup.
 
-Auf dem Host liegen nur vier Dinge:
+The host only holds a few things:
 
 | | |
 |---|---|
-| `docker-compose.yml` | bleibt bei Updates in der Regel gleich |
-| `update.sh` | Update von Hand (optional, bei Container-Verwaltung nicht nötig) |
-| `.env` | deine Einstellungen (Adresse, Port, Version, PUID/PGID) |
-| `data/` | Datenbank, Anhänge, Sicherungen, Schlüsseldatei |
+| `docker-compose.yml` | usually stays the same across updates |
+| `update.sh` | manual update (optional, not needed with a container manager) |
+| `.env` | your settings (address, port, version, PUID/PGID) |
+| `data/` | database, attachments, backups, key file |
 
-**Synology:** In der `.env` `PUID`/`PGID` auf deinen Benutzer setzen (z. B. `1026`/`100`, siehe `id` per SSH), damit die Dateien in `data/` dir gehören.
+**Synology:** set `PUID`/`PGID` in `.env` to your user (e.g. `1026`/`100`, see `id` via SSH) so the files in `data/` belong to you.
 
-### HTTPS (empfohlen)
+### HTTPS (recommended)
 
-Helfi.Space selbst spricht HTTP auf Port 8080. Für den Betrieb gehört ein Reverse-Proxy mit HTTPS davor (Synology-Reverse-Proxy, Nginx Proxy Manager, Caddy, Traefik …). Danach `HELFI_BASE_URL=https://helfi.firma.local` setzen. Cookies werden dann automatisch als `Secure` markiert.
+Helfi.Space itself speaks HTTP on port 8080. In production, put a reverse proxy with HTTPS in front of it (Synology reverse proxy, Nginx Proxy Manager, Caddy, Traefik …). Then set `HELFI_BASE_URL=https://helfi.firma.local`. Cookies are then marked `Secure` automatically.
 
-Damit die Bremse gegen Kennwort-Raten die echte Client-Adresse sieht, trägst du in der `.env` die Adresse des Proxys ein, z. B. `HELFI_TRUST_PROXY=10.0.10.5`. Mehrere Angaben trennst du mit Komma, z. B. `loopback, 10.0.10.5`. Ohne diesen Eintrag glaubt Helfi.Space `X-Forwarded-For` nur vom eigenen Rechner (`loopback`), weil sich die Angabe sonst fälschen ließe. Werte wie `true` oder eine Zahl (Anzahl der Proxys) werden mit einer Warnung im Protokoll ignoriert; dann gilt ebenfalls `loopback`. Schickt ein einzeln eingetragener Proxy (Adresse, kein Bereich) eine Anfrage ohne `X-Forwarded-For`, ist das Gerät dahinter unbekannt – sie zählt dann als von außen (2FA nach der Regel für außen).
+So that the brake against password guessing sees the real client address, enter the proxy's address in `.env`, e.g. `HELFI_TRUST_PROXY=10.0.10.5`. Separate several entries with commas, e.g. `loopback, 10.0.10.5`. Without it, Helfi.Space only trusts `X-Forwarded-For` from its own host (`loopback`), because the header could otherwise be forged. Values such as `true` or a number (count of proxies) are ignored with a warning in the log; `loopback` then applies as well. If a proxy listed by its address (not a range) forwards a request without `X-Forwarded-For`, the device behind it is unknown – the request then counts as external (2FA per the external rule).
 
-Beispiel Caddy:
+Example Caddy:
 
 ```
 helfi.firma.local {
@@ -81,113 +81,113 @@ helfi.firma.local {
 }
 ```
 
-**Von `http://` auf `https://` umleiten:** Viele Proxys (z. B. der Synology-Reverse-Proxy) können für eigene Adressen nicht selbst umleiten. Das übernimmt Helfi.Space: Sobald die `https://`-Adresse aus `HELFI_BASE_URL` einmal per HTTPS über den eingetragenen Proxy (`HELFI_TRUST_PROXY`) aufgerufen wurde – unter genau diesem Namen und mit nur einem Wert in `X-Forwarded-Proto`; der Proxy muss dafür den öffentlichen Namen im `Host`-Header oder in `X-Forwarded-Host` weitergeben –, antwortet Helfi.Space auf Anfragen, die der Proxy per HTTP weiterreicht (`X-Forwarded-Proto: http`, ersatzweise `X-Forwarded-Port: 80`), mit einer dauerhaften Umleitung dorthin (301, bei Formularen 308). Das merkt es sich im Datenordner (`https-hosts.txt`); ein Proxy ganz ohne HTTPS wird so nie ins Leere umgeleitet. `HELFI_FORCE_HTTPS=1` leitet sofort um, `0` nie. Steht in `HELFI_BASE_URL` kein `https://`, eine IP-Adresse oder `localhost`, leitet Helfi.Space nie um und sendet kein HSTS. Catalytix und AssetLotse verhalten sich genauso. Das Ziel kommt nie aus der Anfrage, eine Umleitung auf fremde Seiten ist also nicht möglich. Ohne diesen Header (direkter Zugriff auf Port 8080, Docker-Healthcheck) ändert sich nichts. Dafür im Proxy eine zweite Regel für **HTTP, Port 80** auf denselben Container anlegen. Bei der Synology:
+**Redirect `http://` to `https://`:** many proxies (e.g. the Synology reverse proxy) cannot redirect custom addresses themselves. Helfi.Space does it: as soon as the `https://` address from `HELFI_BASE_URL` has been opened once over HTTPS through the configured proxy (`HELFI_TRUST_PROXY`) – under exactly that name and with a single value in `X-Forwarded-Proto`; for this the proxy must pass the public name in the `Host` header or in `X-Forwarded-Host` –, requests the proxy forwards over HTTP (`X-Forwarded-Proto: http`, or else `X-Forwarded-Port: 80`) get a permanent redirect there (301, 308 for forms). Helfi.Space remembers this in the data folder (`https-hosts.txt`); a proxy without any HTTPS is therefore never redirected into nothing. `HELFI_FORCE_HTTPS=1` redirects right away, `0` never. If `HELFI_BASE_URL` has no `https://`, or names an IP address or `localhost`, Helfi.Space never redirects and sends no HSTS. Catalytix and AssetLotse behave the same way. The target never comes from the request, so no redirect to other sites is possible. Without this header (direct access to port 8080, Docker health check) nothing changes. For this, add a second proxy rule for **HTTP, port 80** to the same container. On a Synology:
 
-1. *Systemsteuerung → Anmeldeportal → Erweitert → Reverse-Proxy → Erstellen.*
-2. Quelle: Protokoll **HTTP**, Hostname wie bei der HTTPS-Regel, Port **80**.
-3. Ziel: genau wie bei der HTTPS-Regel (Protokoll HTTP, Rechner, Port 8080). `X-Forwarded-Proto` setzt die Synology selbst.
-4. **Let's Encrypt prüfen:** Port 80 bleibt am Router offen. Danach unter *Systemsteuerung → Sicherheit → Zertifikat* das Zertifikat einmal erneuern. Klappt das nicht, die HTTP-Regel wieder löschen – das bestehende Zertifikat bleibt gültig.
+1. *Control Panel → Login Portal → Advanced → Reverse Proxy → Create.*
+2. Source: protocol **HTTP**, hostname as in the HTTPS rule, port **80**.
+3. Destination: exactly as in the HTTPS rule (protocol HTTP, host, port 8080). The Synology sets `X-Forwarded-Proto` itself.
+4. **Check Let's Encrypt:** port 80 stays open on the router. Afterwards renew the certificate once under *Control Panel → Security → Certificate*. If that fails, delete the HTTP rule again – the existing certificate stays valid.
 
-**HSTS** (`max-age` ein Jahr, nur diese Adresse – ohne Subdomains) sendet Helfi.Space nur, wenn es selbst von HTTP auf HTTPS umleiten musste, also hinter einem Proxy, der das nicht kann (z. B. Synology). Ein Proxy, der selbst umleitet (Nginx Proxy Manager mit „Force SSL“), behält seinen eigenen HSTS-Header – es entsteht nie ein zweiter, den Prüfer wie das Mozilla HTTP Observatory oder hstspreload.org als Fehler werten. `HELFI_FORCE_HTTPS=1` sendet HSTS immer, `HELFI_HSTS=off` nie. `HELFI_HSTS=preload` sendet HSTS immer (nicht erst nach einer Umleitung) und mit `includeSubDomains; preload` für die Preload-Liste der Browser – nur setzen, wenn wirklich alle Subdomains dauerhaft HTTPS sprechen. „Immer“ heißt in beiden Fällen: auf jede Anfrage, die der eingetragene Proxy als HTTPS meldet, und nur, solange die Umleitung nicht abgeschaltet ist (`HELFI_FORCE_HTTPS` nicht `0`) und `HELFI_BASE_URL` mit `https://` und einem Namen eingetragen ist (keine IP-Adresse, nicht `localhost`).
+**HSTS** (`max-age` one year, this address only – no subdomains) is sent by Helfi.Space only where it had to redirect HTTP to HTTPS itself, i.e. behind a proxy that cannot (e.g. Synology). A proxy that redirects on its own (Nginx Proxy Manager with "Force SSL") keeps its own HSTS header – there is never a second one, which checkers such as the Mozilla HTTP Observatory or hstspreload.org count as an error. `HELFI_FORCE_HTTPS=1` always sends HSTS, `HELFI_HSTS=off` never. `HELFI_HSTS=preload` always sends HSTS (not only after a redirect) and with `includeSubDomains; preload` for the browsers' preload list – only set it if really all subdomains speak HTTPS for good. In both cases "always" means: on every request the configured proxy reports as HTTPS, and only as long as the redirect is not switched off (`HELFI_FORCE_HTTPS` not `0`) and `HELFI_BASE_URL` is set with `https://` and a name (no IP address, not `localhost`).
 
 ---
 
-## Aufbau der Administration
+## Administration layout
 
-*Administration* ist nach Themen gegliedert (am Handy als Auswahlliste mit denselben Gruppen):
+*Administration* is grouped by topic (on phones as a select list with the same groups):
 
-| Gruppe | Bereiche |
+| Group | Sections |
 |---|---|
-| **Organisation** | Projekte (mit Standardprojekt), Komponenten, Benutzer |
-| **Tickets** | Allgemein (Benutzer dürfen Tickets anlegen, Startseite für Benutzer, Erinnerung an Projektverantwortliche, Zufriedenheitsumfrage), Service Level, Change, Servicekatalog, Antwortvorlagen |
-| **E-Mail** | Posteingang (Abruf, Eingangsprojekt, Absender-Regeln, Schutz vor Mail-Schleifen), Postausgang (Versand, Benachrichtigungen) |
-| **Anmeldung & Sicherheit** | Active Directory, Single Sign-on, Zwei-Faktor & Sitzungen, Registrierung |
-| **Erscheinungsbild** | Name, Sprache & Design (inkl. Anmeldeseite) |
-| **System** | KI, Import, System (Info, Sicherungen, Notfallzugang) |
+| **Organisation** | Projects (with default project), components, users |
+| **Tickets** | General (users may create tickets, start page for users, reminder to project leads, satisfaction survey), service level, change, service catalog, reply templates |
+| **Email** | Incoming (fetching, inbox project, sender rules, mail loop protection), outgoing (sending, notifications) |
+| **Sign-in & security** | Active Directory, single sign-on, two-factor & sessions, registration |
+| **Appearance** | Name, language & design (incl. sign-in page) |
+| **System** | AI, import, system (info, backups, emergency access) |
 
-Alte Adressen aus Lesezeichen (`/admin/general`, `/admin/security`, `/admin/mail`) führen an die neue Stelle.
+Old addresses from bookmarks (`/admin/general`, `/admin/security`, `/admin/mail`) lead to the new place.
 
-## Erscheinungsbild (Corporate Design)
+## Appearance (corporate design)
 
-*Administration → Erscheinungsbild → Name, Sprache & Design*:
+*Administration → Appearance → Name, language & design*:
 
-- **Logo** als PNG oder SVG (höchstens 512 KB). Es ersetzt das Logo in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. SVGs mit Skripten oder Verweisen auf fremde Inhalte werden abgelehnt. Das Logo liegt im Datenordner unter `brand/` und wird mitgesichert.
-- **Titel neben dem Logo** lässt sich ausblenden, wenn das Logo den Namen schon enthält.
-- **Hauptfarbe** für Knöpfe, Links und Markierungen. Die Seite zeigt den Kontrast zu Weiß an und warnt unter 4,5:1, weil Schrift auf Knöpfen dann schlecht lesbar ist.
-- **Kopfzeile** hell oder in der Hauptfarbe. Bei sehr hellen Farben wird die Schrift dort automatisch dunkel.
-- Eine Vorschau zeigt die Wirkung vor dem Speichern; *Auf Standard zurücksetzen* stellt alles wieder her.
+- **Logo** as PNG or SVG (512 KB at most). It replaces the logo in the header, on the sign-in page and in the browser tab. SVGs with scripts or references to external content are rejected. The logo is stored in the data folder under `brand/` and is included in backups.
+- **Title next to the logo** can be hidden if the logo already contains the name.
+- **Main colour** for buttons, links and highlights. The page shows the contrast to white and warns below 4.5:1, because text on buttons is then hard to read.
+- **Header** light or in the main colour. With very light colours the text there automatically turns dark.
+- A preview shows the effect before saving; *Reset to default* restores everything.
 
-## Anmeldeseite anpassen
+## Customizing the sign-in page
 
-*Administration → Erscheinungsbild → Name, Sprache & Design → Anmeldeseite*: eigene Überschrift (z. B. „Hilfecenter“), Begrüßungstext auf Deutsch und optional Englisch, z. B. wie man Hilfe bekommt, und eine eigene Bezeichnung für das Anmeldefeld („Windows-Anmeldename“). Nur Text: `**fett**`, Links und Mailadressen werden automatisch anklickbar, HTML wird nie ausgeführt. Eine Vorschau zeigt das Ergebnis sofort.
+*Administration → Appearance → Name, language & design → Sign-in page*: your own heading (e.g. "Help center"), welcome text in German and optionally English, e.g. how to get help, and your own label for the user name field ("Windows user name"). Text only: `**bold**`, links and email addresses become clickable, HTML is never executed. A preview shows the result right away.
 
-## KI-Unterstützung (optional)
+## AI assistance (optional)
 
-*Administration → KI* (standardmäßig aus)
+*Administration → AI* (off by default)
 
-Bearbeiter lassen sich Tickets zusammenfassen und Antworten vorschlagen, glätten, kürzen oder übersetzen. Alles ist nur ein **Vorschlag**: Nichts wird automatisch gesendet oder gespeichert, Anfragende sehen davon nichts. Einzige Ausnahme, wenn ausdrücklich so eingestellt: *Komponente erkennen* im Modus *Automatisch zuordnen*.
+Agents can have tickets summarized and replies suggested, polished, shortened or translated. Everything is only a **suggestion**: nothing is sent or saved automatically, and requesters see none of it. The only exception, if explicitly set: *detect component* in *assign automatically* mode.
 
-- **Jede OpenAI-kompatible Schnittstelle:** Ollama, LM Studio, vLLM, aber auch Cloud-Anbieter. Eingetragen werden Adresse (Ollama: `http://<host>:11434/v1`) und optional ein API-Schlüssel (verschlüsselt gespeichert, nur an diese Adresse geschickt). **Die installierten Modelle werden automatisch abgerufen** und stehen in einer Auswahlliste – bei Ollama mit Parameterzahl, Quantisierung und Größe, Cloud-Modelle in einer eigenen Gruppe; Embedding-Modelle (können nicht antworten) sind ausgeblendet. Liefert ein Server keine Liste, lässt sich der Name über *Anderes Modell eingeben …* frei eintragen. *Testen* prüft die Verbindung.
-- **Empfehlung für den Echtbetrieb: selbst hosten.** Mit einem Modell im eigenen Netz verlassen Ticketinhalte das Haus nicht. Für brauchbares Deutsch eignen sich Modelle ab etwa 8–14 Mrd. Parametern (z. B. Qwen3, Mistral, gpt-oss:20b); mit Grafikkarte kommen Antworten in Sekunden. Cloud-Modelle (auch Ollamas `…-cloud`-Modelle) schicken Namen, Beschreibungen und Antworten zum Anbieter – die Einstellungsseite weist darauf hin; ob das zulässig ist, ist eine Datenschutzfrage.
-- **Was die KI bekommt:** Titel, Beschreibung und öffentliche Kommentare (neueste zuerst, gekürzt auf eine einstellbare Länge). Interne Notizen nur, wenn eingeschaltet; Anhänge nie. Das Protokoll enthält nur Ticketnummer, Aufgabe, Modell und Dauer – keine Inhalte.
-- **Reasoning-Modelle** (z. B. gpt-oss): Das „Nachdenken“ ist auf *niedrig* gestellt (schneller) und wird aus der Antwort entfernt.
-- Nur der Server spricht das Modell an; der Browser lädt weiterhin nichts von außen. Pro Bearbeiter sind die Aufrufe begrenzt.
-- **Wissensartikel** (Funktion standardmäßig an): Im Artikel-Editor ist *KI* der erste Knopf. Er wirkt auf die Markierung oder den ganzen Artikel und lässt die Formatierung stehen – glätten, kürzen, Schritt-für-Schritt-Anleitung aus Stichpunkten, übersetzen, Titel und Kategorie vorschlagen. Bei einem Artikel aus einem Ticket schreibt die KI auf Wunsch einen Entwurf (Problem – Ursache – Lösung) ohne persönliche Angaben. *Rückgängig* holt den vorherigen Text zurück.
-- **Funktionen einzeln schalten:** *Zusammenfassung*, *Antwortvorschlag* und *Umformulieren* und *Wissensartikel* (standardmäßig an) sowie *Komponente erkennen* und *Duplikate erkennen* (standardmäßig aus). Ausgeschaltete Funktionen erscheinen nirgends.
-- **Komponente erkennen:** Für neue Tickets, bei denen keine [Komponenten](#komponenten)-Regel passt, wählt die KI im Hintergrund aus der Liste der Komponenten (mit Beschreibung und Schlagwörtern) – oder meldet „passt nicht“. Zwei Arten:
-  - *Vorschlagen* (Standard): Im Ticket steht „KI schlägt vor: VPN & Fernzugriff – Übernehmen / Verwerfen“ (Handy: unter *Alle Details*). Übernehmen setzt die Komponente und gibt das Ticket wie die Regeln an die verantwortliche Person.
-  - *Automatisch zuordnen*: Die Komponente wird direkt gesetzt; im Verlauf steht „von KI“ mit dem Modell.
-  - Die **Trefferquote** steht auf der KI-Seite, z. B. „87 % (52 von 60 übernommen)“: übernommene und automatisch gesetzte, die niemand geändert hat, gegen korrigierte und verworfene.
-  - Mit einem Cloud-Modell gehen dafür Titel und Beschreibung jedes neuen Tickets ohne Regel-Treffer an den Anbieter – die Seite weist darauf hin.
-- **Duplikate erkennen** (standardmäßig aus): Für ein neues Ticket sucht Helfi.Space zuerst ohne KI per Volltext ähnliche **offene** Tickets desselben Projekts aus den letzten 30 Tagen (höchstens 8). Nur wenn es welche gibt, prüft die KI, ob das neue Ticket dasselbe Problem meldet. Bearbeiter sehen dann im Ticket „Mögliches Duplikat von IT-12 – Begründung“ mit **Als Duplikat schließen** (öffnet den Dialog mit eingetragenem Original) und **Kein Duplikat** – auch auf dem Handy. Geschlossen wird nie automatisch; Kunden sehen den Hinweis nicht, und er nennt nur Tickets, die der Betrachter selbst öffnen darf. Die Trefferquote steht auf der KI-Seite. Mit einem Cloud-Modell gehen dafür Titel und Beschreibung des neuen Tickets und der bis zu 8 möglichen Originale (je die ersten 1500 Zeichen) an den Anbieter.
+- **Any OpenAI-compatible API:** Ollama, LM Studio, vLLM, but also cloud providers. Enter the address (Ollama: `http://<host>:11434/v1`) and optionally an API key (stored encrypted, only sent to this address). **The installed models are fetched automatically** and offered in a list – for Ollama with parameter count, quantisation and size, cloud models in a group of their own; embedding models (they cannot answer) are hidden. If a server provides no list, enter the name via *Other model …*. *Test* checks the connection.
+- **Recommended for production: self-host.** With a model in your own network, ticket content does not leave the house. Models from about 8–14 billion parameters (e.g. Qwen3, Mistral, gpt-oss:20b) give usable results; with a GPU, answers come in seconds. Cloud models (including Ollama's `…-cloud` models) send names, descriptions and replies to the provider – the settings page points this out; whether that is permitted is a data protection question.
+- **What the AI gets:** title, description and public comments (newest first, shortened to a configurable length). Internal notes only if switched on; attachments never. The log only contains ticket key, task, model and duration – no content.
+- **Reasoning models** (e.g. gpt-oss): reasoning is set to *low* (faster) and removed from the answer.
+- Only the server talks to the model; the browser still loads nothing from outside. Calls are limited per agent.
+- **Knowledge articles** (function on by default): in the article editor *AI* is the first button. It works on the selection or the whole article and keeps the formatting – polish, shorten, step-by-step guide from notes, translate, suggest title and category. For an article from a ticket the AI writes a draft on request (problem – cause – solution) without personal data. *Undo* brings back the previous text.
+- **Switch functions one by one:** *summary*, *reply suggestion* and *rewrite* and *knowledge articles* (on by default) and *detect component* and *detect duplicates* (off by default). Functions that are off do not appear anywhere.
+- **Detect component:** for new tickets that no [component](#components) rule matches, the AI picks from the list of components (with description and keywords) in the background – or reports “none fits”. Two modes:
+  - *Suggest* (default): the ticket shows “AI suggests: VPN & remote access – Accept / Dismiss” (phone: under *All details*). Accepting sets the component and gives the ticket to the responsible person like the rules do.
+  - *Assign automatically*: the component is set directly; the history says “by AI” with the model.
+  - The **hit rate** is shown on the AI page, e.g. “87 % (52 of 60 accepted)”: accepted ones and automatic ones nobody changed, against corrected and dismissed ones.
+  - With a cloud model, the title and description of every new ticket without a rule match go to the provider for this – the page points it out.
+- **Detect duplicates** (off by default): for a new ticket, Helfi.Space first searches similar **open** tickets of the same project from the last 30 days by full text, without AI (at most 8). Only if there are any does the AI check whether the new ticket reports the same problem. Agents then see “Possible duplicate of IT-12 – reason” in the ticket with **Close as duplicate** (opens the dialog with the original filled in) and **Not a duplicate** – also on phones. Nothing is ever closed automatically; customers do not see the hint, and it only names tickets the viewer may open. The hit rate is shown on the AI page. With a cloud model, the title and description of the new ticket and of up to 8 possible originals (the first 1500 characters each) go to the provider for this.
 
-## Selbstregistrierung und Kennwort vergessen
+## Self-registration and forgotten passwords
 
-*Administration → Anmeldung & Sicherheit → Registrierung* (Registrierung standardmäßig aus)
+*Administration → Sign-in & security → Registration* (registration is off by default)
 
-Ohne AD oder SSO schreiben Externe einfach eine Mail und werden als E-Mail-Kontakt geführt; anmelden können sie sich damit nicht. Mit **Selbstregistrierung** legen sie sich über „Konto erstellen“ auf der Anmeldeseite selbst ein lokales Konto an (Rolle „Benutzer“) und sehen ihre Anfragen dann auch im Browser.
+Without AD or SSO, external people simply send an email and are kept as an email contact; they cannot sign in with it. With **self-registration** they create a local account themselves via "Create account" on the sign-in page (role "User") and then also see their requests in the browser.
 
-- **Bestätigung per Link:** Name, E-Mail-Adresse und Kennwort eingeben, dann kommt ein Link (24 Stunden gültig). Erst danach entsteht das Konto. Gibt es zur Adresse schon einen E-Mail-Kontakt, wird er zum Konto, mit allen bisherigen Anfragen. Unbestätigte Registrierungen verfallen von selbst.
-- **Anmeldung** mit der E-Mail-Adresse als Benutzername. Die Adresse lässt sich danach nur von einem Admin ändern.
-- **Erlaubte Mail-Domains** (optional, Subdomains eingeschlossen) und **Freigabe durch einen Admin** (optional: Admins bekommen eine Mail und geben das Konto unter *Benutzer* frei; die Person wird benachrichtigt).
-- **Kennwort vergessen:** Link per Mail, 60 Minuten gültig und nur einmal nutzbar; danach sind alle Sitzungen beendet. Standardmäßig für lokale Konten mit der Rolle „Benutzer“, die in keinem Projekt mitarbeiten (Leitung, Vertretung und Bearbeiter eines Projekts bekommen dann keinen Link), wahlweise für alle lokalen Konten oder aus. Der Link erscheint nur, wenn es solche Konten gibt. Konten aus AD oder SSO ändern ihr Kennwort dort; die Zwei-Faktor-Anmeldung bleibt bestehen.
-- **Neue E-Mail-Adresse im Profil** (andere lokale Konten): mit dem aktuellen Kennwort eintragen, dann kommt ein Link an die neue Adresse (24 Stunden gültig, nur einmal nutzbar). Erst wenn er geöffnet wird, gilt sie – vorher bleibt die alte, und Mails von der neuen Adresse werden niemandem zugeordnet; die alte Adresse erfährt per Mail davon. Ist die neue Adresse schon als E-Mail-Kontakt bekannt, gehen dessen Tickets dann ans Konto über. Ohne Mailversand ändert ein Admin die Adresse.
-- **Voraussetzung** ist der E-Mail-Versand. Die Seite sagt nie, ob eine Adresse schon bekannt ist (die Person erfährt es per Mail). Anfragen pro IP und Adresse sind begrenzt, ein unsichtbares Feld hält einfache Bots ab; ein Captcha gibt es nicht, weil dafür etwas aus dem Internet geladen werden müsste.
-- **Zwei-Faktor:** Ist 2FA von außen für alle Pflicht, die Ersteinrichtung aber nur im Firmennetz erlaubt, könnten sich Externe nie anmelden. Die Einstellungsseite weist darauf hin.
+- **Confirmation link:** enter name, email address and password, then a link arrives (valid for 24 hours). Only then is the account created. If there already is an email contact for the address, it becomes the account, with all previous requests. Unconfirmed registrations expire on their own.
+- **Sign-in** with the email address as user name. Afterwards only an admin can change the address.
+- **Allowed mail domains** (optional, subdomains included) and **approval by an admin** (optional: admins get an email and approve the account under *Users*; the person is notified).
+- **Forgot password:** link by email, valid for 60 minutes and usable once; afterwards all sessions are ended. By default for local accounts with the role "User" that do not work on any project (lead, deputy and agents of a project then get no link), optionally for all local accounts or off. The link only appears if such accounts exist. Accounts from AD or SSO change their password there; two-factor sign-in stays in place.
+- **New email address in the profile** (other local accounts): enter it with the current password, then a link goes to the new address (valid for 24 hours, usable once). It only applies once the link is opened – until then the old one stays and mails from the new address are assigned to nobody; the old address is told by email. If the new address is already known as an email contact, its tickets then move to the account. Without outgoing mail an admin changes the address.
+- **Requires** outgoing mail. The page never says whether an address is already known (the person learns it by email). Requests per IP and address are limited, an invisible field keeps simple bots away; there is no captcha because it would have to load something from the internet.
+- **Two-factor:** if 2FA is required for everyone from outside but enrollment is only allowed inside the company network, external people could never sign in. The settings page points this out.
 
-## Active Directory einrichten
+## Setting up Active Directory
 
 *Administration → Active Directory*
 
-1. **Domänencontroller** eintragen, und zwar mit dem Namen, der im Zertifikat steht (z. B. `dc01.firma.local`). Verschlüsselung: **LDAPS (636)** oder **StartTLS (389)**.
-2. **Zertifikat abrufen** holt das Zertifikat direkt vom DC und zeigt den SHA-256-Fingerabdruck. Vergleiche ihn mit dem am Server und klicke dann **Zertifikat übernehmen**.
-   - Windows: `certlm.msc` → Eigene Zertifikate → Zertifikat des DCs → Details → Fingerabdruck (SHA-256 über PowerShell: `Get-ChildItem Cert:\LocalMachine\My | Format-List Subject, @{n='SHA256';e={$_.GetCertHashString('SHA256')}}`)
+1. Enter the **domain controller** using the name in its certificate (e.g. `dc01.firma.local`). Encryption: **LDAPS (636)** or **StartTLS (389)**.
+2. **Fetch certificate** retrieves the certificate directly from the DC and shows the SHA-256 fingerprint. Compare it with the one on the server, then click **Accept certificate**.
+   - Windows: `certlm.msc` → Personal → Certificates → the DC's certificate → Details → Thumbprint (SHA-256 via PowerShell: `Get-ChildItem Cert:\LocalMachine\My | Format-List Subject, @{n='SHA256';e={$_.GetCertHashString('SHA256')}}`)
    - Samba: `openssl x509 -in /var/lib/samba/private/tls/cert.pem -noout -fingerprint -sha256`
-3. **Dienstkonto** eintragen, z. B. `svc-helfi@firma.local` (normales Domänenkonto, keine besonderen Rechte nötig). Ohne Dienstkonto sucht Helfi.Space mit dem Konto, das sich gerade anmeldet, und prüft das Kennwort danach noch einmal am gefundenen Konto (so führt der UPN eines anderen Kontos nie zur falschen Anmeldung).
-4. **Admin-Gruppe** eintragen, z. B. `Helfi-Admins` (Prä-Windows-2000-Name (sAMAccountName) einer **Sicherheitsgruppe** oder vollständiger DN – Anzeigename, cn und Verteilergruppen zählen nicht; ein Name wird in der ganzen Domäne gesucht, die Gruppe darf also in einer anderen OU liegen als die Benutzer). Verschachtelte Gruppen werden berücksichtigt. Optional lässt sich über eine Gruppe „Zugelassene Benutzer“ einschränken, wer sich überhaupt anmelden darf (Admins und Mitglieder einer Projektgruppe dürfen immer). Wer welche Tickets bearbeitet, legst du im jeweiligen Projekt fest ([Projektrechte](#projektrechte)). Ist ein Gruppenname mehrdeutig, wird keine Rolle vergeben und das Protokoll meldet es – dann den vollständigen DN eintragen. Das gilt genauso für die Gruppe „Zugelassene Benutzer“ und die Bearbeiter-Gruppen der Projekte.
-5. **Verbindung testen**, am besten mit einer Testanmeldung. Ist der Base-DN leer, wird er dabei aus dem AD übernommen. Gibt es eine Microsoft-Zertifizierungsstelle (AD CS), findet der Test sie und bietet an, sie mit zu übernehmen. Dann bleiben auch erneuerte DC-Zertifikate automatisch gültig.
-6. **AD-Anmeldung aktivieren** und speichern.
+3. Enter a **service account**, e.g. `svc-helfi@firma.local` (a normal domain account, no special rights needed). Without a service account, Helfi.Space searches with the account that is signing in and then checks the password once more against the found account (so another account's UPN never leads to the wrong sign-in).
+4. Enter the **admin group**, e.g. `Helfi-Admins` (pre-Windows 2000 name (sAMAccountName) of a **security group** or full DN – display name, cn and distribution groups do not count; a name is searched in the whole domain, so the group may live in a different OU than the users). Nested groups are taken into account. Optionally, an "allowed users" group restricts who may sign in at all (admins and members of a project group always may). Who works on which tickets is set in each project ([Project rights](#project-rights)). If a group name is ambiguous, no role is assigned and the log says so – enter the full DN in that case. The same applies to the "allowed users" group and the projects' agent groups.
+5. **Test connection**, ideally with a test sign-in. If the base DN is empty, it is taken from the AD. If there is a Microsoft certification authority (AD CS), the test finds it and offers to accept it too. Renewed DC certificates then stay valid automatically.
+6. **Enable AD sign-in** and save.
 
-Angemeldet wird mit `m.muster`, `FIRMA\m.muster` oder `m.muster@firma.local`. Benutzer werden bei der ersten Anmeldung angelegt. Ihre Rolle ergibt sich bei jeder Anmeldung aus den Gruppen, außer ein Admin hat sie unter *Benutzer* mit „Rolle fest“ gesperrt. Ändert ein Admin die Rolle von Hand, wird sie automatisch gesperrt. Zusätzlich kann jedes Projekt eine eigene **Bearbeiter-Gruppe** haben (siehe [Projektrechte](#projektrechte)); *Verbindung testen* zeigt auch diese Gruppen und bei der Testanmeldung die Projekte der Person.
+Users sign in with `m.muster`, `FIRMA\m.muster` or `m.muster@firma.local`. Users are created on their first sign-in. Their role follows from their groups at every sign-in, unless an admin has locked it under *Users* with "fixed role". If an admin changes a role by hand, it is locked automatically. In addition every project can have an **agent group** of its own (see [Project rights](#project-rights)); *Test connection* also shows these groups and, with a test sign-in, the person's projects.
 
-**Gut zu wissen**
+**Good to know**
 
-- Ein Windows-DC bietet LDAPS nur an, wenn er ein Zertifikat hat (AD CS oder manuell installiert, siehe [Domäne ohne LDAPS](#domäne-ohne-ldaps)). Samba AD erzeugt beim Einrichten selbst eines.
-- Täglich prüft Helfi.Space, ob das hinterlegte Zertifikat noch passt und ob es bald abläuft. Probleme erscheinen als Hinweis für Admins. Nach einer Erneuerung am DC genügt erneut **Zertifikat abrufen**.
-- **Teilnehmer aus dem AD vorschlagen** (Standard: an, braucht das Dienstkonto): siehe [Anfrage-Teilnehmer](#anfrage-teilnehmer).
-- Lokale Konten haben Vorrang: Gibt es ein lokales Konto mit demselben Namen wie ein AD-Konto, gilt das lokale.
-- Ist das AD nicht erreichbar, können sich lokale Konten (der Notfall-Admin) weiterhin anmelden.
+- A Windows DC only offers LDAPS if it has a certificate (AD CS or installed manually, see [Domain without LDAPS](#domain-without-ldaps)). Samba AD creates one itself during provisioning.
+- Every day Helfi.Space checks whether the stored certificate still matches and whether it expires soon. Problems appear as a notice for admins. After a renewal on the DC, simply **fetch the certificate** again.
+- **Suggest participants from AD** (default: on, requires the service account): see [Request participants](#request-participants).
+- Local accounts take precedence: if a local account has the same name as an AD account, the local one wins.
+- If the AD is unreachable, local accounts (the emergency admin) can still sign in.
 
-### Domäne ohne LDAPS
+### Domain without LDAPS
 
-Helfi.Space meldet per **LDAP-Bind** an (Benutzername und Kennwort gehen an den DC, der sie prüft) – kein NTLM, kein Kerberos, kein Computerkonto in der Domäne. Das geht mit jedem Active Directory (Windows Server 2003 bis 2025) und mit Samba AD. Unterschiedlich ist nur, ob der DC unverschlüsselte Anmeldungen zulässt:
+Helfi.Space signs in with an **LDAP bind** (user name and password go to the DC, which checks them) – no NTLM, no Kerberos, no computer account in the domain. This works with every Active Directory (Windows Server 2003 to 2025) and with Samba AD. The only difference is whether the DC accepts unencrypted sign-ins:
 
-| | ältere Windows-DCs | Windows Server 2025, gehärtete Domänen | Samba AD |
+| | older Windows DCs | Windows Server 2025, hardened domains | Samba AD |
 |---|---|---|---|
-| **LDAPS / StartTLS** | geht | geht | geht |
-| **Keine** (Port 389) | geht meist | oft abgelehnt („LDAP-Signatur erforderlich“) | abgelehnt (Standard) |
+| **LDAPS / StartTLS** | works | works | works |
+| **None** (port 389) | usually works | often refused (“LDAP signing required”) | refused (default) |
 
-„Kein LDAPS“ heißt fast immer: Der DC hat kein Zertifikat. Eine eigene Zertifizierungsstelle ist nicht nötig – ein selbst ausgestelltes Zertifikat reicht, Helfi.Space vertraut mit *Abgerufenes Zertifikat* genau diesem einen. Auf dem Windows-DC in einer PowerShell als Administrator:
+“No LDAPS” almost always means: the DC has no certificate. You do not need your own certificate authority – a self-signed certificate is enough, with *Fetched certificate* Helfi.Space trusts exactly that one. On the Windows DC, in PowerShell as administrator:
 
 ```powershell
 New-SelfSignedCertificate -DnsName "dc01.firma.local" `
@@ -196,754 +196,753 @@ New-SelfSignedCertificate -DnsName "dc01.firma.local" `
   -NotAfter (Get-Date).AddYears(5)
 ```
 
-Danach in Helfi.Space **LDAPS** oder **StartTLS** wählen, *Zertifikat abrufen*, Fingerabdruck vergleichen, übernehmen und testen. Wird das Zertifikat erneuert, meldet das die tägliche Prüfung – dann einmal neu abrufen.
+Then choose **LDAPS** or **StartTLS** in Helfi.Space, *Fetch certificate*, compare the fingerprint, accept and test. If the certificate is renewed, the daily check reports it – then fetch it once more.
 
-**Ganz ohne Verschlüsselung** (Einstellung *Keine*) geht es auch, solange der DC es zulässt (Windows: Richtlinie *Domänencontroller: Signaturanforderungen für LDAP-Server* auf „Keine“; Samba: `ldap server require strong auth = no`). Dann gehen aber alle Kennwörter im Klartext durchs Netz – nur zum Testen oder in einem abgeschotteten Netz.
+**Without any encryption** (setting *None*) it also works as long as the DC allows it (Windows: policy *Domain controller: LDAP server signing requirements* set to “None”; Samba: `ldap server require strong auth = no`). But then all passwords travel through the network in plain text – only for testing or in an isolated network.
 
-## Zwei-Faktor-Anmeldung (2FA)
+## Two-factor sign-in (2FA)
 
-*Administration → Anmeldung & Sicherheit → Zwei-Faktor & Sitzungen*
+*Administration → Sign-in & security → Two-factor & sessions*
 
-Standard: **Im internen Netz reicht das Kennwort, von außen ist ein zweiter Faktor Pflicht.** Das ist ein 6-stelliger Code aus einer Authenticator-App wie Microsoft Authenticator, Google Authenticator, Aegis oder 2FAS. Die Pflicht lässt sich getrennt nach Rolle einstellen:
+Default: **on the internal network a password is enough, from outside a second factor is required.** That is a 6-digit code from an authenticator app such as Microsoft Authenticator, Google Authenticator, Aegis or 2FAS. The requirement can be set separately per role:
 
-| Einstellung | Auswahl |
+| Setting | Options |
 |---|---|
-| Pflicht bei Anmeldung von außen | alle Benutzer (Standard) · Bearbeiter und Administratoren · nur Administratoren · niemand |
-| Im internen Netz | keine Zwei-Faktor-Abfrage (Standard) · nur Administratoren · Bearbeiter und Administratoren · alle Benutzer |
+| Required when signing in from outside | all users (default) · agents and administrators · administrators only · nobody |
+| Inside the internal network | no two-factor prompt (default) · administrators only · agents and administrators · all users |
 
-Beispiel: Kunden ohne Code, Bearbeiter von außen mit Code, Administratoren immer mit Code. Wer vorher „immer“ oder „nie“ eingestellt hatte, behält das Verhalten.
+Example: customers without a code, agents with a code from outside, administrators always with a code. Installations that had "always" or "never" set keep that behaviour.
 
-- **Zugriffe vom Server selbst** (127.0.0.1) gelten nicht automatisch als intern. Ein Reverse-Proxy auf demselben Rechner muss X-Forwarded-For setzen, sonst sähe jeder Zugriff wie vom Server selbst aus. Zum Testen lässt sich `127.0.0.1` in die Liste eintragen.
-- **Interne Netze** stehen in den Einstellungen, eine Angabe pro Zeile (Standard: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`). Die Vorgabe deckt alle privaten Bereiche ab, auch Docker-Netze und ein Gäste-WLAN. Am besten auf die echten Firmennetze eingrenzen, z. B. `10.0.10.0/24`. Die Seite zeigt an, wie deine aktuelle Adresse erkannt wird.
-- **Eigener Internetanschluss:** Ruft ein Rechner im Firmennetz Helfi.Space über die öffentliche Adresse auf, kommt er oft mit der öffentlichen IP des eigenen Anschlusses an (Hairpin-NAT). Diese IP oder einen DynDNS-Namen (z. B. `203.0.113.10` oder `helfi.dyndns.example`) dort eintragen, dann gelten solche Zugriffe als intern. Namen werden alle 5 Minuten neu aufgelöst; ist DNS kurz nicht erreichbar, gilt die zuletzt bekannte Adresse weiter. Achtung: Hängt ein Gäste-WLAN am selben Anschluss, gelten auch Gäste als intern.
-- **Hinter einem Reverse-Proxy** muss dessen Adresse in `HELFI_TRUST_PROXY` stehen. Sonst sieht Helfi.Space nur den Proxy und behandelt jeden Zugriff sicherheitshalber als extern. Admins bekommen dann einen Hinweis.
-- **Einrichten:** Jeder richtet 2FA unter *Profil → Zwei-Faktor-Anmeldung* ein: QR-Code scannen, Code eingeben, 10 Wiederherstellungscodes sichern. Aus Sicherheitsgründen geht die Ersteinrichtung nur im internen Netz, und zwar in jedem Modus. Ausnahme: nach einer SSO-Anmeldung, deren zweiten Faktor der Identitätsanbieter geprüft hat („SSO-Anmeldungen gelten als zweiter Faktor“). Ist 2FA schon eingerichtet, lässt sie sich nur mit gültigem Code abschalten und dann neu einrichten (z. B. neues Handy). So kann niemand mit einem erbeuteten Kennwort von außen seinen eigenen zweiten Faktor hinterlegen. Wer nur von außen arbeitet, für den lässt sich unter *Zwei-Faktor & Sitzungen* die „Ersteinrichtung auch von außen“ erlauben.
-- **Sitzungen:** Wer sich im Büro ohne Code angemeldet hat und denselben Browser später von zu Hause nutzt, muss sich dort neu mit Code anmelden. Spätestens 30 Tage nach der Anmeldung endet jede Sitzung, auch bei ständiger Nutzung.
-- **Automatische Abmeldung** (*Administration → Anmeldung & Sicherheit → Zwei-Faktor & Sitzungen*): Wer eine Weile nichts tut (keine Klicks, keine Eingaben), wird abgemeldet – für alle nach `HELFI_SESSION_HOURS` (Standard 12 Stunden) oder dem dort eingestellten Wert, für Admins standardmäßig nach 60 Minuten, optional kürzer für Zugriffe von außerhalb des Firmennetzes; es gilt die kürzeste passende Frist. Zwei Minuten vorher fragt Helfi „Noch da?“. Solange jemand arbeitet, auch beim Tippen einer langen Antwort, läuft die Sitzung weiter. Optional endet die Anmeldung mit dem Schließen des Browsers.
-- **Handy verloren:** Mit einem Wiederherstellungscode anmelden. Alternativ setzt ein Admin unter *Benutzer → 2FA zurücksetzen* die 2FA zurück, und die Person richtet sie im Büro neu ein.
-- **Gilt für** lokale Konten und Active-Directory-Anmeldungen. Bei **SSO** regelt *Zwei-Faktor & Sitzungen → SSO-Anmeldung als zweiter Faktor*, ob die Anmeldung beim Identitätsanbieter reicht:
-  - **Nur wenn der Anbieter eine MFA meldet** (Standard): Das Token muss eine Mehrfaktor-Anmeldung belegen, also `amr` mit z. B. `mfa`, `otp` oder `hwk` (Entra ID: `mfa`), oder einen der unter *Single Sign-on → acr-Werte für MFA* eingetragenen `acr`-Werte (z. B. Keycloak-Stufe `2`). Sonst fragt Helfi.Space seinen eigenen Code ab.
-  - **Immer** oder **Nie** (dann immer zusätzlich der eigene Code).
-  - Installationen mit aktivem SSO behalten beim Update ihr bisheriges Verhalten („Immer“); unter *Zwei-Faktor & Sitzungen* steht dann ein Hinweis mit der Empfehlung.
-- Docker-Hinweis: Bei manchen Docker-Setups kommen alle Zugriffe scheinbar vom Docker-Gateway, z. B. bei rootless Docker oder IPv6. Diese Adresse gilt deshalb nur als intern, wenn sie einzeln eingetragen ist.
+- **Requests from the server itself** (127.0.0.1) do not count as internal automatically. A reverse proxy on the same host must set X-Forwarded-For, otherwise every request would look like it came from the server itself. For testing, `127.0.0.1` can be added to the list.
+- **Internal networks** are listed in the settings, one entry per line (default: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`). The default covers all private ranges, including Docker networks and a guest Wi-Fi. Best narrow it down to the real company networks, e.g. `10.0.10.0/24`. The page shows how your current address is classified.
+- **Own internet connection:** when a computer inside the company opens Helfi.Space via its public address, it often arrives with the public IP of your own connection (hairpin NAT). Enter that IP or a DynDNS name (e.g. `203.0.113.10` or `helfi.dyndns.example`) and such requests count as internal. Names are resolved again every 5 minutes; if DNS is briefly unreachable, the last known address keeps counting. Caution: if a guest Wi-Fi uses the same connection, guests count as internal too.
+- **Behind a reverse proxy** its address must be in `HELFI_TRUST_PROXY`. Otherwise Helfi.Space only sees the proxy and, to be safe, treats every request as external. Admins then get a notice.
+- **Setup:** everyone sets up 2FA under *Profile → Two-factor sign-in*: scan the QR code, enter a code, save 10 recovery codes. For security, first-time setup only works on the internal network, in every mode. Exception: after an SSO sign-in whose second factor was checked by the identity provider ("SSO sign-ins count as second factor"). Once 2FA is set up, it can only be turned off with a valid code and then set up again (e.g. new phone). This way nobody with a stolen password can register their own second factor from outside. For people who only work remotely, *Two-factor & sessions* can allow "first-time setup from outside too".
+- **Sessions:** if you signed in at the office without a code and later use the same browser from home, you have to sign in again with a code there. Every session ends at the latest 30 days after sign-in, even with constant use.
+- **Automatic sign-out** (*Administration → Sign-in & security → Two-factor & sessions*): whoever does nothing for a while (no clicks, no typing) is signed out – everyone after `HELFI_SESSION_HOURS` (default 12 hours) or the value set there, admins after 60 minutes by default, optionally shorter for access from outside the company network; the shortest applicable period counts. Two minutes before, Helfi asks "Still there?". As long as someone works, including typing a long reply, the session continues. Optionally the sign-in ends when the browser is closed.
+- **Lost phone:** sign in with a recovery code. Alternatively, an admin resets 2FA under *Users → Reset 2FA*, and the person sets it up again at the office.
+- **Applies to** local accounts and Active Directory sign-ins. For **SSO**, *Two-factor & sessions → SSO sign-in as second factor* decides whether the sign-in at the identity provider is enough:
+  - **Only if the provider reports MFA** (default): the token must show a multi-factor sign-in, i.e. `amr` with e.g. `mfa`, `otp` or `hwk` (Entra ID: `mfa`), or one of the `acr` values entered under *Single sign-on → acr values for MFA* (e.g. Keycloak level `2`). Otherwise Helfi.Space asks for its own code.
+  - **Always** or **Never** (then always its own code as well).
+  - Installations with SSO enabled keep their previous behaviour (“Always”) on update; *Two-factor & sessions* then shows a notice with the recommendation.
+- Docker note: with some Docker setups all requests seem to come from the Docker gateway, e.g. with rootless Docker or IPv6. That address therefore only counts as internal if it is listed on its own.
 
-![Einstellungen zur Zwei-Faktor-Anmeldung](docs/images/2fa-de.png)
+![Two-factor sign-in settings](docs/images/2fa-en.png)
 
 ## Passkeys
 
-*Administration → Anmeldung & Sicherheit → Zwei-Faktor & Sitzungen → Passkeys* (standardmäßig an)
-
-Mit einem Passkey meldet man sich per Face ID, Touch ID, Windows Hello oder Geräte-PIN an – ohne Kennwort und ohne Code. Ein Passkey zählt als Zwei-Faktor-Anmeldung (Gerät plus Gesicht, Finger oder PIN), auch von außen. Gespeichert wird nur der öffentliche Schlüssel; auf iPhone/Mac liegt der Passkey im iCloud-Schlüsselbund, auf Android im Google-Passwortmanager.
-
-- **Einrichten:** Jeder unter *Profil → Passkeys* bzw. in der Handy-App unter *Ich → Passkeys*. Den ersten Passkey nur dort, wo auch 2FA eingerichtet werden darf (Firmennetz, „Ersteinrichtung auch von außen“ oder nach einer Anmeldung mit zweitem Faktor) – sonst könnte jemand mit erbeutetem Kennwort von außen seinen eigenen Passkey hinterlegen. Hat das Konto schon einen zweiten Faktor (Authenticator-App oder Passkey), kommt ein weiterer Passkey – oder die App – nur mit diesem Faktor dazu, auch im Firmennetz: Konten mit App bestätigen sich im Profil einmal mit dem aktuellen Code, Konten mit Passkey melden sich mit dem Passkey an. Wer nur das Kennwort kennt, kann so keinen eigenen Faktor danebenlegen.
-- **Anmelden:** Knopf *Mit Passkey anmelden* auf der Anmeldeseite, oder der Browser schlägt den Passkey direkt im Feld „Benutzername“ vor.
-- **Bestätigen statt Code:** Wurde statt des Passkeys das gespeicherte Kennwort eingesetzt (Handy und Browser bieten oft beides an), steht bei der Code-Abfrage *Mit Passkey bestätigen* – nur mit einem Passkey desselben Kontos; das gilt auch, wenn die Authenticator-App noch nicht eingerichtet ist.
-- **Hinweis auf der Startseite:** Wer noch keinen Passkey hat, sieht nach der Anmeldung oben auf der Startseite (und im ersten Reiter der Handy-App) *Schneller anmelden – mit Passkey* mit *Passkey einrichten*, *Später* (14 Tage) und *Nicht mehr fragen* – nur wo das Anlegen direkt geht. Abschaltbar über *Auf Passkeys hinweisen*.
-- **Adresse:** Passkeys gehören zum Namen aus `HELFI_BASE_URL` und brauchen HTTPS mit einem Namen (keine IP-Adresse). Intern und extern denselben Namen nutzen (z. B. Split-DNS). Ändert sich der Name, müssen alle ihre Passkeys neu anlegen.
-- **Active Directory:** braucht ein **Dienstkonto** (Leserechte genügen). Ohne Kennwort prüft Helfi.Space bei jeder Passkey-Anmeldung mit dem Dienstkonto, ob das Konto noch existiert, aktiv ist und in der erlaubten Gruppe steckt, und übernimmt Rolle und Projektgruppen wie bei der Anmeldung mit Kennwort.
-- **SSO-Konten** melden sich beim Identitätsanbieter an und haben hier keine Passkeys.
-- **Gerät verloren:** Passkey im Profil entfernen – das meldet auch alle anderen Sitzungen des Kontos ab. Umbenennen und Entfernen gehen nur nach einer Bestätigung mit dem zweiten Faktor (Code aus der App oder Anmeldung mit einem anderen Passkey), sonst könnte das Kennwort allein einen Passkey entfernen und einen eigenen anlegen. Ohne anderen Faktor wählt ein Admin *Benutzer → Passkeys entfernen* (meldet die Person auch ab).
-
-![Passkeys im Profil](docs/manual/img/de/profile-passkeys.jpg)
-
-## Single Sign-on (OpenID Connect)
-
-*Administration → Single Sign-on*
-
-1. Beim Anbieter eine App bzw. einen Client anlegen und als Umleitungs-URI die angezeigte Adresse eintragen: `https://helfi.firma.local/auth/oidc/callback`.
-2. Issuer-URL, Client-ID und Client-Geheimnis eintragen und **Testen**.
-   - **Microsoft Entra ID:** `https://login.microsoftonline.com/<Mandanten-ID>/v2.0`. Unter *Tokenkonfiguration* den Gruppenanspruch hinzufügen. Im Token stehen dann Gruppen-IDs, und diese IDs trägst du bei der Admin-Gruppe bzw. der Bearbeiter-Gruppe des Projekts ein.
-   - **ADFS (Windows Server):** `https://adfs.firma.local/adfs`, Anwendungsgruppe „Serveranwendung, die auf eine Web-API zugreift“. Den Anspruch `groups` per Anspruchsregel ausgeben.
-   - **Keycloak:** `https://keycloak.firma.local/realms/<Realm>`, Mapper „Group Membership“ mit Claim `groups`.
-3. Optional „direkt zu SSO weiterleiten“ einschalten. Die normale Anmeldeseite bleibt dann über `/login?local=1` erreichbar, etwa für den Notfall-Admin.
-
-**SSO und AD zusammen:** Trägst du bei „Mit AD-Konten zusammenführen für Domäne“ deine Domäne ein (z. B. `firma.local`), ist `m.muster@firma.local` aus dem SSO dasselbe Konto wie der AD-Benutzer `m.muster`. Trag die Domäne nur ein, wenn der Anbieter sie wirklich kontrolliert, also keine Gastkonten aus anderen Organisationen zulässt. Ohne Eintrag bleiben SSO-Konten getrennt, und ein Gast `m.muster@fremd.example` kann nie das Konto `m.muster` übernehmen. Steht im Token kein Anmeldename (`preferred_username`/UPN), sondern nur die E-Mail-Adresse, wird nur zusammengeführt, wenn der Anbieter sie als bestätigt meldet (`email_verified`). E-Mail-Adressen aus dem SSO werden nur übernommen und mit E-Mail-Kontakten zusammengeführt, wenn der Anbieter sie als bestätigt meldet oder wenn sie gleich dem Anmeldenamen der freigegebenen Domäne sind (z. B. Entra ID: UPN = Mailadresse).
-
-**Stabile Zusammenführung über die AD-Kennung (empfohlen):** Bei manchen Anbietern (z. B. Keycloak, Authentik) ist der Anmeldename frei wählbar. Trag deshalb unter *Claim mit AD-Kennung* den Claim ein, der die `objectSid` oder `objectGUID` des AD-Kontos enthält: bei Entra ID den optionalen Claim `onprem_sid`, bei Keycloak oder Authentik ein eigenes Mapping auf `objectGUID` (als Text mit Bindestrichen, Hex oder Base64). Dann wird **nur** darüber zusammengeführt, nicht mehr über Namen und Domäne. Mit Dienstkonto prüft Helfi.Space bei jeder SSO-Anmeldung das AD-Konto wie bei einer Kennwort-Anmeldung: deaktiviert oder nicht mehr in der Gruppe „Zugelassene Benutzer“ heißt kein Zugang, die Rolle folgt den AD-Gruppen, und ein noch unbekanntes AD-Konto wird angelegt (außer „Nur vorhandene Konten“ ist eingestellt). Ist das AD gerade nicht erreichbar, wird die SSO-Anmeldung abgebrochen, statt ein getrenntes Konto anzulegen. Ohne Dienstkonto wird das bekannte AD-Konto angemeldet, Rolle und Projekte kommen dann wie bei jeder SSO-Anmeldung aus den Gruppen im Token (fehlt der Gruppen-Claim im Token ganz, wird die Anmeldung abgelehnt – ohne Gruppen gibt es keinen Nachweis für Rechte; die Administration weist unter *SSO* darauf hin, der Log nennt den Grund, bei Entra ID auch „zu viele Gruppen“. Abhilfe: Gruppen-Claim beim Anbieter einrichten, bei Entra ID z. B. nur die der Anwendung zugewiesenen Gruppen ausgeben, oder ein AD-Dienstkonto eintragen) (eine gesperrte Rolle bleibt, der letzte Admin wird nie herabgestuft) – wer aus der Admin-Gruppe entfernt wurde, ist es also auch hier nicht mehr. Ein früher getrenntes SSO-Konto derselben Person bleibt liegen, angemeldet wird ab dann das AD-Konto. Fehlt der Claim im Token oder gibt es die Person im AD nicht, bleibt das SSO-Konto getrennt.
-
-## E-Mail
-
-*Administration → E-Mail → Posteingang* (Abruf, Eingangsprojekt, Absender-Regeln, Schutz vor Mail-Schleifen) und *Postausgang* (Versand, Benachrichtigungen)
-
-- **Postfach abrufen (IMAP):** Server, Benutzer und Kennwort des Helpdesk-Postfachs eintragen. Neue Mails werden zu Tickets (inklusive Anhängen bis 20 MB je Anhang und bis zu 30 Anhängen; was nicht übernommen wird, steht als Hinweis im Ticket; Mails über 80 MB werden übersprungen und im Postfach markiert). Antworten auf Mails von Helfi.Space und Antworten des Kunden oder eines Anfrage-Teilnehmers mit `[IT-123]` im Betreff werden zu Kommentaren, zitierter Verlauf wird abgeschnitten. Wer nur früher einmal im Ticket geschrieben hat, aber weder Kunde noch Teilnehmer ist, bekommt mit `[IT-123]` im Betreff ein neues Ticket. Antwortet der Kunde auf ein wartendes oder erledigtes Ticket, wird es wieder geöffnet – außer es wurde abgelehnt oder als Duplikat geschlossen: Dann wird die Antwort eine interne Notiz und das Ticket bleibt zu (bei Bedarf öffnet es ein Bearbeiter). Abwesenheitsnotizen und automatische Mails werden ignoriert. Verarbeitete Mails werden gelesen markiert oder in einen Ordner verschoben. Übersprungene Mails (automatisch erzeugt, Stundengrenze, Konto deaktiviert, ohne gültigen Absender, eigene Adresse, Regel „Ignorieren“) und Unzustellbarkeitsberichte bleiben gelesen im Posteingang; sie kommen nicht in den Ordner für verarbeitete Mails und werden deshalb auch nicht automatisch gelöscht.
-- **Welches Projekt? – über die Komponenten:** Eine neue Mail an das zentrale Postfach wird mit den Komponenten **aller Projekte** verglichen (Absender, Schlagwörter in Betreff und Text). Das Projekt der passenden Komponente bekommt das Ticket – mit dieser Komponente, ohne Zuweisung. „Heizung in Raum 12 kalt“ landet so in der Haustechnik mit der Komponente „Heizung & Klima“. Ein eigenes Postfach je Projekt braucht es nicht. Eine Absender-Regel mit Projekt hat Vorrang.
-- **Passt keine Komponente:** Das Ticket landet im **Eingangsprojekt** (*Administration → E-Mail → Posteingang → Eingangsprojekt*, sonst das Standardprojekt; in *Projekte* mit „Eingang“ markiert). Dessen Leitung und Vertretung verteilen es per *Verschieben* und bekommen die Erinnerungsmail, falls es liegen bleibt. Ist die KI-Funktion *Komponente erkennen* an, wählt die KI für solche Mails aus den Komponenten aller Projekte – als Vorschlag („Haustechnik / Heizung & Klima – übernehmen?“) oder direkt; übernommen wird das Ticket dabei verschoben. Eine Absender-Regel mit einem archivierten Projekt zählt wie eine ohne Projekt; ist das Eingangsprojekt archiviert, landet die Mail im Standardprojekt.
-- **Falsch gelandet?** Bearbeiter verschieben ein Ticket in **jedes** Projekt (Details → Projekt oder Mehrfachauswahl), auch in eines, das sie selbst nicht bearbeiten; danach sehen sie es dort nicht mehr. Die KI-Funktion *Komponente erkennen* schiebt ein von Hand verschobenes Ticket nicht zurück; offene KI-Vorschläge aus dem alten Projekt sind damit erledigt.
-- **Versand (SMTP):** Als Absender am besten dieselbe Adresse wie das Postfach verwenden, dann landen Antworten wieder im Ticket.
-- **Interne Notizen** gehen nie an Kunden oder Teilnehmer, auch nicht ihre Bilder. Nur wer in einer internen Notiz mit **@** erwähnt wird – das können nur Bearbeiter des Projekts sein –, bekommt die Notiz samt Bildern per Mail.
-- **Antwort setzt auf „Wartet“:** Antwortet ein Bearbeiter dem Kunden auf ein offenes Ticket oder eines in Arbeit, steht es danach auf *Wartet* (Verlauf, SLA pausiert, zählt unter *Wartet auf Kunden*). Unter dem Antwortfeld lässt sich *Danach auf Kunden warten* abwählen, etwa für einen Zwischenstand. Interne Notizen, eigene Tickets, Großstörungs-Nachrichten und Genehmigungen ändern den Status nicht. Beim Update werden offene Tickets, deren letzte Antwort von einem Bearbeiter stammt, einmalig umgestellt (mit Verlaufseintrag, ohne Mails).
-- **Versandfehler:** Schlägt die Mail an einen Empfänger fehl, bekommen die übrigen ihre trotzdem. Lehnt der Mailserver eine Mail mit Bildern ab (z. B. weil sie zu groß ist), geht sie einmal als reiner Text mit „[Bild: Name]“ erneut raus.
-- Per Ticketnummer im Betreff dürfen nur Beteiligte antworten: der Kunde, Anfrage-Teilnehmer und alle, die schon im Ticket geschrieben haben. Der zugewiesene Bearbeiter zählt nicht automatisch dazu. Wer die Nummer nur errät, bekommt ein eigenes neues Ticket. Antworten auf Mails von Helfi.Space werden über die Message-ID immer richtig zugeordnet.
-- Wird eine Antwort nur über die Nummer im Betreff zugeordnet, werden ihre An/CC-Empfänger nicht Teilnehmer. Das geschieht nur bei neuen Tickets und bei Antworten auf Mails von Helfi.Space (Bezug über die Message-ID).
-- Absenderadressen lassen sich fälschen. Deshalb gilt eine Mail nie als Bearbeiter-Antwort, auch wenn sie von der Adresse eines Bearbeiters kommt: Sie erscheint mit der Absenderadresse, nicht unter dem Konto, und wird nicht an den Kunden weitergeleitet. Bearbeiter antworten über die Weboberfläche.
-- Antworten per Mail auf Zuweisungs-, SLA- oder Genehmigungsmails an Bearbeiter werden interne Notizen und öffnen das Ticket nicht wieder.
-- Antworten auf eine Mail des Ticketsystems von jemandem, der nicht mehr Kunde oder Teilnehmer ist (z. B. nach einem Kundenwechsel oder als Genehmigender ohne Teilnahme), werden ebenfalls nur interne Notizen: keine neuen Teilnehmer aus CC, kein Wiedereröffnen.
-- Mails von der Adresse eines Bearbeiters, die nur über `[IT-123]` im Betreff zugeordnet werden, werden interne Notizen und öffnen nichts wieder; ebenso Mails von einer Bearbeiter-Adresse, die auf eine Mail an jemand anderen antworten (z. B. die Benachrichtigung des Kunden) – der Absender einer Mail lässt sich fälschen, die Ticketnummer erraten. Antworten an den Kunden deshalb im Ticket schreiben.
-- Helfi.Space merkt sich verarbeitete Mails mit einem eigenen IMAP-Kennzeichen (`$HelfiDone`). Liest jemand das Postfach parallel in Outlook oder auf dem Handy, werden die Mails trotzdem verarbeitet. Kann der Mailserver keine eigenen Kennzeichen speichern, holt Helfi.Space wie früher nur ungelesene Mails – dann das Postfach nicht parallel lesen. Empfohlen ist ein Ordner für verarbeitete Mails.
-- Eingangsbestätigungen gehen höchstens 60-mal pro Stunde raus (Schutz vor Missbrauch mit gefälschten Absendern).
-- Schleifenschutz: Mehr als 20 neue Tickets pro Stunde vom selben Absender werden ignoriert.
-- **Schutz vor Mail-Schleifen** (z. B. mit Monitoren, Druckern, Backup-Software):
-  - Unzustellbarkeitsberichte (Exchange, Postfix, …) und Lesebestätigungen werden nie zu Tickets oder Kommentaren und nie beantwortet.
-  - Gehört ein Bericht zu einer Mail von Helfi.Space, erscheint im Ticket eine interne Notiz „Zustellung fehlgeschlagen“.
-  - Die betroffene Adresse bekommt 7 Tage lang keine Mails mehr. Gesperrt werden nur Adressen aus echten Kopfzeilen des Berichts (`X-Failed-Recipients`) bzw. aus seinem Teil `message/delivery-status`, nie Adressen aus dem Mailtext – und nur, wenn der Bericht sich auf eine Mail bezieht, die Helfi.Space an genau diese Adresse geschickt hat (ein gefälschter Bericht sperrt sonst nichts). Die Liste steht unter *Administration → E-Mail → Posteingang → Gesperrte Empfänger*, dort lässt sich eine Adresse auch vorzeitig freigeben.
-  - **Absender-Regeln** (Adresse oder Muster wie `*@zabbix.firma.local`): „Ticket anlegen, nie antworten“, wahlweise in ein eigenes Projekt, oder „Ignorieren“. Automatisch erzeugte Mails (Kopfzeile `Auto-Submitted`, `Precedence: bulk`, Absender `noreply@…`), wie sie Proxmox, NAS-Systeme oder Monitoring verschicken, werden nur mit der Regel „Ticket anlegen, nie antworten“ angenommen. Ohne Regel werden sie übersprungen. Unter *Administration → E-Mail → Posteingang* steht bei den zuletzt übersprungenen Mails jeweils Absender und Grund.
-- Absender ohne Konto werden als *E-Mail-Kontakt* geführt. Melden sie sich später per AD oder SSO mit derselben Adresse an, werden ihre Tickets übernommen.
-- **Absender im AD nachschlagen** (Standard: an, braucht AD-Anmeldung mit Dienstkonto): Unbekannte Absender sucht Helfi.Space im AD. Gesucht wird in `mail`, `userPrincipalName` und den Zweitadressen in `proxyAddresses`, deaktivierte Konten nicht. Bei genau einem Treffer wird die Person gleich als AD-Benutzer angelegt, mit der Rolle aus ihren Gruppen, als hätte sie sich angemeldet. Ein vorhandener E-Mail-Kontakt wird dabei übernommen. Nicht gefunden, mehrdeutig oder AD nicht erreichbar: Sie wird wie bisher E-Mail-Kontakt. Unbekannte Adressen werden eine Stunde lang nicht erneut gesucht. Eine Mail gibt auch dann nie Bearbeiter-Rechte.
-- **Aufbewahrung:** „Verarbeitete Mails löschen nach … Tagen“ (Standard 0 = nie, sonst mindestens 7). Einmal täglich werden im Ordner für verarbeitete Mails die älteren Mails endgültig gelöscht, höchstens 500 pro Lauf. Im Posteingang wird nie gelöscht. Ist kein eigener Ordner eingetragen, löscht Helfi.Space gar nichts. Die Inhalte bleiben in den Tickets.
+*Administration → Sign-in & security → Two-factor & sessions → Passkeys* (on by default)
+
+With a passkey you sign in using Face ID, Touch ID, Windows Hello or the device PIN – without password and without code. A passkey counts as two-factor sign-in (device plus face, finger or PIN), also from outside. Only the public key is stored; on iPhone/Mac the passkey lives in the iCloud Keychain, on Android in Google Password Manager.
+
+- **Setup:** everyone under *Profile → Passkeys* or in the phone app under *Me → Passkeys*. The first passkey only where 2FA may be set up too (company network, "first-time setup from outside too" or after a sign-in with a second factor) – otherwise someone with a stolen password could register their own passkey from outside. If the account already has a second factor (authenticator app or passkey), another passkey – or the app – is only added with that factor, also inside the company network: accounts with the app confirm once in the profile with the current code, accounts with a passkey sign in with it. Knowing only the password is therefore not enough to add a factor of one's own.
+- **Signing in:** the *Sign in with a passkey* button on the sign-in page, or the browser suggests the passkey right in the "Username" field.
+- **Confirm instead of the code:** if the saved password was filled in instead of the passkey (phones and browsers often offer both), the code step shows *Confirm with a passkey* – only with a passkey of the same account; this also works when no authenticator app is set up yet.
+- **Hint on the start page:** people without a passkey see *Sign in faster – with a passkey* at the top of the start page (and in the first tab of the phone app) after signing in, with *Set up passkey*, *Later* (14 days) and *Don't ask again* – only where adding works right away. Can be switched off via *Suggest passkeys*.
+- **Address:** passkeys belong to the host name from `HELFI_BASE_URL` and need HTTPS with a name (not an IP address). Use the same name inside and outside (e.g. split DNS). If the name changes, everyone has to add their passkeys again.
+- **Active Directory:** needs a **service account** (read access is enough). Without a password, Helfi.Space uses the service account on every passkey sign-in to check that the account still exists, is enabled and is in the allowed group, and applies role and project groups as on a password sign-in.
+- **SSO accounts** sign in at the identity provider and have no passkeys here.
+- **Lost device:** remove the passkey in the profile – this also signs out all other sessions of the account. Renaming and removing only work after a confirmation with the second factor (code from the app or signing in with another passkey); otherwise the password alone could remove a passkey and add an own one. Without another factor an admin chooses *Users → Remove passkeys* (also signs the person out).
+
+![Passkeys in the profile](docs/manual/img/en/profile-passkeys.jpg)
+
+## Single sign-on (OpenID Connect)
+
+*Administration → Single sign-on*
+
+1. Create an app or client at your provider and enter the displayed address as redirect URI: `https://helfi.firma.local/auth/oidc/callback`.
+2. Enter issuer URL, client ID and client secret, then **Test**.
+   - **Microsoft Entra ID:** `https://login.microsoftonline.com/<tenant ID>/v2.0`. Add the groups claim under *Token configuration*. The token then contains group IDs, and you enter those IDs as admin group or as a project's agent group.
+   - **ADFS (Windows Server):** `https://adfs.firma.local/adfs`, application group "Server application accessing a web API". Issue the `groups` claim via a claim rule.
+   - **Keycloak:** `https://keycloak.firma.local/realms/<realm>`, mapper "Group Membership" with claim `groups`.
+3. Optionally enable "redirect straight to SSO". The normal sign-in page stays reachable at `/login?local=1`, e.g. for the emergency admin.
+
+**SSO and AD together:** if you enter your domain under "Merge with AD accounts for domain" (e.g. `firma.local`), `m.muster@firma.local` from SSO is the same account as the AD user `m.muster`. Only enter the domain if the provider really controls it, i.e. does not allow guest accounts from other organizations. Without it, SSO accounts stay separate, and a guest `m.muster@fremd.example` can never take over the account `m.muster`. If the token contains no user name (`preferred_username`/UPN) but only the email address, accounts are only merged if the provider reports it as verified (`email_verified`). Email addresses from SSO are only taken over and merged with email contacts if the provider reports them as verified or if they equal the user name of the allowed domain (e.g. Entra ID: UPN = email address).
+
+**Stable merge via the AD identifier (recommended):** with some providers (e.g. Keycloak, Authentik) the user name can be chosen freely. So enter under *Claim with AD identifier* the claim that holds the `objectSid` or `objectGUID` of the AD account: the optional claim `onprem_sid` for Entra ID, a custom mapping to `objectGUID` for Keycloak or Authentik (as text with dashes, hex or Base64). Then accounts are merged **only** this way, no longer by name and domain. With a service account, Helfi.Space checks the AD account on every SSO sign-in like a password sign-in: disabled or no longer in the “Allowed users” group means no access, the role follows the AD groups, and an AD account not known yet is created (unless “only existing accounts” is set). If the AD is unreachable at that moment, the SSO sign-in is cancelled instead of creating a separate account. Without a service account the known AD account is signed in, and role and projects come from the groups in the token as with any SSO sign-in (if the token has no groups claim at all, the sign-in is refused – without groups there is no proof of any rights; the administration points this out under *SSO*, the log names the reason, for Entra ID also “too many groups”. Fix: set up the groups claim at the provider, for Entra ID e.g. only send the groups assigned to the application, or enter an AD service account) (a locked role stays, the last admin is never demoted) – so someone removed from the admin group is no longer admin here either. A previously separate SSO account of the same person stays, from then on the AD account is signed in. If the claim is missing in the token or the person does not exist in AD, the SSO account stays separate.
+
+## Email
+
+*Administration → Email → Incoming* (fetching, inbox project, sender rules, mail loop protection) and *Outgoing* (sending, notifications)
+
+- **Polling a mailbox (IMAP):** enter server, user and password of the help desk mailbox. New mails become tickets (including attachments up to 20 MB each and up to 30 attachments; anything not taken over is noted in the ticket; mails over 80 MB are skipped and flagged in the mailbox). Replies to mails from Helfi.Space and replies from the customer or a request participant with `[IT-123]` in the subject become comments, quoted history is cut off. Someone who only wrote in the ticket once but is neither customer nor participant gets a new ticket with `[IT-123]` in the subject. If the customer replies to a waiting or resolved ticket, it is reopened – unless it was rejected or closed as a duplicate: then the reply becomes an internal note and the ticket stays closed (an agent reopens it if needed). Out-of-office notes and automatic mails are ignored. Processed mails are marked as read or moved to a folder. Skipped mails (automatically generated, hourly limit, account disabled, no valid sender, own address, rule "Ignore") and delivery failure reports stay in the inbox, marked as read; they are not moved to the processed-mail folder and therefore not deleted automatically either.
+- **Which project? – via the components:** a new mail to the central mailbox is compared with the components of **all projects** (sender, keywords in subject and text). The project of the matching component gets the ticket – with this component, assigned to nobody. “Heating in room 12 cold” thus lands in facilities with the component “Heating & air conditioning”. No mailbox per project is needed. A sender rule with a project takes precedence.
+- **No component matches:** the ticket lands in the **inbox project** (*Administration → Email → Incoming → Inbox project*, otherwise the default project; marked “Inbox” in *Projects*). Its lead and deputy sort it with *Move* and get the reminder mail if it is left lying. With the AI function *Detect component* switched on, the AI chooses from the components of all projects for such mails – as a suggestion (“Facilities / Heating & air conditioning – accept?”) or directly; accepted, the ticket moves there. A sender rule with an archived project counts as one without a project; if the inbox project is archived, the mail lands in the default project.
+- **In the wrong place?** Agents move a ticket into **any** project (details → project or multiple selection), also into one they do not work on themselves; afterwards they no longer see it there. The AI function *Detect component* does not move a manually moved ticket back; open AI suggestions from the old project are settled.
+- **Sending (SMTP):** ideally use the same address as the mailbox as sender, so replies land back in the ticket.
+- **Internal notes** never go to customers or participants, nor do their pictures. Only people @-mentioned in an internal note – who can only be agents of the project – get the note including its pictures by email.
+- **A reply sets “Waiting”:** when an agent replies to the customer on an open or in-progress ticket, it is set to *Waiting* afterwards (history, SLA paused, counted under *Waiting for customer*). Below the reply field *Then wait for the customer* can be unticked, e.g. for an interim update. Internal notes, own tickets, major incident messages and approvals do not change the status. When updating, open tickets whose last reply came from an agent are switched once (with a history entry, without emails).
+- **Sending errors:** if the mail to one recipient fails, the others still get theirs. If the mail server refuses a mail with pictures (e.g. because it is too big), it is sent once more as plain text with "[Image: name]".
+- Only people involved may reply by ticket number in the subject: the customer, request participants and everyone who has already written in the ticket. The assignee does not automatically count. Anyone who merely guesses the number gets a new ticket of their own. Replies to mails from Helfi.Space are always matched correctly via the Message-ID.
+- If a reply is matched only by the number in the subject, its To/CC recipients do not become participants. That only happens for new tickets and for replies to mails from Helfi.Space (matched via the Message-ID).
+- Sender addresses can be forged. That is why a mail never counts as an agent reply, even if it comes from an agent's address: it appears with the sender address, not under the account, and is not forwarded to the customer. Agents reply through the web interface.
+- Email replies to assignment, SLA or approval mails sent to agents become internal notes and do not reopen the ticket.
+- Replies to a ticket-system email from someone who is no longer customer or participant (e.g. after a customer change, or an approver who is not a participant) also only become internal notes: no new participants from CC, no reopening.
+- Mails from an agent's address that are matched only via `[IT-123]` in the subject become internal notes and reopen nothing; so do mails from an agent's address that reply to a mail sent to someone else (e.g. the customer's notification) – a mail's sender can be forged and the ticket number guessed. So write replies to the customer in the ticket.
+- Helfi.Space marks processed mails with its own IMAP flag (`$HelfiDone`). If someone reads the mailbox in parallel in Outlook or on a phone, the mails are still processed. If the mail server cannot store custom flags, Helfi.Space fetches only unread mails as before – then do not read the mailbox in parallel. A folder for processed mails is recommended.
+- Confirmations of receipt go out at most 60 times per hour (protection against abuse with forged senders).
+- Loop protection: more than 20 new tickets per hour from the same sender are ignored.
+- **Mail loop protection** (e.g. with monitoring systems, printers, backup software):
+  - Delivery failure reports (Exchange, Postfix, …) and read receipts never become tickets or comments and are never answered.
+  - If a report belongs to a mail from Helfi.Space, the ticket gets an internal note "delivery failed".
+  - The affected address gets no mail for 7 days. Only addresses from real header lines of the report (`X-Failed-Recipients`) or from its `message/delivery-status` part are blocked, never addresses from the mail text – and only if the report refers to a mail Helfi.Space sent to exactly that address (a forged report blocks nothing otherwise). The list is under *Administration → Email → Incoming → Blocked recipients*, where an address can also be released early.
+  - **Sender rules** (address or pattern like `*@zabbix.firma.local`): "Create ticket, never reply", optionally into a separate project, or "Ignore". Automatically generated emails (header `Auto-Submitted`, `Precedence: bulk`, sender `noreply@…`), as sent by Proxmox, NAS systems or monitoring, are only accepted with the rule "Create ticket, never reply". Without a rule they are skipped. *Administration → Email → Incoming* lists the recently skipped emails with sender and reason.
+- Senders without an account are kept as *email contacts*. If they later sign in via AD or SSO with the same address, their tickets are taken over.
+- **Look up senders in AD** (default: on, requires AD sign-in with a service account): Helfi.Space searches unknown senders in AD. It checks `mail`, `userPrincipalName` and the alias addresses in `proxyAddresses`, and skips disabled accounts. With exactly one match, the person is created as an AD user right away, with the role from their groups, as if they had signed in. An existing email contact is taken over. Not found, ambiguous or AD unreachable: they become an email contact as before. Unknown addresses are not looked up again for one hour. A mail still never grants agent rights.
+- **Retention:** "Delete processed mail after … days" (default 0 = never, otherwise at least 7). Once a day, older mails in the processed-mail folder are permanently deleted, at most 500 per run. Nothing is ever deleted in the inbox. If no separate folder is set, Helfi.Space deletes nothing. The content stays in the tickets.
 
-### HTML-Mails
+### HTML emails
 
-Mails im HTML-Format zeigt Helfi.Space bei Beschreibung und Antworten **formatiert** an, mit Tabellen, Fettdruck, Farben, Signatur und eingebetteten Bildern. Ein Umschalter **„Formatiert | Text“** wechselt zur Textfassung; die Wahl merkt sich der Browser. Bearbeitet wird immer die Textfassung. Nach dem Bearbeiten einer Beschreibung gilt nur noch der Text.
+Helfi.Space shows HTML emails **formatted** in descriptions and replies, with tables, bold text, colours, signature and embedded images. A **"Formatted | Text"** switch changes to the text version; the browser remembers the choice. Editing always uses the text version. After a description has been edited, only the text applies.
 
-- **Sicherheit:** Das HTML wird beim Empfang bereinigt. Skripte, Formulare, eingebettete Seiten, Ereignis-Attribute und `javascript:`-Links werden entfernt. Angezeigt wird es zusätzlich in einem abgeschotteten Rahmen mit eigener Sicherheitsrichtlinie, in dem kein Skript laufen kann.
-- **Bilder:** Eingebettete Bilder wie Logos, Signaturen oder eingefügte Screenshots werden angezeigt. Kleine Logos tauchen nicht in der Anhangsliste auf. **Bilder aus dem Internet** (oft Zählpixel) werden nie geladen; ein Hinweis nennt ihre Anzahl.
-- **Antworten:** Der zitierte Verlauf (Outlook, Gmail, Apple Mail, Thunderbird) ist eingeklappt: „Zitierten Text anzeigen“.
-- Gilt für Mails, die nach dem Update eingehen.
+- **Security:** the HTML is cleaned when the mail arrives. Scripts, forms, embedded pages, event attributes and `javascript:` links are removed. It is also shown in an isolated frame with its own security policy in which no script can run.
+- **Images:** embedded images such as logos, signatures or pasted screenshots are shown. Small logos do not appear in the attachment list. **Images from the internet** (often tracking pixels) are never loaded; a notice states how many there were.
+- **Replies:** the quoted history (Outlook, Gmail, Apple Mail, Thunderbird) is collapsed: "Show quoted text".
+- Applies to mails received after the update.
 
-## Suche
+## Search
 
-Das Suchfeld oben durchsucht alle Tickets im Volltext: Titel, Beschreibung, Antworten, Stichwörter und Namen der Anhänge. Bearbeiter finden zusätzlich interne Notizen und die beteiligten Personen (Kunde, Bearbeiter, Antwortende, auch über Mailadresse und Anmeldenamen). Benutzer ohne Bearbeiter-Rolle finden Tickets über Titel, Beschreibung, öffentliche Antworten, Namen der Anhänge, Stichwörter und die Namen, die sie im Ticket auch sehen (Kunde, Bearbeiter, Antwortende) – nie über interne Notizen, Mailadressen oder Anmeldenamen.
+The search box at the top searches all tickets in full text: title, description, replies, labels and attachment names. Agents also find internal notes and the people involved (customer, assignee, people who replied, also by email address and logon name). Users without the agent role find tickets by title, description, public replies, attachment names, labels and the names they also see in the ticket (customer, assignee, people who replied) – never by internal notes, email addresses or logon names.
 
-- **Treffer schon beim Tippen:** Ab zwei Zeichen zeigt eine Liste unter dem Suchfeld bis zu acht Tickets mit Nummer, Titel, Status und Fundstelle (z. B. „Antwort von Eva Berger: …“). ↑/↓ wählt, Enter oder Klick öffnet das Ticket, Enter ohne Auswahl bzw. *Alle Treffer anzeigen* führt wie bisher zur Ticketliste mit allen Ergebnissen und Filtern; Esc schließt. Eine Ticketnummer steht als „IT-42 öffnen“ ganz oben. Im leeren Feld erscheinen die zuletzt geöffneten Tickets (nur im Browser gespeichert, beim Abmelden gelöscht). Auf dem Handy genauso im Tab *Tickets*.
-- **Wortteile** werden gefunden: `drucker` findet auch „Netzwerkdrucker“. Groß- und Kleinschreibung spielt keine Rolle.
-- **Mehrere Wörter** in beliebiger Reihenfolge müssen alle vorkommen, `"genaue Folge"` in Anführungszeichen, `-wort` schließt aus.
-- **Beste Treffer zuerst:** Titeltreffer zählen am meisten. Ein Klick auf eine Spalte sortiert wie gewohnt, „Beste Treffer zuerst“ stellt zurück.
-- **Fundstelle:** unter jedem Treffer steht ein Ausschnitt mit markierten Wörtern und woher er stammt (Beschreibung, Antwort von …, Anhang).
-- Eine Ticketnummer wie `HELP-123` springt direkt zum Ticket. Der Suchindex wird beim ersten Start nach dem Update einmal aufgebaut (bei 7000 Tickets unter einer Sekunde) und danach laufend nachgeführt.
+- **Results while typing:** from two characters a list below the search box shows up to eight tickets with key, title, status and where they matched (e.g. "Reply from Eva Berger: …"). ↑/↓ choose, Enter or click opens the ticket, Enter without a choice or *Show all results* leads to the ticket list with all results and filters as before; Esc closes. A ticket key appears as "Open IT-42" at the top. In the empty field the recently opened tickets appear (stored in the browser only, removed at sign-out). The same on phones in the *Tickets* tab.
+- **Parts of words** are found: `printer` also finds "networkprinter". Upper and lower case do not matter.
+- **Several words** in any order must all occur, `"exact phrase"` in quotes, `-word` excludes.
+- **Best matches first:** title matches count most. Clicking a column sorts as usual, "Best matches first" switches back.
+- **Where it was found:** below each hit is an excerpt with highlighted words and where it comes from (description, reply from …, attachment).
+- A ticket key such as `HELP-123` jumps straight to the ticket. The search index is built once at the first start after the update (under a second for 7000 tickets) and kept up to date afterwards.
 
-## Anfrage-Teilnehmer
+## Request participants
 
-Neben dem Kunden können weitere Personen an einem Ticket beteiligt sein, z. B. Kollegen mit demselben Problem oder die Vorgesetzte.
+Besides the customer, other people can be involved in a ticket, e.g. colleagues with the same problem or a manager.
 
-- **Hinzufügen:** in der Ticketansicht unter *Anfrage-Teilnehmer → Hinzufügen*.
-  - Bearbeiter suchen nach Name oder tragen eine beliebige E-Mail-Adresse ein. Die Vorschläge erscheinen beim Tippen, der Cursor bleibt im Feld; auswählen mit Klick oder ↑/↓ und Enter, Esc bricht ab.
-  - **Aus dem AD:** Bearbeiter sehen ab 3 Zeichen auch Personen aus dem AD (markiert mit „AD“), gesucht in Name, Anmeldename und Mailadressen samt Zweitadressen. Wer gewählt wird, wird als AD-Benutzer angelegt bzw. aktualisiert, mit Mailadresse und Rolle aus dem AD; ein vorhandener E-Mail-Kontakt wird übernommen. Auch eine eingetippte Mailadresse wird im AD nachgeschlagen. Personen, die laut Gruppen Helfi.Space nicht nutzen dürfen, kommen als E-Mail-Kontakt dazu. Ist das AD nicht erreichbar, erscheinen nur die vorhandenen Personen. Abschaltbar unter *Administration → Active Directory → Teilnehmer aus dem AD vorschlagen*, braucht das Dienstkonto.
-  - Kunden und Teilnehmer können Kollegen mit eigenem Konto hinzufügen, aber keine freien Adressen.
-  - Höchstens 20 je Ticket.
-- **Per E-Mail:** Wer bei einer neuen Mail oder einer Antwort auf eine Mail von Helfi.Space in *An* oder *CC* steht, wird automatisch Teilnehmer (nicht, wenn eine Antwort nur über die Nummer im Betreff zugeordnet wird). Das gilt für höchstens 10 Adressen je Mail; die eigene Helpdesk-Adresse und Bearbeiter zählen nicht mit. Abschaltbar unter *Administration → E-Mail → Posteingang*.
-- **Was Teilnehmer dürfen:**
-  - das Ticket sehen, auch unter *Meine Anfragen* mit dem Filter „Ich bin Teilnehmer“
-  - im Web oder per Antwort-Mail kommentieren und Dateien anhängen
-- **Was Teilnehmer nicht dürfen:** interne Notizen sehen, Status, Zuweisung oder Titel ändern. Vom Kunden und von anderen Antwortenden sehen sie nur den Namen, nicht Mailadresse und Anmeldenamen (das gilt auch für Genehmigende ohne Bearbeiter-Rolle und in der Personensuche).
-- **Absender ist immer das Ticketsystem** (keine Adressen oder Signaturen von Bearbeitern). Antwort- und Erledigt-Mails enden mit „Viele Grüße“, dem Namen des Bearbeiters und dem Namen des Systems; ist das Ticket jemand anderem zugewiesen, steht „Ihr Ansprechpartner: …“ dabei.
-- **Erinnerung an Projektverantwortliche** (*Administration → Tickets → Allgemein*, Standard aus): Einmal am Tag zur eingestellten Uhrzeit bekommen Leitung und Vertretung jedes Projekts eine Sammelmail mit den offenen Tickets ohne Bearbeiter, die vor mindestens X Tagen angelegt wurden – mit Links zu den Tickets und zur gefilterten Liste. Gibt es weder Leitung noch Vertretung mit Mailadresse und aktivem Konto, geht sie an die Admins; ohne liegengebliebene Tickets kommt keine Mail. Standardmäßig nur Montag bis Freitag (abschaltbar); *Jetzt prüfen und senden* zum Ausprobieren.
-- **Benachrichtigungen:** Teilnehmer bekommen dieselben Mails wie der Kunde (Antworten, Erledigt), jeder einzeln in seiner Sprache, ohne die Adressen der anderen. Wer im Web hinzugefügt wird, bekommt eine kurze Mail.
-- **Entfernen:** Bearbeiter, der Kunde oder die Person selbst.
+- **Add:** in the ticket view under *Request participants → Add*.
+  - Agents search by name or enter any email address. Suggestions appear while typing and the cursor stays in the field; pick with a click or ↑/↓ and Enter, Esc cancels.
+  - **From AD:** from 3 characters on, agents also see people from AD (marked “AD”), searched by name, logon name and email addresses including aliases. The chosen person is created or updated as an AD user, with email address and role from AD; an existing email contact is taken over. A typed email address is looked up in AD as well. People whose groups do not allow them to use Helfi.Space are added as an email contact. If AD is unreachable, only existing people are shown. Can be turned off under *Administration → Active Directory → Suggest participants from AD*; requires the service account.
+  - Customers and participants can add colleagues who have an account, but no arbitrary addresses.
+  - At most 20 per ticket.
+- **By email:** anyone in *To* or *CC* of a new mail or of a reply to a mail from Helfi.Space automatically becomes a participant (not when a reply is matched only by the number in the subject). This applies to at most 10 addresses per mail; the helpdesk address and agents are not counted. Can be turned off under *Administration → Email → Incoming*.
+- **What participants can do:**
+  - see the ticket, also under *My requests* with the filter "I am a participant"
+  - comment and attach files on the web or by replying to a mail
+- **What participants cannot do:** see internal notes, change status, assignee or title. Of the customer and other people who replied they only see the name, not the email address and logon name (the same applies to approvers without the agent role and in the people search).
+- **The sender is always the ticket system** (no agent addresses or signatures). Reply and resolved mails end with “Kind regards”, the agent’s name and the system name; if the ticket is assigned to someone else, “Your contact person: …” is added.
+- **Reminder to project leads** (*Administration → Tickets → General*, off by default): once a day at the set time, the lead and deputy of each project get one mail with the open tickets without assignee that were created at least X days ago – with links to the tickets and the filtered list. If there is neither a lead nor a deputy with an email address and an active account, it goes to the admins; without forgotten tickets no mail is sent. Monday to Friday only by default (can be switched off); *Check and send now* for trying it out.
+- **Notifications:** participants get the same mails as the customer (replies, resolved), each one separately in their language, without the other addresses. People added on the web get a short mail.
+- **Remove:** agents, the customer or the person themselves.
 
-## Erledigen mit Abschlusskommentar
+## Resolving with a closing comment
 
-*Erledigt* im Status-Menü öffnet ein Fenster für einen optionalen Abschlusskommentar: **Antwort an Kunden** (voreingestellt, dann keine zusätzliche „Erledigt“-Mail) oder **interne Notiz**, mit Antwortvorlagen und Platzhaltern. Kommentieren und Schließen in einem Schritt; ohne Text wird einfach erledigt, <kbd>Strg</kbd>+<kbd>Enter</kbd> erledigt sofort. Genauso in der Mehrfachauswahl und auf dem Handy (*Status → Erledigt*).
+*Done* in the status menu opens a window for an optional closing comment: **reply to customer** (default, then no extra “Resolved” mail) or **internal note**, with reply templates and placeholders. Comment and close in one step; without text the ticket is simply resolved, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> resolves right away. The same in the multiple selection and on phones (*Status → Done*).
 
-## Projektrechte
+## Project rights
 
-Wer die Tickets eines Projekts bearbeitet, legst du **im Projekt** fest (*Administration → Projekte → Bearbeiten*, auch beim Anlegen) – nicht in der Benutzerverwaltung:
+Who works on a project's tickets is set **in the project** (*Administration → Projects → Edit*, also when creating it) – not in the user management:
 
-- **Leitung** und optional **Vertretung:** je eine Person (Suche nach Name, dann aus der Liste wählen – nur getippter Text wird nicht gespeichert; mit AD auch Personen, die sich noch nie angemeldet haben). Beide bearbeiten die Tickets und bekommen die Erinnerungsmail.
-- **Bearbeiter-Gruppe (AD/SSO):** z. B. `Helpdesk` (bei AD der Prä-Windows-2000-Name einer Sicherheitsgruppe oder der vollständige DN, bei SSO wie im Token). Alle Mitglieder bearbeiten die Tickets dieses Projekts. Die Mitgliedschaft wird bei jeder Anmeldung abgeglichen; wird die Gruppe geändert, gelten die alten Mitgliedschaften sofort nicht mehr.
-- **Weitere Bearbeiter:** einzelne Personen zusätzlich, z. B. ohne AD-Konto.
+- **Lead** and optionally **deputy:** one person each (search by name, then pick from the list – typed text alone is not saved; with AD also people who have never signed in). Both work on the tickets and get the reminder mail.
+- **Agent group (AD/SSO):** e.g. `Helpdesk` (for AD the pre-Windows 2000 name of a security group or the full DN, for SSO as in the token). All members work on this project's tickets. Membership is checked at every sign-in; when the group is changed, the old memberships stop counting at once.
+- **More agents:** single people in addition, e.g. without an AD account.
 
-Es gibt nur zwei Rollen: **Administrator** (sieht und darf alles und legt fest, wer was bearbeitet) und **Benutzer** (eigene Anfragen – plus die Projekte, in denen man Leitung, Vertretung, Gruppenmitglied oder weiterer Bearbeiter ist). In *Benutzer* steht unter der Rolle zur Info, was jemand bearbeitet, z. B. „Bearbeitet: IT (Leitung)“. Eine allgemeine Bearbeiter-Gruppe für alle Projekte gibt es nicht mehr; nach dem Update auf diese Version trägst du bei jedem Projekt seine Gruppe ein.
+There are only two roles: **administrator** (sees and may do everything and decides who works on what) and **user** (own requests – plus the projects where one is lead, deputy, group member or added by hand). Under the role *Users* shows for information what someone works on, e.g. “Works on: IT (lead)”. There is no general agent group for all projects any more; after updating to this version, enter each project's group.
 
-Für alle anderen Projekte ist man ein normaler Benutzer: nur die eigenen Anfragen (oder solche, an denen man beteiligt ist), ohne interne Notizen, Verlauf und Bearbeiter-Werkzeuge. Eingeschränkt wird überall: Ticketlisten, Suche (interne Notizen fremder Projekte finden nichts), Board, Warteschlangen und Zähler, Zusammenfassung, Berichte, SLA, Probleme, Changes, Major Incidents, Verknüpfungen, Geräte-Verlauf, KI-Funktionen, @-Erwähnungen in internen Notizen und Zuweisen (nur an Personen, die das Projekt bearbeiten). Verschieben geht in jedes Projekt (danach sieht man das Ticket dort nicht mehr). Wer ein Projekt nicht mehr bearbeiten darf (aus dem Projekt entfernt, Leitung gewechselt, AD-Gruppe verloren, Konto deaktiviert) oder dessen Ticket in ein Projekt wandert, das er nicht bearbeitet, wird bei den offenen Tickets als Bearbeiter entfernt – mit Eintrag im Verlauf; die Tickets stehen dann wieder unter *Nicht zugewiesen*. Bestehende Fälle räumt das Update einmalig auf. Wissensdatenbank und Antwortvorlagen sind ebenfalls nach Projekten getrennt (siehe dort); gemeinsam bleiben Geräte & Dienste und die Personensuche.
+For every other project one is a normal user: only one's own requests (or those one takes part in), without internal notes, history and agent tools. Restricted everywhere: ticket lists, search (internal notes of other projects find nothing), board, queues and counts, summary, reports, SLA, problems, changes, major incidents, links, device history, AI functions, @-mentions in internal notes and assigning (only to people working on the project). Moving works into any project (afterwards one no longer sees the ticket there). Whoever may no longer work on a project (removed from the project, lead changed, AD group lost, account deactivated), or whose ticket moves to a project they do not work on, is removed as assignee of its open tickets – with an entry in the history; the tickets then show up under *Unassigned* again. The update cleans up existing cases once. The knowledge base and reply templates are separated by project too (see there); shared are devices & services and the people search.
 
-Beispiel: Projekt IT anlegen, Bearbeiter-Gruppe `Helpdesk`, dich als Leitung und eine Kollegin als Vertretung – fertig.
+Example: create the project IT, agent group `Helpdesk`, yourself as lead and a colleague as deputy – done.
 
-## Ablehnen und Duplikate
+## Rejecting and duplicates
 
-Ein erledigtes Ticket hat eine **Lösung**: *Erledigt*, *Abgelehnt* oder *Duplikat*. Intern bleibt der Status „Erledigt“ – Service Level, Board, Berichte, automatisches Schließen und Wiederöffnen funktionieren deshalb wie gewohnt.
+A done ticket has a **resolution**: *Done*, *Rejected* or *Duplicate*. Internally the status stays “Done” – service levels, board, reports, automatic closing and reopening therefore work as usual.
 
-- **Ablehnen:** im Status-Menü des Tickets *Ablehnen …* (Handy: Status → *Ablehnen …*). Die **Begründung ist Pflicht** und geht als Antwort an Kunden und Teilnehmer – statt der „Erledigt“-Mail. Antwortvorlagen und Platzhalter funktionieren; eine Zufriedenheitsumfrage gibt es nicht.
-- **Als Duplikat schließen:** Original-Ticket wählen (Nummer oder Suche). Das Ticket wird mit dem Original verknüpft; der Kunde bekommt einen Standardhinweis mit der Nummer des Originals (oder deinen eigenen Text). Optional werden Kunden und Teilnehmer **zum Original hinzugefügt** und dort auf dem Laufenden gehalten – nur anhaken, wenn das Original nichts Vertrauliches enthält. Als Original lassen sich nur Tickets wählen, die man selbst bearbeitet; ist das Original seinerseits ein Duplikat, gilt das auch für die Tickets, auf die es verweist.
-- **Mehrere auf einmal:** in der Ticketliste über die Mehrfachauswahl → *Status* → *Ablehnen …* bzw. *Als Duplikat schließen …*; Platzhalter werden je Ticket ersetzt.
-- **Anzeige:** Lozenge *Abgelehnt* bzw. *Duplikat* statt *Erledigt* (Listen, Ticket, *Meine Anfragen*, Handy), „Duplikat von IT-12“ mit Link, Eintrag im Verlauf. Filter *Lösung* in der Ticketliste, sobald der Status *Erledigt* gewählt ist.
-- **Wiederöffnen:** Eine Antwort-Mail auf ein abgelehntes oder als Duplikat geschlossenes Ticket öffnet es nicht wieder, sondern wird eine interne Notiz (ein „Danke“ oder eine gefälschte Mail soll die Entscheidung nicht aufheben). Schreibt der Kunde in der Weboberfläche, öffnet sich das Ticket wie gewohnt wieder; beim Wiederöffnen wird die Lösung zurückgesetzt. Ein schon erledigtes Ticket lässt sich nachträglich ablehnen oder als Duplikat markieren.
-- **Berichte:** Abgelehnte und Duplikate stehen im Bericht je Komponente in einer eigenen Spalte und zählen nicht zur Ø Lösungszeit (auch nicht je Bearbeiter).
-- **Servicekatalog:** Eine abgelehnte Genehmigung schließt die Anfrage als *Abgelehnt*.
-- **Import:** Lösungen oder Statusnamen aus dem Quellsystem wie „Won't Do“, „Declined“, „Rejected/Abgelehnt“ oder „Cancelled/Storniert“ werden zu *Abgelehnt*, „Duplicate/doppelt“ zu *Duplikat*.
+- **Reject:** *Reject …* in the ticket's status menu (phone: status → *Reject …*). The **reason is required** and goes to the customer and participants as a reply – instead of the “Resolved” mail. Reply templates and placeholders work; there is no satisfaction survey.
+- **Close as duplicate:** choose the original ticket (number or search). The ticket is linked with the original; the customer gets a standard note with the original's number (or your own text). Optionally customer and participants are **added to the original** and kept up to date there – only tick this if the original contains nothing confidential. Only tickets one works on can be chosen as the original; if the original is itself a duplicate, the same applies to the tickets it points to.
+- **Several at once:** in the ticket list via the multiple selection → *Status* → *Reject …* or *Close as duplicate …*; placeholders are filled per ticket.
+- **Display:** lozenge *Rejected* or *Duplicate* instead of *Done* (lists, ticket, *My requests*, phone), “Duplicate of IT-12” with a link, entry in the history. Filter *Resolution* in the ticket list once the status *Done* is chosen.
+- **Reopening:** a reply mail to a ticket closed as rejected or as a duplicate does not reopen it but becomes an internal note (a “thanks” or a forged mail should not undo the decision). If the customer writes in the web interface, the ticket reopens as usual; reopening resets the resolution. A ticket that is already done can be rejected or marked as a duplicate afterwards.
+- **Reports:** rejected tickets and duplicates have their own column in the per-component report and do not count towards the avg. resolution time (also per agent).
+- **Service catalog:** a rejected approval closes the request as *Rejected*.
+- **Import:** resolutions or status names from the source system like “Won't Do”, “Declined”, “Rejected/Abgelehnt” or “Cancelled” become *Rejected*, “Duplicate/doppelt” becomes *Duplicate*.
 
-## Tickets für andere erfassen
+## Entering tickets for others
 
-Kommt ein Anliegen per Telefon, im Flur oder an ein anderes Postfach, erfassen Bearbeiter das Ticket gleich im Namen der Person. So landet es bei ihr unter *Meine Anfragen*, und sie gewöhnt sich ans Ticketsystem.
+When a request comes in by phone, in passing or to another mailbox, agents enter the ticket right away on behalf of that person. It then shows up under their *My requests*, and they get used to the ticket system.
 
-- **Beim Erstellen:** Im Dialog *Ticket erstellen* steht oben der **Kunde**, voreingestellt „Ich“. *Für jemand anderen erfassen* öffnet die Suche:
-  - vorhandene Konten nach Name, Anmeldename oder Mailadresse
-  - ab 3 Zeichen auch Personen aus dem AD (wie bei den Teilnehmern; sie werden beim Speichern als AD-Benutzer angelegt)
-  - oder eine beliebige Mailadresse; ohne Konto entsteht ein E-Mail-Kontakt wie bei Tickets per Mail
-- **Benachrichtigen** (standardmäßig an): Die Person bekommt eine Mail mit Ticketnummer und Link. Personen mit Konto erhalten dazu den Hinweis, dass sie neue Anliegen künftig selbst in Helfi.Space melden können. Ist der Mailabruf eingerichtet, können sie auf die Mail antworten.
-- **Nachvollziehbar:** Der Verlauf zeigt, welcher Bearbeiter das Ticket für wen angelegt hat.
-- **Nachträglich ändern:** in den Details *Kunde → Kunden ändern* (Handy: *Alle Details → Kunde*). Der bisherige Kunde behält als Anfrage-Teilnehmer Zugriff; Bearbeiter und reine E-Mail-Kontakte nicht. Die Änderung steht im Verlauf.
-- **Nur Bearbeiter:** Benutzer können keinen anderen Kunden eintragen (der Server lehnt das ab). Deaktivierte Konten lassen sich nicht wählen.
-- **Auf dem Handy:** *+ → Problem melden* zeigt Bearbeitern oben das Feld *Kunde*.
+- **When creating:** the *Create ticket* dialog shows the **customer** at the top, “Me” by default. *Enter for someone else* opens the search:
+  - existing accounts by name, user name or email address
+  - from 3 characters also people from AD (as for participants; they are created as AD users when saving)
+  - or any email address; without an account, an email contact is created as for tickets by email
+- **Notify** (on by default): the person gets an email with the ticket key and link. People with an account also get a hint that they can report new requests in Helfi.Space themselves. If mail fetching is set up, they can reply to the email.
+- **Traceable:** the history shows which agent created the ticket for whom.
+- **Change later:** in the details *Customer → Change customer* (phone: *All details → Customer*). The previous customer keeps access as a request participant; agents and pure email contacts do not. The change is recorded in the history.
+- **Agents only:** users cannot enter another customer (the server refuses). Disabled accounts cannot be chosen.
+- **On phones:** *+ → Report a problem* shows agents the *Customer* field at the top.
 
-## Reihenfolge der Aktivität
+## Order of the activity
 
-Am Computer zeigt die Aktivität im Ticket (*Kommentare*, *Verlauf*, *Alle*) standardmäßig **das Neueste oben**. Der Knopf rechts neben den Reitern dreht die Reihenfolge um: **Älteste oben**, wie in einem Chat. Das **Antwortfeld steht immer oben**, darunter die Einträge in der gewählten Reihenfolge. Eine angefangene Antwort bleibt beim Umschalten erhalten.
+On the computer the activity in a ticket (*Comments*, *History*, *All*) shows **newest first** by default. The button to the right of the tabs reverses the order: **oldest first**, like a chat. The **reply box always stays on top**, the entries below in the chosen order. A reply already being written is kept when switching.
 
-- Die Wahl gilt **pro Person** für alle Tickets an jedem Computer (gespeichert im Konto); einstellbar auch im *Profil* unter *Sprache und Darstellung*.
-- Bei *Älteste oben* scrollt das Ticket nach dem Senden zur neuen Antwort.
-- In der Handy-App bleibt die Aktivität immer ein Chat (älteste oben, Antwortleiste unten); die Einstellung gilt dort nicht.
+- The choice applies **per person** to all tickets on every computer (saved in the account); it can also be set in the *profile* under *Language and display*.
+- With *Oldest first* the ticket scrolls to the new reply after sending.
+- In the phone app the activity always stays a chat (oldest first, reply bar at the bottom); the setting does not apply there.
 
-## Kommentare löschen
+## Deleting comments
 
-Ein Kommentar lässt sich löschen, z. B. wenn ein Kennwort versehentlich im Ticket gelandet ist. Am Computer erscheint der **Papierkorb** rechts am Kommentar, wenn die Maus darüber steht; auf dem Handy steht er immer in der Kopfzeile der Nachricht. Nach einer Rückfrage ist der Kommentar weg.
+A comment can be deleted, e.g. when a password ended up in the ticket by mistake. On the computer the **bin icon** appears on the right of the comment when the mouse is over it; on the phone it is always in the header of the message. After a confirmation the comment is gone.
 
-- **Wer darf:** jeder seine **eigenen** Kommentare; **Bearbeiter des Projekts** und **Admins** auch die von anderen, interne Notizen eingeschlossen. Hinweise von Helfi.Space selbst (z. B. „Zustellung fehlgeschlagen“) bleiben.
-- **Was passiert:** Text, angehängte Dateien (auch eingefügte Bilder) und die gespeicherte Original-Mail werden **endgültig** gelöscht – auch aus der Suche und einer gespeicherten KI-Zusammenfassung. An der Stelle steht danach *Kommentar gelöscht von … am …*, der Verlauf vermerkt es.
-- **Was bleibt:** Schon verschickte Benachrichtigungen per Mail lassen sich nicht zurückholen, ältere Sicherungen enthalten den Kommentar weiterhin. Die Entscheidung einer Genehmigung bleibt, nur ihr Kommentar verschwindet. Das Ticket selbst wird nie gelöscht.
+- **Who may:** everyone their **own** comments; **agents of the project** and **admins** also those of others, internal notes included. Notices of Helfi.Space itself (e.g. “Delivery failed”) stay.
+- **What happens:** the text, attached files (also pasted pictures) and the stored original email are deleted **for good** – also from the search and from a stored AI summary. In their place it then says *Comment deleted by … on …*, the history notes it.
+- **What stays:** notification emails already sent cannot be recalled, older backups still contain the comment. The decision of an approval stays, only its comment goes. The ticket itself is never deleted.
 
-## Antworten formatieren
+## Formatting replies
 
-Über dem Kommentarfeld liegt eine Werkzeugleiste – im Ticket, bei Kommentaren zu Wissensartikeln und auf dem Handy (dort erscheint sie beim Schreiben und lässt sich seitlich wischen):
+Above the comment field there is a toolbar – in tickets, in comments on knowledge articles and on phones (there it appears while writing and can be swiped sideways):
 
-- **KI** (wenn eingerichtet): Antwort vorschlagen, glätten, kürzen, übersetzen.
-- **Formatieren:** fett (Strg+B), kursiv (Strg+I), unterstrichen, durchgestrichen, Code; Aufzählung, nummerierte Liste, Zitat, Codeblock. Die Formatierung ist beim Schreiben sichtbar; „- “, „1. “ oder „> “ am Zeilenanfang gehen auch.
-- **Link** (Strg+K, auch Ticketnummern wie IT-42), **Bild** (oder Strg+V), **Emoji** (auch „:)“) und **@** zum Erwähnen.
-- **Vorformulierte Antworten** rechts in der Leiste, im selben Menü *Als Vorlage speichern*. Strg+Enter speichert.
+- **AI** (if set up): suggest a reply, polish, shorten, translate.
+- **Formatting:** bold (Ctrl+B), italic (Ctrl+I), underline, strikethrough, code; bullets, numbered list, quote, code block. The formatting is visible while writing; “- ”, “1. ” or “> ” at the start of a line work too.
+- **Link** (Ctrl+K, also ticket numbers such as IT-42), **image** (or Ctrl+V), **emoji** (also “:)”) and **@** to mention someone.
+- **Canned responses** on the right of the bar, *Save as template* in the same menu. Ctrl+Enter saves.
 
-Gespeichert wird Text im Format der Wissensartikel. Kunden und Teilnehmer bekommen die Antwort formatiert per Mail (HTML) mit einem lesbaren Textteil ohne Sternchen. **Bilder in der Mail:** Bilder aus der Antwort kommen direkt in der Mail mit und stehen an ihrer Stelle im Text – der Empfänger muss sich dafür nicht anmelden und nichts freischalten. Bis zu 5 Bilder je Mail (nur echte PNG-, JPEG-, GIF- und WebP-Dateien, je bis 2 MB, zusammen höchstens etwa 5 MB; ein mehrfach eingefügtes Bild kommt nur einmal mit); was darüber hinausgeht, steht als Hinweis „[Bild: Name]“ in der Mail und ist im Ticket zu sehen. Bilder aus internen Notizen gehen nie an Kunden oder Teilnehmer. Ältere Kommentare und Mails werden unverändert angezeigt. **Grenzen:** Infokästen, Zitate und Listen werden bis zu 8 Ebenen tief verschachtelt dargestellt, Tabellen mit höchstens 50 Spalten und 5000 Zellen; was darüber hinausgeht, erscheint als normaler Text. So kann kein Kommentar den Browser oder den Server lahmlegen.
+The text is stored in the format of knowledge articles. Customers and participants get the reply formatted by email (HTML) with a readable text part without asterisks. **Pictures in the email:** pictures in the reply travel with the email and appear in place in the text – the recipient does not need to sign in or allow anything. Up to 5 pictures per email (only real PNG, JPEG, GIF and WebP files, each up to 2 MB, about 5 MB in total; a picture inserted several times travels once); anything beyond that appears as a note “[Image: name]” in the email and is visible in the ticket. Pictures from internal notes never go to customers or participants. Older comments and mails are shown as before. **Limits:** info boxes, quotes and lists are shown nested up to 8 levels deep, tables with at most 50 columns and 5000 cells; anything beyond that appears as plain text. That way no comment can bring down the browser or the server.
 
-## @-Erwähnungen
+## @-mentions
 
-Bearbeiter holen Kollegen gezielt in ein Ticket: Im Antwortfeld (Desktop und Handy) **@** und ein paar Buchstaben tippen, Person auswählen (Klick/Tippen oder ↑/↓ und Enter bzw. Tab; Esc schließt die Liste). Im Kommentar erscheint der Name hervorgehoben, die eigene Erwähnung farbig.
+Agents bring colleagues into a ticket directly: in the reply field (desktop and phone) type **@** and a few letters, then pick a person (click/tap or ↑/↓ and Enter or Tab; Esc closes the list). The name is highlighted in the comment, your own mentions in colour.
 
-- **Wer erwähnt werden kann:** in einer **internen Notiz** nur Bearbeiter; in einer **Antwort** außerdem Kunden, Teilnehmer und Genehmigende des Tickets. Wer das Ticket nicht sehen darf, wird nicht angeboten – und auch ein von Hand getippter Verweis wird beim Speichern zu reinem Text. Kunden erwähnen niemanden; Kommentare aus E-Mails auch nicht (Absender lassen sich fälschen).
-- **Benachrichtigung:** Wer erwähnt wird, bekommt eine Mail vom Ticketsystem („[IT-12] Anna hat Sie erwähnt: …“) mit dem Kommentar und dem Link. Kunden und Teilnehmer, die die Antwort ohnehin per Mail bekommen, erhalten keine zweite. Wer sich selbst erwähnt, bekommt nichts. Bilder aus dem Kommentar kommen wie bei Antworten direkt in der Mail mit; erwähnte Bearbeiter des Projekts bekommen so auch Text und Bilder einer internen Notiz. Antworten auf die Mail eines Bearbeiters werden wie gewohnt zu internen Notizen. Abschaltbar unter *Kanäle: E-Mail → Benachrichtigungen*.
-- **Wiederfinden:** *Erwähnt mich* in der Seitenleiste (Handy: Chip *Erwähnt* unter *Tickets*) listet alle Tickets mit einer Erwähnung; die Zahl daneben zählt die noch nicht geöffneten. Neue Erwähnungen sind in den Listen mit **@** markiert, der betreffende Kommentar im Ticket ebenfalls. Mit dem Öffnen des Tickets gilt die Erwähnung als gesehen.
-- Erwähnungen werden nicht automatisch zu Teilnehmern oder Beobachtern – dafür gibt es *Anfrage-Teilnehmer*.
+- **Who can be mentioned:** in an **internal note** only agents; in a **reply** also the ticket's customer, participants and approvers. People who cannot see the ticket are not offered – and a reference typed by hand becomes plain text when saving. Customers do not mention anyone; neither do comments from emails (senders can be forged).
+- **Notification:** people mentioned get an email from the ticket system ("[IT-12] Anna mentioned you: …") with the comment and the link. Customers and participants who get the reply by email anyway do not get a second one. Mentioning yourself sends nothing. Pictures in the comment travel with the email as for replies; mentioned agents of the project thus also get the text and pictures of an internal note. Replies to an agent's email become internal notes as usual. Can be switched off under *Channels: email → Notifications*.
+- **Finding them again:** *Mentions me* in the sidebar (phone: *Mentions* chip under *Tickets*) lists all tickets with a mention; the number next to it counts those not opened yet. New mentions are marked with **@** in lists, and so is the comment in the ticket. Opening the ticket marks the mention as seen.
+- Mentions do not add people as participants or watchers – that is what *Request participants* is for.
 
-## Gespeicherte Filter und Warteschlangen
+## Saved filters and queues
 
-In der Ticketliste Filter, Suche und Sortierung einstellen und **Filter speichern** wählen. Der Filter erscheint links unter *Gespeicherte Filter* mit der aktuellen Anzahl (Handy: als Chip unter *Tickets*); die Liste trägt dann seinen Namen.
+Set filters, search and sorting in the ticket list and choose **Save filter**. The filter appears on the left under *Saved filters* with its current count (phone: as a chip under *Tickets*); the list then carries its name.
 
-- **Persönlich:** Jeder Bearbeiter hat eigene Filter (bis zu 50). Andere sehen sie nicht.
-- **Für alle Bearbeiter:** Admins können einen Filter beim Speichern freigeben. Er erscheint bei allen Bearbeitern als Warteschlange (mit Personen-Symbol). „Mir zugewiesen“ bezieht sich dabei auf die jeweilige Person.
-- **Verwalten:** Das Symbol neben *Gespeicherte Filter* öffnet die Liste zum Umbenennen, Sortieren (↑/↓) und Löschen. Freigegebene Warteschlangen ändern nur Admins.
-- Gespeichert werden nur Filter der Ticketliste (Projekt, Status, Typ, Priorität, Bearbeiter, Komponente, Stichwort, Suche, Sortierung …).
+- **Personal:** every agent has their own filters (up to 50). Others do not see them.
+- **For all agents:** admins can share a filter when saving it. It appears as a queue for all agents (with a people icon). “Assigned to me” then refers to each person.
+- **Managing:** the icon next to *Saved filters* opens the list to rename, sort (↑/↓) and delete. Only admins change shared queues.
+- Only ticket list filters are saved (project, status, type, priority, assignee, component, label, search, sorting …).
 
-## Komponenten
+## Components
 
-*Administration → Komponenten* (oder *Projekte → Komponenten*)
+*Administration → Components* (or *Projects → Components*)
 
-Komponenten teilen ein Projekt in Zuständigkeiten auf. Jede hat einen Namen, eine kurze Beschreibung, eine **verantwortliche Person**, optional eine **Vertretung**, **Schlagwörter** und optional **Absender-Muster**.
+Components split a project into areas of responsibility. Each has a name, a short description, a **responsible person**, optionally a **deputy**, **keywords** and optionally **sender patterns**.
 
-- **Zuordnen:** Neue Mails werden mit den Komponenten **aller Projekte** verglichen und landen im Projekt der passenden Komponente (siehe [E-Mail](#e-mail)). Beim Anlegen eines Tickets in einem Projekt (Web, Handy, Servicekatalog) entscheidet zuerst ein passender Absender (z. B. `*@zabbix.firma.local`), sonst die Schlagwörter: Ein Treffer im Titel zählt 3, in der Beschreibung 1. Bei Gleichstand gewinnt die Komponente, die weiter oben steht. Ab 4 Buchstaben zählt ein Schlagwort auch als Teil eines Worts („drucker“ findet „Netzwerkdrucker“), kürzere nur als ganzes Wort („pc“ findet nicht „PCIe“).
-- **Keine automatische Zuweisung:** Verantwortliche Person und Vertretung stehen nur zur Info bei der Komponente. Neue Tickets bleiben „Nicht zugewiesen“, bis sich ein Bearbeiter des Projekts das Ticket nimmt oder jemand es von Hand zuweist – so bleibt nichts bei jemandem liegen, der gerade nicht da ist. Bleibt ein Ticket ohne Zuweisung, erinnert die Mail an Leitung und Vertretung des Projekts.
-- **Nachvollziehbar:** Der Verlauf zeigt „Komponente VPN & Fernzugriff (Schlagwörter: vpn, forticlient)“ (ältere Tickets können noch „zugewiesen an … (verantwortlich für …)“ zeigen – das gab es bis Version 1.41.0). Bearbeiter ändern die Komponente im Ticket (Handy: unter *Alle Details*); auch das steht im Verlauf.
-- **Testen:** Unter der Liste probierst du mit Titel, Beschreibung und Absender aus, welche Komponente ein Ticket bekäme und warum.
-- **Beispiele übernehmen:** fertige Komponenten mit Beschreibung und deutschen wie englischen Schlagwörtern für IT-Support (Arbeitsplatz & PC, Drucker & Scanner, E-Mail & Kalender, Netzwerk & WLAN, VPN & Fernzugriff, Benutzerkonto & Kennwort, Telefonie & Mobilgeräte, Software & Lizenzen, Server & Speicher, Webseite & Intranet), Haustechnik (Heizung & Klima, Elektrik & Licht, Schließanlage & Schlüssel, Räume & Möbel, Sanitär & Wasser, Reinigung & Abfall, Gebäude & Außenanlagen, Sicherheit & Brandschutz) und Verwaltung/Service (Zugänge & Berechtigungen, Beschaffung, Personal, Finanzen & Reisekosten, Veranstaltungen & Medientechnik) – je mit vielen Schlagwörtern, damit möglichst viele Mails ohne eigene Arbeit richtig landen.
-- **Liste und Berichte:** Filter und Spalte *Komponente* in der Ticketliste (bei gewähltem Projekt); unter *Berichte* Tickets, offene und Ø Lösungszeit je Komponente.
-- Komponenten sind nur für Bearbeiter sichtbar. Löschen lässt die Tickets unangetastet (das Feld wird leer), archivierte Komponenten bleiben an alten Tickets sichtbar, werden aber nicht mehr zugeordnet. Beim Verschieben in ein anderes Projekt fällt die Komponente weg.
-- Liefert das Quellsystem beim **Import** Komponenten mit, kommt die (erste) Komponente mit und wird im Zielprojekt angelegt, falls es sie noch nicht gibt.
-- **Bestehende Tickets einordnen:** Unten auf der Seite ordnest du Tickets ohne Komponente nachträglich zu – etwa nach dem Import oder wenn Komponenten neu dazukommen. *Vorschau* zeigt, wie viele es sind und wie viele eine Regel trifft; *Einordnen starten* wendet zuerst die Regeln an und schickt den Rest – wenn die KI-Funktion *Komponente erkennen* an ist – nacheinander an die KI (im Hintergrund, mit Fortschritt, jederzeit abbrechbar).
-  - Standardmäßig nur offene Tickets; erledigte nur mit Haken bei *Auch erledigte Tickets*. Je Lauf gehen höchstens 1000 Tickets an die KI (für den Rest einfach erneut starten); vor dem Start steht, wie viel Text an die KI geht – bei einer KI im Internet mit Hinweis auf mögliche Kosten. Tickets, die die KI schon geprüft hat, überspringt der Lauf (außer mit *erneut prüfen*).
-  - Die KI macht standardmäßig nur **Vorschläge**: Unter *KI-Vorschläge prüfen* übernimmst oder verwirfst du sie einzeln oder mehrere auf einmal. Wahlweise setzt sie die Komponente direkt („von KI“ im Verlauf).
-  - Nachträglich gehen **keine Mails** raus, niemand bekommt Tickets **zugewiesen**, und die Zeit „Aktualisiert“ bleibt, damit Listen ihre Reihenfolge behalten. Der Verlauf zeigt, woher die Komponente kommt.
+- **Matching:** new mails are compared with the components of **all projects** and land in the project of the matching component (see [Email](#email)). When a ticket is created in a project (web, phone, service catalog), a matching sender (e.g. `*@zabbix.firma.local`) decides first, otherwise the keywords: a hit in the title counts 3, in the description 1. On a tie the component further up wins. From 4 letters a keyword also counts inside a word (“print” finds “printer”), shorter ones only as a whole word (“pc” does not find “PCIe”).
+- **No automatic assignment:** the responsible person and deputy are shown on the component for information only. New tickets stay “Unassigned” until one of the project's agents takes the ticket or someone assigns it by hand – so nothing sits with someone who is away. If a ticket stays unassigned, the reminder mail goes to the project's lead and deputy.
+- **Traceable:** the history shows “component VPN & remote access (keywords: vpn, forticlient)” (older tickets may still show “assigned to … (responsible for …)” – that existed up to version 1.41.0). Agents change the component in the ticket (phone: under *All details*); that is recorded too.
+- **Testing:** below the list you try out with title, description and sender which component a ticket would get and why.
+- **Take over examples:** ready-made components with description and German and English keywords for IT support (workplace & PC, printers & scanners, email & calendar, network & Wi-Fi, VPN & remote access, user account & password, telephony & mobile devices, software & licences, servers & storage, website & intranet), facilities (heating & air conditioning, electrics & lighting, locks & keys, rooms & furniture, plumbing & water, cleaning & waste, building & grounds, safety & fire protection) and administration/service (access & permissions, procurement, people, finance & travel expenses, events & media technology) – each with many keywords, so that as many mails as possible land in the right place without extra work.
+- **List and reports:** filter and column *Component* in the ticket list (with a project selected); under *Reports* tickets, open ones and average resolution time per component.
+- Components are only visible to agents. Deleting leaves the tickets untouched (the field becomes empty); archived components stay visible on old tickets but are no longer assigned. Moving a ticket to another project clears its component.
+- If the source system provides components, the **import** brings the (first) one along and creates it in the target project if it does not exist yet.
+- **Sort existing tickets:** at the bottom of the page you assign a component to tickets without one afterwards – e.g. after the import or when components are added. *Preview* shows how many there are and how many a rule matches; *Start sorting* applies the rules first and sends the rest – if the AI function *Detect component* is on – to the AI one after the other (in the background, with progress, can be cancelled at any time).
+  - Open tickets only by default; done ones only with *Also done tickets* ticked. At most 1000 tickets go to the AI per run (start again for the rest); before starting it shows how much text goes to the AI – with a note on possible costs for an AI on the internet. Tickets the AI already checked are skipped (unless *check again*).
+  - By default the AI only makes **suggestions**: under *Review AI suggestions* you accept or dismiss them one by one or several at once. Optionally it sets the component directly (“by AI” in the history).
+  - Afterwards **no mails** are sent, nobody gets tickets **assigned**, and the “Updated” time stays so lists keep their order. The history shows where the component came from.
 
-**Tipp – Komponenten sinnvoll schneiden:** nach Zuständigkeit, nicht nach Technik; lieber 6–12 Komponenten als 40; jede braucht eine verantwortliche Person; Schlagwörter aus echten Tickettiteln nehmen und mit dem Testfeld prüfen.
+**Tip – cutting components sensibly:** by responsibility, not by technology; 6–12 components rather than 40; each needs a responsible person; take keywords from real ticket titles and check them with the test field.
 
-## Automatisierungsregeln
+## Automation rules
 
-*Administration → Automatisierung* (Admins: jedes Projekt und *Alle Projekte*) bzw. *Automatisierung* in der Seitenleiste (Leitung und Vertretung: ihre Projekte)
+*Administration → Automation* (admins: every project and *All projects*) or *Automation* in the sidebar (lead and deputy: their projects)
 
-Regeln nach dem Muster **„Wenn … dann …“**, ohne Programmieren:
+Rules of the kind **"when … then …"**, without programming:
 
-- **Wenn:** Ticket erstellt · Status ändert sich (von/nach) · Kunde antwortet · Bearbeiter antwortet dem Kunden · Priorität oder Komponente ändert sich · **Frist läuft ab** (seit X Stunden/Tagen im Status, seit Erstellung oder letzter Änderung; geprüft alle 5 Minuten) · SLA-Warnung oder SLA verletzt.
-- **Nur bei** (optional): Typ, Priorität, Status, Eingang (Mail/Web), zugewiesen ja/nein, Komponente (auch „ohne“), Wörter in Titel/Beschreibung, Absender-Muster.
-- **Dann:** Antwort an den Kunden (Platzhalter wie `{kunde}`) · interne Notiz · Mail an Projektleitung, Vertretung, Bearbeiter, Komponenten-Verantwortliche oder ausgewählte Bearbeiter · Status, Priorität oder Komponente setzen · zuweisen an eine **fest gewählte** Person.
-- **Probelauf** vor dem Einschalten zeigt, welche Tickets die Regel treffen würde – ohne etwas zu ändern. Neue Regeln sind zunächst aus.
-- **Beispielregeln** zum Übernehmen: Kunde meldet sich nicht (nach 7 Tagen erinnern, nach 14 Tagen schließen), Dringend ohne Bearbeiter, Konto gesperrt → Priorität hoch, Ohne Komponente → Hinweis an die Leitung.
-- **Zusammenspiel:** Die Komponenten-Zuordnung (Schlagwörter, Absender, KI) läuft vorher, die eingebauten Abläufe bleiben (Antwort → „Wartet“, Kunde antwortet → „Offen“, SLA-Mails, Erinnerung an nicht zugewiesene Tickets). Zugewiesen wird nur über eine ausdrückliche Regel-Aktion – sonst nie.
-- **Sicherheit:** Jede Aktion steht im Verlauf als „Automatisierung: <Regel>“, je Regel gibt es ein Protokoll. Regeln reagieren nie auf eigene Änderungen, Ketten brechen nach drei Regeln ab, zeitgesteuerte Regeln greifen je Phase einmal. Mehr als 200 Auslösungen pro Stunde schalten eine Regel ab (Mail an die Admins). Keine Lösch-Aktion, interne Notizen gehen nie hinaus, Mails nur an Benutzer und Rollen.
+- **When:** ticket created · status changes (from/to) · customer replies · agent replies to the customer · priority or component changes · **time limit passes** (X hours/days in a status, since creation or the last change; checked every 5 minutes) · SLA warning or SLA breached.
+- **Only if** (optional): type, priority, status, received (mail/web), assigned yes/no, component (also "without"), words in title/description, sender patterns.
+- **Then:** reply to the customer (placeholders like `{customer}`) · internal note · mail to the project lead, deputy, assignee, component lead or chosen agents · set status, priority or component · assign to a person **chosen in the rule**.
+- **Preview** before switching on shows which tickets the rule would hit – without changing anything. New rules start switched off.
+- **Example rules** to take over: customer does not answer (remind after 7 days, close after 14 days), urgent without assignee, account locked → priority high, without component → note to the lead.
+- **Working together:** component matching (keywords, senders, AI) runs first, the built-in behaviour stays (reply → "Waiting", customer reply → "Open", SLA mails, reminder about unassigned tickets). Tickets are only assigned through an explicit rule action – never otherwise.
+- **Safety:** every action shows in the history as "Automation: <rule>", each rule has a protocol. Rules never react to their own changes, chains stop after three rules, scheduled rules act once per phase. More than 200 runs per hour switch a rule off (mail to the admins). No delete action, internal notes never go out, mails only to users and roles.
 
-## Mehrere Tickets auf einmal bearbeiten
+## Editing several tickets at once
 
-In *Alle Tickets* (Bearbeiter):
-- **Auswählen:** Kästchen vor jeder Zeile, „alle“ im Kopf, Umschalt+Klick für einen Bereich, `x` für das mit `j`/`k` markierte Ticket.
-- **Aktionsleiste:**
-  - **Erledigen** und **Status:** jeweils mit optionalem Kommentar – wahlweise als Antwort an Kunden und Teilnehmer oder als interne Notiz, mit Vorlagen und Platzhaltern je Ticket. Mit Antwort gibt es keine zusätzliche „Erledigt“-Mail.
-  - **Kommentieren:** Antwort oder interne Notiz für alle ausgewählten Tickets, ohne den Status zu ändern. Eine interne Notiz wird nie zur öffentlichen Antwort: Tickets eines Projekts, das man nicht bearbeitet, werden mit Fehler übersprungen.
-  - **Verknüpfen …:** alle ausgewählten Tickets mit einem Ticket verknüpfen, z. B. „wird verursacht durch IT-42“; optional gleich mit Status und Kommentar. Bestehende Verknüpfungen bleiben, wie sie sind.
-  - **Zuweisen**, **Priorität**
-  - **Komponente:** setzen oder entfernen (*Keine Komponente*), wenn alle ausgewählten Tickets aus einem Projekt stammen – wie eine Änderung im Ticket: Eintrag im Verlauf, keine Mail, niemand wird automatisch zugewiesen.
-  - **In ein anderes Projekt verschieben**
-- Jede Änderung landet im Verlauf des Tickets. Klappt ein Ticket nicht, laufen die anderen trotzdem durch, und die Meldung nennt es.
+In *All tickets* (agents):
+- **Select:** checkbox in front of each row, "all" in the header, Shift+click for a range, `x` for the ticket highlighted with `j`/`k`.
+- **Action bar:**
+  - **Resolve** and **Status:** each with an optional comment – either a reply to customers and participants or an internal note, with templates and per-ticket placeholders. With a reply there is no extra "resolved" mail.
+  - **Comment:** reply or internal note for all selected tickets without changing the status. An internal note never becomes a public reply: tickets of a project one does not work on are skipped with an error.
+  - **Link …:** link all selected tickets with one ticket, e.g. "is caused by IT-42"; optionally with status and comment right away. Existing links stay as they are.
+  - **Assign**, **Priority**
+  - **Component:** set or remove (*No component*) when all selected tickets belong to one project – like a change in the ticket: history entry, no mail, nobody is assigned automatically.
+  - **Move to another project**
+- Every change goes into the ticket history. If one ticket fails, the others still go through and the message names it.
 
-**Tickets werden nie gelöscht**, auch nicht von Admins, damit der Verlauf nachweisbar bleibt. Was erledigt ist, wird auf „Erledigt“ gesetzt. Gegen Spam hilft eine Absender-Regel „Ignorieren“. Ein Projekt lässt sich nur löschen, wenn seine Tickets dabei in ein anderes Projekt verschoben werden; Antwortvorlagen, Wissensartikel und Katalog-Angebote des Projekts ziehen mit um. Wird ein Projekt ohne Tickets ohne Ziel gelöscht, werden seine geteilten Antwortvorlagen persönliche Vorlagen des löschenden Admins und seine Angebote abgeschaltet. Soll es samt Tickets erhalten bleiben, archiviert man es stattdessen.
+**Tickets are never deleted**, not even by admins, so that their history remains traceable. Finished work is set to “Done”. Against spam, use a sender rule “Ignore”. A project can only be deleted if its tickets are moved to another project; reply templates, knowledge articles and catalog offerings of the project move along. If a project without tickets is deleted without a target, its shared reply templates become personal templates of the deleting admin and its offerings are switched off. To keep it together with its tickets, archive it instead.
 
-## Verknüpfungen und Unteraufgaben
+## Links and subtasks
 
-In der Ticketansicht (Bearbeiter) unter *Verknüpfungen* – oder schneller über **Verknüpfen** oben neben dem Status; auf dem Handy unter *Details*. Viele Tickets auf einmal verknüpft die Mehrfachauswahl. Im Feld für das Ticket sucht man nach Nummer oder Stichwort (Titel, Beschreibung, Kommentare); solange es leer ist, gibt es Vorschläge: **mögliche Ursache** (offene Probleme und Major Incidents) und **ähnliche Tickets** (dieselben auffälligen Wörter in Titel und Beschreibung, ohne schon verknüpfte).
+In the ticket view (agents) under *Links* – or faster via **Link** at the top next to the status; on phones under *Details*. Many tickets at once are linked from the multi-select. The ticket field searches by number or keyword (title, description, comments); while it is empty there are suggestions: **possible cause** (open problems and major incidents) and **similar tickets** (the same striking words in title and description, without those already linked).
 
-- **Verknüpfen:** „bezieht sich auf“, „ist Duplikat von“, „blockiert“ / „wird blockiert von“, „verursacht“ / „wird verursacht durch“, „ist Unteraufgabe von“ / „hat Unteraufgabe“. Die Gegenseite sieht die Verknüpfung automatisch, beide Tickets bekommen einen Verlaufseintrag. Bei „ist Duplikat von“ lässt sich das Ticket gleich auf „Erledigt“ setzen.
-- **Unteraufgaben:** direkt anlegen (Aufgabe im selben Projekt) oder bestehende Tickets unterordnen. Ein Fortschrittsbalken zeigt „x von y erledigt“. Ein Ticket hat höchstens ein übergeordnetes Ticket, Kreise werden abgelehnt.
-- Verknüpfungen sehen nur Bearbeiter; höchstens 50 je Ticket.
+- **Link:** “relates to”, “duplicates”, “blocks” / “is blocked by”, “causes” / “is caused by”, “is subtask of” / “has subtask”. The other ticket shows the link automatically, both get a history entry. With “duplicates” the ticket can be set to “Done” right away.
+- **Subtasks:** create them directly (a task in the same project) or put existing tickets underneath. A progress bar shows “x of y done”. A ticket has at most one parent, circles are rejected.
+- Links are only visible to agents; at most 50 per ticket.
 
-## Auswirkung, Dringlichkeit und Major Incident
+## Impact, urgency and major incidents
 
-- **Priorität nach ITIL:** In den Details setzen Bearbeiter *Auswirkung* und *Dringlichkeit* (hoch/mittel/niedrig). Sind beide gesetzt, ergibt sich die Priorität aus der Matrix (z. B. hoch × hoch = Sehr hoch, mittel × mittel = Mittel). Von Hand lässt sie sich weiterhin ändern.
-- **Major Incident:** Eine Störung mit vielen Betroffenen über den Knopf *Major Incident* kennzeichnen. Alle Bearbeiter sehen sie oben als roten Hinweis. Betroffene Tickets hängst du über *Verknüpfen → verursacht* an. **Info an alle Betroffenen** schreibt dieselbe Antwort in den Major Incident und alle offenen betroffenen Tickets, sodass jeder Kunde und Teilnehmer sie per Mail bekommt. Optional werden danach alle auf „Erledigt“ gesetzt.
+- **ITIL priority:** in the details, agents set *impact* and *urgency* (high/medium/low). Once both are set, the priority follows the matrix (e.g. high × high = Highest, medium × medium = Medium). It can still be changed manually.
+- **Major incident:** mark an incident with many affected people using the *Major incident* button. All agents see it as a red notice at the top. Attach affected tickets via *Link → causes*. **Inform everyone affected** posts the same reply in the major incident and all open affected tickets, so every customer and participant receives it by email. Optionally all of them are set to “Done” afterwards.
 
-## Service Level (SLA)
+## Service level (SLA)
 
-*Administration → Service Level* (standardmäßig aus):
+*Administration → Service level* (off by default):
 
-- **Ziele je Priorität** für die **erste Reaktion** (erste öffentliche Antwort eines Bearbeiters) und die **Lösung**, in Geschäftsstunden. Vorgabe: Sehr hoch 0,5 / 4 Std, Hoch 2 / 16, Mittel 8 / 40, Niedrig 16 / 80.
-- **Geschäftszeiten** (Wochentage, Beginn, Ende) und **Feiertage** (eine Zeile je Tag, `2026-12-24 Heiligabend`). Außerhalb läuft keine SLA-Zeit; maßgeblich ist die Zeitzone `TZ` des Containers.
-- **„Wartet“ hält die Lösungszeit an** (abschaltbar).
-- Gilt für Störungen, Anfragen und Fragen von Benutzern, nicht für Aufgaben und eigene Tickets der Bearbeiter und nicht für importierte Tickets.
-- **Anzeige:** In der Ticketansicht stehen beide Uhren mit Restzeit, grün, gelb ab 80 % (einstellbar) und rot bei Überschreitung. In der Ticketliste gibt es eine SLA-Spalte, in der Seitenleiste die Ansicht **SLA gefährdet** mit Zähler.
-- **Warnung:** Bei Erreichen der Warnschwelle und bei Überschreitung bekommt der Bearbeiter eine Mail (ohne Bearbeiter die Projektleitung), jeweils einmal. Der Verlauf hält es fest.
+- **Targets per priority** for the **first response** (first public reply by an agent) and the **resolution**, in business hours. Default: Highest 0.5 / 4 h, High 2 / 16, Medium 8 / 40, Low 16 / 80.
+- **Business hours** (weekdays, start, end) and **public holidays** (one line per day, `2026-12-24 Christmas Eve`). No SLA time runs outside them; the container’s `TZ` applies.
+- **“Waiting” pauses the resolution time** (can be turned off).
+- Applies to incidents, requests and questions from users, not to tasks and agents’ own tickets and not to imported tickets.
+- **Display:** the ticket view shows both clocks with time left, green, yellow from 80 % (configurable) and red when breached. The ticket list has an SLA column, the sidebar a **SLA at risk** view with a count.
+- **Warning:** when the warning threshold is reached and when the target is breached, the assignee gets an email (without assignee the project lead), once each. The history records it.
 
-## Problem-Management
+## Problem management
 
-- **Problem anlegen:** In einer Störung über *Problem anlegen*. Das Problem wird gleich mit der Störung verknüpft. Probleme legen nur Bearbeiter an; die Seitenleiste zeigt offene **Probleme** mit Zähler.
-- **Felder:** *Ursache*, *Workaround* und **Bekannter Fehler** (Ursache und Workaround sind bekannt, die endgültige Lösung steht noch aus).
-- **Betroffene Störungen** hängen über *Verknüpfen → verursacht* am Problem. Dort sehen Bearbeiter oben „Ursache bekannt“ mit dem Workaround und übernehmen ihn mit einem Klick in die Antwort.
-- **Störungen informieren:** schreibt dieselbe Antwort in alle offenen betroffenen Störungen, z. B. wenn die Lösung eingespielt ist.
+- **Create a problem** from an incident via *Create problem*. It is linked to the incident right away. Only agents create problems; the sidebar shows open **problems** with a count.
+- **Fields:** *root cause*, *workaround* and **known error** (root cause and workaround are known, the permanent fix is still pending).
+- **Affected incidents** are attached via *Link → causes*. There agents see “Root cause known” with the workaround at the top and can use it as a reply with one click.
+- **Inform incidents:** posts the same reply in all open affected incidents, e.g. once the fix is deployed.
 
-## Change-Management
+## Change management
 
-Tickettyp **Change** (nur Bearbeiter), mit eigenem Abschnitt im Ticket:
+Ticket type **Change** (agents only), with its own section in the ticket:
 
-- **Arten:**
-  - **Normal:** braucht eine Genehmigung.
-  - **Standard:** vorab genehmigte Routine nach einer Vorlage, ohne Genehmigung.
-  - **Notfall:** sofort umsetzen, Genehmigung nachträglich.
-- **Felder:** Grund, Risiko, betroffene Dienste und Geräte, geplanter Beginn und geplantes Ende, Umsetzungs-, Rückfall- und Testplan.
-- **Ablauf:** Entwurf → Zur Genehmigung → Genehmigt/Abgelehnt → Geplant → In Umsetzung → Überprüfung → Abgeschlossen. Der Ticketstatus folgt automatisch. Fehlende Pflichtangaben nennt Helfi.Space beim jeweiligen Schritt.
-- **Genehmigung (CAB):** Genehmiger und Regel („eine Zustimmung genügt“ oder „alle müssen zustimmen“) unter *Administration → Change*. Genehmiger bekommen eine Mail und entscheiden im Ticket (mit Kommentar) oder über die Ansicht **Meine Genehmigungen**. Jede Entscheidung steht im Verlauf. Nach einer Ablehnung lässt sich der Change überarbeiten und neu vorlegen. Genehmiger müssen weder Admin noch Bearbeiter des Projekts sein: Sie sehen im Ticket den Genehmigungsbereich und entscheiden dort; die Phase wechselt danach von selbst. Dazu sehen sie den Plan des Changes nur lesend (Art, Risiko, Zeitfenster, betroffene Dienste und Geräte, Grund, Umsetzungs-, Rückfall- und Testplan) – auch nach ihrer Entscheidung, aber keine internen Notizen und nichts zum Bearbeiten.
-- **Vorlagen für Standard-Changes** (z. B. Firmware-Update) unter *Administration → Change*, im Change mit einem Klick übernommen.
-- **Abschluss:** Ergebnis „Erfolgreich“, „Mit Problemen“ oder „Zurückgerollt“. Bei den beiden letzten ist eine Nachbetrachtung Pflicht.
-- **Change-Kalender** in der Seitenleiste: Monatsansicht aller geplanten Changes, zeitliche Überschneidungen sind rot markiert.
+- **Kinds:**
+  - **Normal:** needs approval.
+  - **Standard:** pre-approved routine from a template, no approval.
+  - **Emergency:** implement immediately, approval afterwards.
+- **Fields:** reason, risk, affected services and devices, planned start and end, implementation, backout and test plan.
+- **Flow:** Draft → Awaiting approval → Approved/Rejected → Scheduled → Implementing → Review → Closed. The ticket status follows automatically. Missing required information is named at each step.
+- **Approval (CAB):** approvers and rule (“one approval is enough” or “everyone must approve”) under *Administration → Change*. Approvers get an email and decide in the ticket (with a comment) or via the **My approvals** view. Every decision is in the history. After a rejection the change can be reworked and submitted again. Approvers need not be admins or agents of the project: they see the approval box in the ticket and decide there; the phase then moves on by itself. With it they see the change plan read-only (kind, risk, time window, affected services and devices, reason, implementation, backout and test plan) – also after their decision, but no internal notes and nothing to edit.
+- **Standard change templates** (e.g. firmware update) under *Administration → Change*, applied in the change with one click.
+- **Closing:** outcome “Successful”, “With issues” or “Rolled back”. For the latter two a post-implementation review is required.
+- **Change calendar** in the sidebar: monthly view of all planned changes, overlapping time windows are marked red.
 
-## Wissensdatenbank
+## Knowledge base
 
-*Wissensdatenbank* in der Seitenleiste; für Benutzer heißt sie *Hilfe & Wissen*. Auf dem Handy steht in der Leiste unten kurz *Wissen*.
+*Knowledge base* in the sidebar; for users it is called *Help & knowledge*. In the tab bar on phones it is just *Knowledge*.
 
-- **Artikel** mit Titel, Kategorie und formatiertem Inhalt. Sichtbarkeit **intern** (nur die Personen des Projekts) oder **öffentlich** (alle Angemeldeten).
-- **Je Projekt:** Jeder Artikel gehört zu einem Projekt (z. B. IT oder Haustechnik).
-  - **Öffentliche** Artikel lesen und kommentieren alle Angemeldeten, **interne** nur die Personen des Projekts und Admins – auch nicht in Suche, Seitenbaum, Kategorien oder Bildern.
-  - **Anlegen, bearbeiten, verschieben, löschen**, Versionen, Rückmeldungen und Kommentare als erledigt markieren: nur die Personen des Projekts (und Admins) – auch bei öffentlichen Artikeln. Die IT ändert also keine Artikel der Haustechnik und umgekehrt.
-  - **Unterseiten erben das Projekt** ihrer übergeordneten Seite. Verschiebt man eine Seite unter eine Seite eines anderen Projekts, wandert sie samt Unterseiten mit (dafür muss man in beiden Projekten arbeiten). Das Projekt einer Seite der obersten Ebene stellst du im Editor um, die Unterseiten folgen.
-  - Wer in mehreren Projekten arbeitet, wählt beim neuen Artikel das Projekt; in der Liste filtern Chips nach Projekt.
-  - Artikel von vor dem Update gehören zum **Standardprojekt** (*Administration → Projekte*).
-- **Suche** über Titel und Inhalt, Titeltreffer zuerst; Filter nach Kategorie. Lesehäufigkeit je Artikel für Bearbeiter.
-- **Editor:** Bearbeiten im fertigen Aussehen mit Werkzeugleiste: Überschriften, Fett/Kursiv/Unterstrichen/Durchgestrichen, Aufzählung, nummerierte Liste, Checkliste, Zitat, Codeblock, Infobox (Hinweis, Tipp, Warnung), Tabelle, Trennlinie, Link (auch auf Tickets wie `IT-42` oder Artikel `KB-3`), Emoji und Bilder (andere Dateien unter *Anhänge*, siehe unten). Bilder kommen per Strg+V, Drag & Drop oder Knopf hinein, mit Größe und Bildunterschrift. Markdown-Kürzel beim Tippen (`# `, `- `, `1. `, `[] `, `> `, ```` ``` ````, `---`), Tastenkürzel (Strg+B/I/U/K/E/S). Einfügen aus Word oder Webseiten übernimmt Überschriften, Listen, Tabellen und Links; Bilder von fremden Adressen werden nicht übernommen. Ungespeicherte Änderungen sichert der Browser als Entwurf. Gespeichert wird schlichter Text im Markdown-Stil, kein HTML.
-- **Inhaltsverzeichnis** in der Artikelansicht ab drei Überschriften.
-- **Anhänge:** PDFs, Word-, Excel- und andere Dateien hängst du im Editor unter *Anhänge* an (Knopf *Datei anhängen* oder hineinziehen), bis zu 20 je Artikel. Sie stehen unter dem Artikel zum Herunterladen, am PC, auf dem Handy und im Druck (als Liste). Wer den Artikel lesen darf, darf auch die Anhänge laden; Dateien werden immer heruntergeladen, nie im Browser geöffnet. Die Suche findet auch Dateinamen, die Artikelliste zeigt eine Büroklammer mit der Anzahl. Anhänge gehören zum Artikel, nicht zu einer Version: Wiederherstellen einer alten Version lässt sie unverändert. Hochgeladene, aber nicht gespeicherte Dateien verfallen nach zwei Tagen (bei *Abbrechen* sofort).
-- **Versionen:** Jedes Speichern ist eine Version (mit optionaler Änderungsnotiz). *Version n · Verlauf* am Artikel zeigt alle Versionen; zwei davon lassen sich wortgenau vergleichen (entfernt rot, neu grün), ältere ansehen und wiederherstellen – das legt eine neue Version an, der Verlauf bleibt vollständig.
-- **Vorlagen:** „Neuer Artikel“ beginnt mit der Wahl: leere Seite, Anleitung, Störung beheben (FAQ), Checkliste, Bekannter Fehler oder eine eigene Vorlage. Eigene Vorlagen entstehen im Editor über *Als Vorlage speichern* und werden unter *Wissen → Vorlagen* gepflegt.
-- **Seitenbaum:** Artikel können unter anderen stehen (*Liegt unter* im Editor, *Unterseite* am Artikel, am PC per Ziehen im Seitenbaum; *Neuer Ordner* legt eine Sammelseite ohne eigenen Text an), beliebig tief. Die Startseite zeigt den Baum und die zuletzt geänderten Artikel, jeder Artikel den Pfad, den Baum links (auf dem Handy hinter *Seiten*) und seine Unterseiten. Benutzer sehen nur öffentliche Seiten; eine öffentliche Seite unter einer internen rückt für sie eine Ebene hoch. Beim Löschen rücken Unterseiten eine Ebene hoch. Verschieben legt keine neue Version an.
-- **Drucken / PDF:** eigenes Drucklayout (nur Titel, Pfad, Stand und Inhalt; keine Umbrüche mitten in Bildern, Tabellen oder Infoboxen). Mit Unterseiten entsteht ein Dokument mit Inhaltsverzeichnis, jede Seite beginnt auf einem neuen Blatt. Im Druckdialog „Als PDF speichern“ wählen.
-- **„War dieser Artikel hilfreich?“** 👍/👎 unter jedem Artikel, am PC und auf dem Handy: eine Stimme pro Konto, erneuter Klick nimmt sie zurück. Nach 👎 kann man kurz schreiben, was gefehlt hat – das sehen nur Bearbeiter (*Rückmeldungen* am Artikel). Bearbeiter sehen die Bewertung in der Artikelliste, der Filter *Braucht Überarbeitung* zeigt Artikel mit 👎-Stimmen, die meisten zuerst. Nach einer Überarbeitung setzt *Bewertung zurücksetzen* die Stimmen auf null; die Notizen bleiben als frühere Rückmeldungen erhalten.
-- **Kommentare:** Wer einen Artikel sehen darf, kann ihn kommentieren (auch Benutzer bei öffentlichen Artikeln). Autor und letzter Bearbeiter bekommen eine Mail, die Personen des Projekts markieren Kommentare als erledigt, eigene lassen sich löschen. Die Artikelliste zeigt offene Kommentare.
-- **Vorschläge beim Melden:** Tippt ein Benutzer im Dialog „Ticket erstellen“ die Zusammenfassung, erscheinen passende öffentliche Artikel („Vielleicht hilft das schon“). Sie öffnen sich, ohne dass die Meldung verloren geht.
-- **Aus einem Ticket:** *Wissensartikel* im Ticket legt einen Entwurf an, mit Beschreibung, letzter Antwort und bei Problemen mit Ursache und Workaround. Vor dem Veröffentlichen persönliche Angaben entfernen. Der Verlauf des Tickets verweist auf den Artikel.
-- **Bekannte Fehler:** Reiter mit allen Problemen, die als bekannter Fehler markiert sind, samt Workaround.
-- **Import** <sup>Admin</sup> aus Confluence oder der Wissensdatenbank von Zammad, Zendesk, Freshdesk, GLPI und Znuny/OTRS: siehe [Wissensartikel importieren](#wissensartikel-importieren).
-- **Beispiel-Artikel:** *Beispiele* (Bearbeiter) übernimmt fertige Musterartikel – „So meldest du ein Problem richtig“, „VPN einrichten“, „Drucker hinzufügen“, „Kennwort ändern oder vergessen“, „Abwesenheitsnotiz einrichten“ – auf Deutsch oder Englisch. Sie werden **intern** angelegt: Angaben in eckigen Klammern anpassen, dann öffentlich machen.
+- **Articles** with title, category and formatted content. Visibility **internal** (only the project's people) or **public** (everyone signed in).
+- **Per project:** every article belongs to a project (e.g. IT or Facilities).
+  - **Public** articles are read and commented on by everyone signed in, **internal** ones only by the project's people and admins – not in search, page tree, categories or images either.
+  - **Create, edit, move, delete**, versions, feedback and marking comments as done: only the project's people (and admins) – also for public articles. So IT does not change facilities' articles and vice versa.
+  - **Subpages inherit the project** of their parent page. Moving a page below a page of another project takes it there with its subpages (you need to work on both projects for this). You change the project of a top-level page in the editor; its subpages follow.
+  - Working on several projects, you choose the project for a new article; in the list, chips filter by project.
+  - Articles from before the update belong to the **default project** (*Administration → Projects*).
+- **Editor:** edit in the final look with a toolbar: headings, bold/italic/underline/strikethrough, bulleted list, numbered list, checklist, quote, code block, info panel (note, tip, warning), table, divider, link (also to tickets like `IT-42` or articles `KB-3`), emoji and images (other files under *Attachments*, see below). Images go in via Ctrl+V, drag & drop or button, with size and caption. Markdown shortcuts while typing (`# `, `- `, `1. `, `[] `, `> `, ```` ``` ````, `---`), keyboard shortcuts (Ctrl+B/I/U/K/E/S). Pasting from Word or web pages keeps headings, lists, tables and links; images from external addresses are not taken over. The browser keeps unsaved changes as a draft. Stored as plain Markdown-style text, never HTML.
+- **Table of contents** in the article view from three headings on.
+- **Attachments:** attach PDFs, Word, Excel and other files in the editor under *Attachments* (button *Attach file* or drag them in), up to 20 per article. They are listed below the article for download – on a PC, on phones and in print (as a list). Whoever may read the article may download its attachments; files are always downloaded, never opened in the browser. Search also finds file names, the article list shows a paperclip with the number. Attachments belong to the article, not to a version: restoring an old version leaves them unchanged. Uploaded but unsaved files expire after two days (at once on *Cancel*).
+- **Versions:** every save is a version (with an optional change note). *Version n · History* on the article lists all versions; two of them can be compared word by word (removed red, added green), older ones viewed and restored – this creates a new version, the history stays complete.
+- **Templates:** “New article” starts with a choice: blank page, how-to, troubleshooting (FAQ), checklist, known error or a template of your own. Create your own templates in the editor with *Save as template* and manage them under *Knowledge → Templates*.
+- **Page tree:** articles can sit below other articles (*Located under* in the editor, *Subpage* on the article, on a PC by dragging in the page tree; *New folder* creates a collection page without text of its own), at any depth. The start page shows the tree and recently changed articles; each article shows its path, the tree on the left (on phones behind *Pages*) and its subpages. Users only see public pages; a public page below an internal one moves up a level for them. Deleting moves subpages up one level. Moving creates no new version.
+- **Print / PDF:** own print layout (title, path, date and content only; no breaks inside images, tables or info panels). With subpages you get one document with a table of contents, each page starting on a new sheet. Choose “Save as PDF” in the print dialog.
+- **"Was this article helpful?"** 👍/👎 below every article, on desktop and phone: one vote per account, clicking again withdraws it. After 👎 people can briefly say what was missing – only agents see that (*Feedback* on the article). Agents see the rating in the article list; the *Needs rework* filter shows articles with 👎 votes, most first. After reworking, *Reset rating* sets the votes back to zero; the notes are kept as earlier feedback.
+- **Comments:** anyone who can see an article can comment on it (including users on public articles). The author and last editor get an email, the project's people mark comments as done, your own can be deleted. The article list shows open comments.
+- **Search** in title and content, title matches first; filter by category. Read count per article for agents.
+- **Suggestions when reporting:** as a user types the summary in the “Create ticket” dialog, matching public articles appear (“Maybe this already helps”). They open without losing the report.
+- **From a ticket:** *Knowledge article* in a ticket creates a draft with description, last reply and, for problems, root cause and workaround. Remove personal details before publishing. The ticket history links to the article.
+- **Known errors:** tab with all problems marked as known error, including the workaround.
+- **Import** <sup>Admin</sup> from Confluence or the knowledge base of Zammad, Zendesk, Freshdesk, GLPI and Znuny/OTRS: see [Importing knowledge articles](#importing-knowledge-articles).
+- **Example articles:** *Examples* (agents) takes over ready sample articles – “How to report a problem well”, “Setting up VPN”, “Adding a printer”, “Changing or forgetting your password”, “Setting up an out-of-office reply” – in German or English. They are created **internal**: adapt the details in square brackets, then make them public.
 
-## Portal für Benutzer
+## Portal for users
 
-Benutzer landen beim Aufruf der Startseite im **Portal** (`/portal`) – nur mit Anmeldung.
+Users opening the start page land in the **portal** (`/portal`) – sign-in required.
 
-- **Oben:** Begrüßung und eine Suche über die Angebote des Servicekatalogs und die öffentlichen Anleitungen aller Abteilungen.
-- **Meine Anfragen:** drei Zähler – *Aktiv*, *Wartet auf dich* (Status „Wartet“: die IT hat geantwortet oder nachgefragt) und *Erledigt* – und die letzten eigenen Anfragen. Ein Klick auf einen Zähler öffnet genau die gezählten eigenen Anfragen (am Computer und auf dem Handy); die Statusauswahl der Liste hat dafür die Option *Aktiv*.
-- **Abteilungen:** jedes Projekt mit „Im Portal zeigen“ als Kachel mit Symbol, Farbe, Kurzbeschreibung und der Zahl der Angebote und Anleitungen.
-- **Abteilungsseite** (`/portal/<projekt>`, z. B. `/portal/hm`): optionaler Hinweis oben (z. B. eine Notfallnummer), die Angebote der Abteilung, **Anderes Anliegen melden** (das Ticket landet fest in diesem Projekt) und rechts die zuletzt aktualisierten öffentlichen Artikel (häufige Fragen).
-- **Einrichten** <sup>Admin</sup>: im Projekt-Dialog unter *Im Portal* – anzeigen ja/nein, Kurzbeschreibung, Hinweis, Symbol, Farbe und Reihenfolge. Nach dem Update sind alle Projekte sichtbar; Symbol und Kurzbeschreibung lohnt es sich nachzutragen.
-- **Startseite für Benutzer** (*Administration → Tickets → Allgemein*): *Portal* (Standard) oder *Meine Anfragen* wie bisher. Gilt nur beim direkten Aufruf der Startseite – Links aus Mails führen immer direkt zum Ticket, zur Genehmigung oder zum Artikel. **Bearbeiter und Admins** landen immer bei den Tickets; das Portal erreichen sie über *Portal* in der Seitenleiste.
-- **Handy:** In der App ist das Portal der erste Reiter, daneben *Anfragen* (ist als Startseite *Meine Anfragen* gewählt, umgekehrt); die Abteilungsseite führt mit *Anderes Anliegen melden* zum Melden-Formular mit vorgewähltem Projekt.
+- **Top:** greeting and a search across the service catalog's offerings and the public guides of all departments.
+- **My requests:** three counters – *Active*, *Waiting for you* (status “Waiting”: IT replied or asked a question) and *Done* – and the latest own requests. A click on a counter opens exactly the counted own requests (on the computer and on the phone); the list's status filter has the option *Active* for this.
+- **Departments:** every project with “Show in the portal” as a tile with symbol, colour, short description and the number of offerings and guides.
+- **Department page** (`/portal/<project>`, e.g. `/portal/hm`): optional notice at the top (e.g. an emergency number), the department's offerings, **Report something else** (the ticket lands in this project) and the most recently updated public articles (frequent questions) on the right.
+- **Setup** <sup>admin</sup>: in the project dialog under *In the portal* – show yes/no, short description, notice, symbol, colour and order. After the update all projects are shown; adding a symbol and short description is worth it.
+- **Start page for users** (*Administration → Tickets → General*): *Portal* (default) or *My requests* as before. Only applies when the start page is opened directly – links from emails always lead straight to the ticket, approval or article. **Agents and admins** always land at the tickets; they reach the portal via *Portal* in the sidebar.
+- **Phone:** in the app the portal is the first tab, next to *Requests* (the other way round if *My requests* is chosen as start page); the department page's *Report something else* leads to the report form with the project preselected.
 
-## Servicekatalog
+## Service catalog
 
-Standardanfragen mit eigenem Formular, z. B. „Neuer Mitarbeiter“, „Software-Wunsch“ oder „Zugang zu einem Laufwerk“. Jedes Angebot gehört zu einem **Projekt**; Anfragen daraus landen dort.
+Standard requests with their own form, e.g. “New employee”, “Software request” or “Access to a network drive”. Every offering belongs to a **project**; requests from it land there.
 
-- **Wer pflegt den Katalog:** Admins unter *Administration → Servicekatalog*, außerdem **Leitung und Vertretung** eines Projekts über *Servicekatalog → Katalog verwalten* – sie sehen und ändern nur die Angebote ihres eigenen Projekts. Andere Bearbeiter des Projekts dürfen den Katalog nicht ändern.
-- **Nach Projekt gruppiert:** Die Übersicht zeigt die Angebote je Projekt (alphabetisch). Angebote aus der Zeit vor den Projekten stehen unter **Noch keinem Projekt zugeordnet** (Benutzer sehen dort „Weitere Angebote“). Sie werden weiter angeboten – Anfragen landen im Standardprojekt –, aber **nicht automatisch** verschoben: Der Admin öffnet sie und wählt das Projekt. Angebote eines archivierten Projekts erscheinen dort ebenfalls. Angebote eines früher gelöschten Projekts werden abgeschaltet und keinem Projekt zugeordnet; ein neues Projekt mit demselben Kürzel übernimmt sie nie.
-- **Formular:** Felder vom Typ Text, mehrzeilig, Auswahl, Häkchen oder Datum, jeweils optional als Pflichtfeld. Die Antworten stehen übersichtlich in der Beschreibung des Tickets (Typ *Anfrage*).
-- **Service anfordern** in der Seitenleiste zeigt Benutzern und Bearbeitern alle Angebote als Kacheln.
-- **Genehmigung (optional):** Pro Angebot legst du fest, wer zustimmen muss und ob eine Zustimmung genügt oder alle zustimmen müssen. Genehmigende fügst du über die Personensuche hinzu; das dürfen auch Personen ohne Bearbeiter-Rolle sein, etwa Vorgesetzte; sie sehen dann nur die Anfragen, über die sie entscheiden. Sie bekommen eine Mail und finden offene Entscheidungen unter **Meine Genehmigungen**.
-- **Ergebnis:** Die Entscheidung kommt als Antwort ins Ticket, der Kunde bekommt sie also auch per Mail. Eine Ablehnung schließt die Anfrage.
-- **Text bleibt, wie genehmigt:** Solange die Genehmigung läuft und nachdem sie erteilt ist, kann der Kunde Titel und Beschreibung nicht mehr ändern – sonst wäre etwas anderes genehmigt, als umgesetzt wird. Ergänzungen schreibt er als Kommentar; Bearbeiter können den Text weiter korrigieren.
-- **Beispiele übernehmen (Admins):** *Beispiele* legt typische Angebote mit fertigem Formular an – neue Mitarbeiterin/neuer Mitarbeiter, Ausscheiden, Software installieren, Zugriff auf Laufwerk oder Ordner, Hardware bestellen, WLAN für Gäste, Verteiler oder Gruppenpostfach – auf Deutsch oder Englisch. Sie sind zunächst **ausgeschaltet** und noch keinem Projekt zugeordnet: Projekt wählen, Felder und Genehmigende prüfen, dann einschalten.
+- **Who maintains the catalog:** admins under *Administration → Service catalog*, and the **lead and deputy** of a project via *Service catalog → Manage catalog* – they see and change only the offerings of their own project. Other agents of the project may not change the catalog.
+- **Grouped by project:** the overview shows the offerings per project (alphabetically). Offerings from before projects appear under **Not yet assigned to a project** (users see “More offerings” there). They are still offered – requests land in the default project – but are **not moved automatically**: the admin opens them and chooses the project. Offerings of an archived project appear there too. Offerings of a project deleted earlier are switched off and assigned to no project; a new project with the same key never takes them over.
+- **Form:** fields of type text, multi-line, choice, check box or date, each optionally required. The answers appear neatly in the ticket description (type *Request*).
+- **Request a service** in the sidebar shows all offers as tiles to users and agents.
+- **Approval (optional):** per offer you decide who has to agree and whether one approval is enough or everybody has to agree. You add approvers via the people search; they can be people without the agent role, such as managers; they then only see the requests they decide on. They get an email and find open decisions under **My approvals**.
+- **Result:** the decision is added to the ticket as a reply, so the customer also gets it by email. A rejection closes the request.
+- **Text stays as approved:** while the approval runs and after it is granted, the customer can no longer change title and description – otherwise something else would be approved than carried out. Additions go into a comment; agents can still correct the text.
+- **Take over examples (admins):** *Examples* creates typical offers with a ready form – new employee, employee leaving, install software, access to a drive or folder, order hardware, Wi-Fi for guests, distribution list or shared mailbox – in German or English. They start **switched off** and without a project: choose the project, check fields and approvers, then switch them on.
 
-## Geräte & Dienste
+## Devices & services
 
-Ein schlankes Verzeichnis der IT-Ausstattung und Dienste (CI-Verzeichnis), nur für Bearbeiter: *Geräte & Dienste* in der Seitenleiste.
+A lean register of IT equipment and services (CI register), for agents only: *Devices & services* in the sidebar.
 
-- **Einträge** mit Name (z. B. `PC-0001`), Art (Arbeitsplatz, Server, Netzwerk, Drucker, Telefon/Mobil, Dienst, Anwendung, Sonstiges), Status (in Betrieb, in Wartung, ausgemustert), Standort, Benutzer bzw. Verantwortlichem, IP-Adresse, Seriennummer, Hersteller, Modell und Beschreibung. Suche über alle Angaben; ausgemusterte Einträge sind standardmäßig ausgeblendet.
-- **Im Ticket** verknüpfst du betroffene Geräte und Dienste im Abschnitt *Geräte & Dienste*. Das funktioniert für alle Tickettypen, auch für Changes (betroffene Dienste) und Probleme. Eine Zahl am Eintrag zeigt, dass noch weitere offene Tickets dazu existieren.
-- **Verlauf je Eintrag:** Alle Tickets zu einem Gerät oder Dienst auf einen Blick, z. B. um wiederkehrende Störungen zu erkennen.
-- **CSV-Import** (Administratoren) aus der Inventarisierung: erste Zeile = Spaltennamen (u. a. Name/Hostname, Typ, Standort, IP-Adresse, Seriennummer, Hersteller, Modell, Benutzer, Status). Trennzeichen `;`, `,` oder Tab. Vorhandene Einträge mit gleichem Namen werden aktualisiert.
-- **Löschen** nur Administratoren, und nur, solange keine Tickets verknüpft sind. Danach setzt du den Eintrag auf „ausgemustert“; der Verlauf bleibt erhalten.
+- **Entries** with name (e.g. `PC-0001`), kind (workstation, server, network, printer, phone/mobile, service, application, other), status (in operation, in maintenance, retired), location, user or owner, IP address, serial number, vendor, model and description. Search covers all details; retired entries are hidden by default.
+- **In a ticket** you link affected devices and services in the *Devices & services* section. This works for all ticket types, including changes (affected services) and problems. A number on the entry shows that more open tickets exist for it.
+- **History per entry:** all tickets for a device or service at a glance, e.g. to spot recurring faults.
+- **CSV import** (administrators) from your inventory tool: first line = column names (including name/hostname, type, location, IP address, serial number, vendor, model, user, status). Separator `;`, `,` or tab. Existing entries with the same name are updated.
+- **Deleting** is for administrators only, and only possible while no tickets are linked. After that, set the entry to “retired”; the history is kept.
 
-## Zufriedenheitsumfrage
+## Satisfaction survey
 
-Einschalten unter *Administration → Tickets → Allgemein → Zufriedenheitsumfrage* (Standard: aus).
+Switch it on under *Administration → Tickets → General → Satisfaction survey* (default: off).
 
-- **In der „Erledigt“-Mail** bekommt der Kunde fünf Links von „sehr zufrieden“ bis „sehr unzufrieden“. Ein Klick genügt, eine Anmeldung ist nicht nötig. Auf der Seite kann er die Sterne noch ändern und freiwillig einen Kommentar schreiben. Anfrage-Teilnehmer bekommen keine Links.
-- **Im Ticket** können angemeldete Kunden ebenfalls bewerten. Bearbeiter sehen die Bewertung samt Kommentar oben im Ticket; Änderungen der Sterne stehen im Verlauf.
-- **Sicherheit:** Jeder Link enthält ein zufälliges Token, gespeichert wird nur dessen Hash. Der Link gilt eine einstellbare Zahl von Tagen (Standard 14) und zeigt nur Ticketnummer und Titel. Wird das Ticket wieder geöffnet und erneut erledigt, gibt es eine neue Umfrage; der alte Link verfällt.
-- **Auswertung** unter *Berichte → Zufriedenheit*: Durchschnitt, Rücklaufquote, Verteilung der Sterne, Werte je Bearbeiter und die neuesten Kommentare. Probleme und Changes werden nicht abgefragt.
+- **In the “Resolved” email** the customer gets five links from “very satisfied” to “very dissatisfied”. One click is enough, no sign-in needed. On the page they can still change the stars and optionally write a comment. Request participants get no links.
+- **In the ticket** signed-in customers can rate as well. Agents see the rating and comment at the top of the ticket; changes of the stars appear in the history.
+- **Security:** each link contains a random token; only its hash is stored. The link is valid for a configurable number of days (default 14) and only shows the ticket key and title. If the ticket is reopened and resolved again, there is a new survey and the old link expires.
+- **Results** under *Reports → Satisfaction*: average, response rate, distribution of stars, values per agent and the latest comments. Problems and changes are not surveyed.
 
-## Auf dem Smartphone
+## On a smartphone
 
-Auf dem Handy öffnet sich Helfi.Space automatisch in einer eigenen, app-artigen Oberfläche (unter `/m`). Tablets und Computer bekommen weiter die gewohnte Ansicht.
+On phones Helfi.Space opens automatically in its own app-like interface (under `/m`). Tablets and computers keep the familiar view.
 
-- **Unten eine Tab-Leiste:** *Meine Arbeit* (Bearbeiter) bzw. *Portal* und *Anfragen* (Benutzer, siehe [Portal](#portal-für-benutzer)), *Tickets* (Bearbeiter), der runde **＋**-Knopf, *Wissen* und *Ich*. Seiten schieben sich wie in einer App herein; Zurück per Knopf, Wisch vom linken Rand oder Zurück-Taste. Listen lassen sich nach unten ziehen zum Aktualisieren.
-- **Melden (＋):** Problem melden mit Titel, Beschreibung, **Foto aufnehmen** oder **Datei**; Bearbeiter wählen zusätzlich Projekt, Typ und Priorität (wie am PC). Schon beim Tippen des Titels schlägt Helfi.Space passende Wissensartikel vor. Gibt es einen Servicekatalog, stehen seine Angebote als große Kacheln daneben – mit allen Feldarten, Pflichtfeldern und Genehmigung. Ein nicht abgeschickter Entwurf bleibt erhalten, bis der Tab geschlossen wird.
-- **Ticket:** Kommentare wie ein Chat, Antwortleiste unten mit Fotos und Dateien; Bearbeiter blenden über *Alle* auch den Verlauf (Status, Zuweisungen …) ein – das Handy merkt sich die Wahl. Bearbeiter schreiben auch interne Notizen, nutzen Vorlagen, ändern Status, Bearbeiter, Priorität, Typ und Teilnehmer, verknüpfen Tickets und genehmigen Anfragen. Titel und Beschreibung ändern Bearbeiter und der Kunde selbst.
-- **Wissen:** Suche, Kategorien, *Zuletzt angesehen*, *Meistgelesen* und der Seitenbaum zum Durchklicken. Artikel mit Inhaltsverzeichnis, seitlich scrollenden Tabellen und Kommentaren. Bearbeitet werden Artikel am PC (*Im Desktop bearbeiten*). Benutzer sehen nur öffentliche Artikel.
-- **Ich:** Name, E-Mail und Kennwort (lokale Konten), Sprache, **Passkeys** (Face ID, Fingerabdruck), **Zwei-Faktor-Anmeldung** direkt auf dem Handy (geheimer Schlüssel zum Kopieren und Knopf *In Authenticator-App öffnen* statt QR-Code, der QR-Code bleibt für ein zweites Gerät; danach die Wiederherstellungscodes zum Kopieren oder Teilen), Neuigkeiten und *Desktop-Ansicht*.
-- **Als App installieren:** iPhone/iPad: in Safari *Teilen* → *Zum Home-Bildschirm*. Android: in Chrome ⋮ → *App installieren* (oder der Knopf unter *Ich → App installieren*). Helfi.Space startet dann im Vollbild mit eigenem Symbol; ein kleiner Service Worker hält nur die Programmdateien bereit und zeigt ohne Verbindung eine Hinweisseite. Neue Versionen kommen automatisch („Neue Version – Neu laden“).
-- **Umschalten:** Im Handy-Browser wechselt *Ich → Desktop-Ansicht* dauerhaft zur gewohnten Ansicht, im Benutzermenü führt *Handy-Ansicht* zurück. Seiten, die es nur am PC gibt (Administration, Berichte, Board …), öffnen sich dort in der Desktop-Ansicht.
-- **Als App installiert** bleibt Helfi.Space immer in der Handy-Ansicht – ohne Adressleiste gäbe es sonst keinen Weg zurück. Den Schalter *Desktop-Ansicht* gibt es dort nicht, die Original-Mail und Bilder (Anhänge, Bilder in Antworten und Wissensartikeln) öffnen sich in einem Fenster innerhalb der App, und jede Desktop-Adresse (alter Link, Anmeldung über SSO, früher gewählte Desktop-Ansicht) führt zurück in die App; Seiten, die es nur am PC gibt, zur Startseite.
-- **Datenschutz:** Fotos werden ohne Standortdaten hochgeladen: Kamerafotos (JPEG) werden auf dem Handy immer neu gespeichert, dabei fallen Metadaten wie der Aufnahmeort (EXIF/GPS) weg; große Bilder (über 2560 px) werden zusätzlich verkleinert. Bilder, die der Browser nicht lesen kann (z. B. HEIC), gehen unverändert hoch. Ticketdaten, Anhänge und Antworten des Servers werden **nicht** auf dem Gerät zwischengespeichert (`Cache-Control: no-store`, auch Bilder in Wissensartikeln) – nur die Programmdateien. Nicht gesendete Entwürfe gehören zum Konto und werden beim Abmelden, bei abgelaufener Sitzung und bei einem Kontowechsel gelöscht; nicht gesendete Uploads löscht der Server nach einem Tag. Es wird nichts aus dem Internet geladen.
+- **Tab bar at the bottom:** *My work* (agents) or *Portal* and *Requests* (users, see [Portal](#portal-for-users)), *Tickets* (agents), the round **＋** button, *Knowledge* and *Me*. Pages slide in like in an app; go back with the button, a swipe from the left edge or the back key. Pull lists down to refresh.
+- **Report (＋):** report a problem with title, description, **Take photo** or **File**; agents also choose project, type and priority (as on the PC). While you type the title, Helfi.Space suggests matching knowledge articles. If there is a service catalog, its offerings appear as large tiles next to it – with all field types, required fields and approval. An unsent draft is kept until the tab is closed.
+- **Ticket:** comments like a chat, reply bar at the bottom with photos and files; agents add the history (status, assignments …) via *All* – the phone remembers the choice. Agents also write internal notes, use templates, change status, assignee, priority, type and participants, link tickets and approve requests. Title and description can be changed by agents and by the customer.
+- **Knowledge:** search, categories, *Recently viewed*, *Most read* and the page tree to browse. Articles with a table of contents, sideways-scrolling tables and comments. Articles are edited on the PC (*Edit on desktop*). Users only see public articles.
+- **Me:** name, email and password (local accounts), language, **passkeys** (Face ID, fingerprint), **two-factor authentication** right on the phone (secret key to copy and an *Open in authenticator app* button instead of a QR code, the QR code stays available for a second device; then the recovery codes to copy or share), what's new and *Desktop view*.
+- **Install as an app:** iPhone/iPad: in Safari *Share* → *Add to Home Screen*. Android: in Chrome ⋮ → *Install app* (or the button under *Me → Install app*). Helfi.Space then starts full screen with its own icon; a small service worker keeps only the program files ready and shows a notice page without a connection. New versions arrive automatically ("New version – Reload").
+- **Switching:** in the phone browser, *Me → Desktop view* switches to the familiar view for good, *Phone view* in the user menu switches back. Pages that only exist on the PC (administration, reports, board …) open in the desktop view there.
+- **Installed as an app**, Helfi.Space always stays in the phone view – without an address bar there would be no way back. There is no *Desktop view* switch, the original email and images (attachments, pictures in replies and knowledge articles) open in a window inside the app, and every desktop address (old link, SSO sign-in, a desktop view chosen earlier) leads back into the app; pages that only exist on the PC lead to the start page.
+- **Privacy:** photos are uploaded without location data: camera photos (JPEG) are always re-encoded on the phone, which drops metadata such as the location (EXIF/GPS); large pictures (over 2560 px) are also downscaled. Pictures the browser cannot read (e.g. HEIC) are uploaded unchanged. Ticket data, attachments and server responses are **not** cached on the device (`Cache-Control: no-store`, knowledge-base images included) – only the program files. Unsent drafts belong to the account and are deleted on sign-out, when the session expires and when another account signs in; the server deletes unsent uploads after a day. Nothing is loaded from the internet.
 
-Die Desktop-Ansicht bleibt auch auf schmalen Bildschirmen benutzbar (Menü als Schublade, Listen als Karten, Dialoge im Vollbild).
+The desktop view stays usable on narrow screens too (menu as a drawer, lists as cards, full-screen dialogs).
 
 ## Emojis
 
-In Kommentaren, Beschreibungen und Antwortvorlagen:
+In comments, descriptions and reply templates:
 
-- **🙂-Knopf** in der Werkzeugleiste des Kommentarfelds (in anderen Textfeldern unten rechts): Auswahl mit Suche (deutsch und englisch, z. B. „daumen“ oder „drucker“), Gruppen und „Zuletzt verwendet“.
-- **Beim Tippen:** `:dau` schlägt 👍 vor (Pfeiltasten, Enter oder Tab übernimmt, Esc schließt). Ein fertiger Kurzname wie `:tada:` wird sofort zu 🎉. Uhrzeiten wie `12:30` und Adressen bleiben unberührt.
-- **Klassische Smileys** werden beim Tippen umgewandelt, sobald danach ein Leerzeichen kommt (oder beim Absenden): `:)` → 🙂, `;)` → 😉, `:D` → 😄, `:(` → 🙁, `:P` → 😛, `:O` → 😮, `<3` → ❤️, `(y)` → 👍. Nur wenn sie allein stehen, `C:)` bleibt also unverändert. **Strg+Z** macht die Umwandlung sofort rückgängig.
-- Angezeigt wird mit der Emoji-Schrift des Betriebssystems; es wird nichts aus dem Internet geladen. In E-Mails kommen die Emojis ganz normal an.
+- **🙂 button** in the toolbar of the comment field (in other text fields at the bottom right): picker with search (English and German, e.g. "thumbs" or "printer"), groups and "Recently used".
+- **While typing:** `:thu` suggests 👍 (arrow keys, Enter or Tab to accept, Esc to close). A complete short name such as `:tada:` turns into 🎉 right away. Times like `12:30` and addresses are left alone.
+- **Classic smileys** are converted while typing as soon as a space follows (or when sending): `:)` → 🙂, `;)` → 😉, `:D` → 😄, `:(` → 🙁, `:P` → 😛, `:O` → 😮, `<3` → ❤️, `(y)` → 👍. Only when they stand alone, so `C:)` stays as it is. **Ctrl+Z** undoes the conversion right away.
+- Emojis are shown with the operating system's emoji font; nothing is loaded from the internet. They arrive in emails as usual.
 
-## Antwortvorlagen
+## Reply templates
 
-Für Antworten, die immer wieder gleich sind (z. B. „Bitte starten Sie den Rechner neu“):
+For replies that are always the same (e.g. "Please restart your computer"):
 
-- **Einfügen:** im Kommentarfeld auf **Vorlage** klicken, tippen zum Suchen, mit Enter oder Klick einfügen. Der Text landet an der Cursorposition und lässt sich vor dem Speichern noch anpassen. Funktioniert für Antworten und interne Notizen. Nur Bearbeiter sehen die Vorlagen.
-- **Platzhalter:** `{kunde}`, `{ticket}`, `{titel}`, `{bearbeiter}` (englisch `{customer}`, `{title}`, `{agent}`) werden beim Einfügen ersetzt. Ältere Vorlagen mit `{melder}` bzw. `{reporter}` funktionieren weiter.
-- **Anlegen:**
-  - Text im Kommentarfeld schreiben und **Als Vorlage speichern** wählen.
-  - Vorlagen für alle pflegen Admins unter *Administration → Antwortvorlagen*. Optional gehört eine solche Vorlage zu einem **Projekt**: Dann sehen sie nur dessen Bearbeiter, und nur in dessen Tickets. Ohne Projekt gilt sie für alle.
-  - **Projektleitung und Vertretung** pflegen die gemeinsamen Vorlagen **ihres** Projekts selbst – im *Profil* unter *Antwortvorlagen meiner Projekte* oder direkt im Ticket mit *Als Vorlage speichern* → *Gemeinsam für das Projekt*. Vorlagen für alle Projekte bleiben bei den Admins; Komponenten-Verantwortliche und die übrigen Bearbeiter nutzen die Vorlagen nur. Wer die Leitung abgibt oder das Projekt archiviert, verliert das Recht sofort.
-  - Persönliche Vorlagen pflegt jeder Bearbeiter in seinem *Profil*; sie sieht nur er selbst.
-- **Beispiele übernehmen:** Unter *Administration → Antwortvorlagen* legt *Beispiele* zehn häufige Antworten für alle an (Eingang bestätigen, weitere Angaben nötig, bitte neu starten, Kennwort zurückgesetzt, Fernwartung vereinbaren, wartet auf Hersteller, Hardware bestellt, bekannte Störung, gelöst – bitte bestätigen, schließen ohne Rückmeldung), mit Platzhaltern, auf Deutsch (Sie-Form) oder Englisch. Vorhandene mit gleichem Titel werden übersprungen.
+- **Insert:** click **Template** in the comment box, type to search, press Enter or click to insert. The text goes to the cursor position and can still be edited before saving. Works for replies and internal notes. Only agents see templates.
+- **Placeholders:** `{customer}`, `{ticket}`, `{title}`, `{agent}` (German `{kunde}`, `{titel}`, `{bearbeiter}`) are replaced when inserting. Older templates with `{reporter}` or `{melder}` keep working.
+- **Create:**
+  - Write a text in the comment box and choose **Save as template**.
+  - Admins manage templates for everyone under *Administration → Reply templates*. Optionally such a template belongs to a **project**: then only its agents see it, and only in its tickets. Without a project it is for everyone.
+  - **Project lead and deputy** maintain the shared templates of **their** project themselves – in the *profile* under *Reply templates of my projects* or right in the ticket with *Save as template* → *Shared for the project*. Templates for all projects stay with the admins; component leads and the other agents only use them. Whoever hands over the lead or whose project is archived loses the right at once.
+  - Every agent manages personal templates in their *profile*; only they can see them.
+- **Take over examples:** under *Administration → Reply templates*, *Examples* creates ten frequent replies for everyone (confirm receipt, more details needed, please restart, password reset, arrange remote session, waiting for vendor, hardware ordered, known outage, solved – please confirm, closing without reply) with placeholders, in German (formal) or English. Existing ones with the same title are skipped.
 
-## Berichte
+## Reports
 
-*Berichte* (für alle Bearbeiter sichtbar) zeigt, wer wie viele Tickets bearbeitet und erledigt hat:
+*Reports* (visible to all agents) shows who worked on and resolved how many tickets:
 
-- **Zeitraum:** letzte 7, 30 oder 90 Tage, dieses Jahr oder frei wählbar; optional ein Projekt.
-- **Kennzahlen:** erstellt, erledigt, aktuell offen.
-- **Diagramme:**
-  - „Erledigt pro Bearbeiter“
-  - „Erstellt und erledigt“ je Tag, ab 93 Tagen je Woche; beim Überfahren mit der Maus erscheinen die Werte
-- **Tabelle je Bearbeiter**, nach jeder Spalte sortierbar und als CSV herunterladbar (Text, der mit `=`, `+`, `-` oder `@` beginnt, bekommt ein `'` davor, damit Excel ihn nicht als Formel ausführt):
-  - **Erledigt:** von der Person auf „Erledigt“ gesetzt (laut Verlauf)
-  - **Offen zugewiesen:** aktueller Stand
-  - **Bearbeitet:** Tickets mit eigener Änderung oder eigenem Kommentar
-  - **Antworten und interne Notizen**
-  - **Ø Lösungsdauer:** von „erstellt“ bis „erledigt“
-- **Nach Komponente** (sobald Komponenten genutzt werden): im Zeitraum erstellte Tickets, davon offen, und Ø Lösungsdauer; ein Klick öffnet die gefilterte Liste
-- **ITIL-Kennzahlen** für denselben Zeitraum:
-  - **Servicequalität:** erledigte Anfragen und Störungen, beim ersten Kontakt gelöst (höchstens eine Antwort der IT, der Kunde musste danach nicht noch einmal schreiben, nie wieder geöffnet), Quote der Wiedereröffnungen, Major Incidents. Eigene Tickets der IT zählen nicht.
-  - **SLA-Einhaltung** für Reaktion und Lösung, gesamt und je Priorität (wenn SLAs eingeschaltet sind)
-  - **Changes je Monat:** Arten, abgelehnte, Ergebnisse, Erfolgsquote und Anteil der Notfall-Changes
-  - **Probleme:** neu, gelöst, offen, bekannte Fehler
-  - **Zufriedenheit** (wenn die Umfrage eingeschaltet ist)
+- **Period:** last 7, 30 or 90 days, this year or a custom range; optionally one project.
+- **Key figures:** created, resolved, currently open.
+- **Charts:**
+  - "Resolved per agent"
+  - "Created and resolved" per day, per week from 93 days; hover to see the values
+- **Table per agent**, sortable by every column and downloadable as CSV (text starting with `=`, `+`, `-` or `@` gets a leading `'` so Excel does not run it as a formula):
+  - **Resolved:** set to "Resolved" by that person (according to history)
+  - **Open assigned:** current state
+  - **Worked on:** tickets with an own change or comment
+  - **Replies and internal notes**
+  - **Avg. resolution time:** from "created" to "resolved"
+- **By component** (once components are used): tickets created in the period, how many are open, and average resolution time; a click opens the filtered list
+- **ITIL key figures** for the same period:
+  - **Service quality:** resolved requests and incidents, resolved at first contact (at most one reply from IT, the customer did not have to write again afterwards, never reopened), reopen rate, major incidents. IT's own tickets are not counted.
+  - **SLA compliance** for response and resolution, overall and per priority (when SLAs are switched on)
+  - **Changes per month:** kinds, rejected, outcomes, success rate and share of emergency changes
+  - **Problems:** new, resolved, open, known errors
+  - **Satisfaction** (when the survey is switched on)
 
-## Tastenkürzel
+## Keyboard shortcuts
 
-`?` zeigt alle Kürzel in der Oberfläche. Sie greifen nie, während man in ein Feld schreibt.
+`?` shows all shortcuts in the UI. They never fire while typing in a field.
 
-| Wo | Taste | Wirkung |
+| Where | Key | Action |
 |---|---|---|
-| überall | `c` | Ticket erstellen |
-| | `/` | Suchen |
-| | `g` dann `b` / `i` / `m` | Board / alle Tickets / Meine Arbeit |
-| Ticket | `i` | mir zuweisen |
-| | `a` | Bearbeiter wählen |
-| | `m` | kommentieren |
-| | `e` | Titel bearbeiten |
-| | `l` | Stichwörter bearbeiten |
-| | `.` | Aktionen mit Suche (Status, Priorität, Typ, Vorlage …) |
-| | `Strg` + `Enter` | Kommentar speichern |
-| Listen | `j` / `k` | nächstes / voriges Ticket |
-| | `o` / `Enter` | markiertes Ticket öffnen |
-| | `x` | markiertes Ticket auswählen (Mehrfachauswahl) |
+| everywhere | `c` | create ticket |
+| | `/` | search |
+| | `g` then `b` / `i` / `m` | board / all tickets / my work |
+| ticket | `i` | assign to me |
+| | `a` | choose assignee |
+| | `m` | comment |
+| | `e` | edit title |
+| | `l` | edit labels |
+| | `.` | actions with search (status, priority, type, template …) |
+| | `Ctrl` + `Enter` | save comment |
+| lists | `j` / `k` | next / previous ticket |
+| | `o` / `Enter` | open selected ticket |
+| | `x` | select the highlighted ticket (multi-select) |
 
-`Enter` auf einem Link oder Knopf, der den Fokus hat, löst diesen aus. Die mit `j`/`k` markierte Zeile öffnet `Enter` nur, wenn der Fokus nicht auf einem Bedienelement liegt.
+`Enter` on a focused link or button activates it. `Enter` only opens the row highlighted with `j`/`k` when the focus is not on a control.
 
-## Import aus einem anderen Ticketsystem
+## Import from another ticket system
 
 *Administration → Import*
 
-Helfi.Space übernimmt Tickets mit Kommentaren und Anhängen aus
+Helfi.Space takes over tickets with comments and attachments from
 
-- **Zammad** (REST-API, Zugriffstoken),
-- **Znuny / OTRS** (Webservice über das Generic Interface),
-- **GLPI** (REST-API `apirest.php`, GLPI 9.5 bis 11),
-- **Zendesk** (E-Mail und API-Token),
-- **Freshdesk** (API-Schlüssel),
-- **Jira** (Cloud über REST-API v3, Server/Data Center über v2), auch Service-Management-Projekte,
-- einer **CSV-Datei** – Export aus jedem anderen System (z. B. osTicket, ServiceNow, Excel-Listen).
+- **Zammad** (REST API, access token),
+- **Znuny / OTRS** (web service via the Generic Interface),
+- **GLPI** (REST API `apirest.php`, GLPI 9.5 to 11),
+- **Zendesk** (email and API token),
+- **Freshdesk** (API key),
+- **Jira** (cloud via REST API v3, Server/Data Center via v2), service management projects included,
+- a **CSV file** – an export from any other system (e.g. osTicket, ServiceNow, Excel lists).
 
-Die Zugangsdaten werden nicht gespeichert, sie gelten nur für den laufenden Import. Eine CSV-Datei bleibt höchstens zwei Stunden im Arbeitsspeicher.
+Credentials are not stored; they are only used for the running import. A CSV file stays in memory for at most two hours.
 
-1. **Quelle wählen und verbinden:**
-   - **Zammad:** Adresse und Zugriffstoken (in Zammad unter *Profil → Token-Zugriff*, Berechtigung `ticket.agent`), alternativ Benutzer und Kennwort. Das Konto braucht Lesezugriff auf die Gruppen.
-   - **Znuny / OTRS:** Einmalig in Znuny unter *Admin → Webservices → Webservice hinzufügen* das mitgelieferte Beispiel `GenericTicketConnectorREST` importieren. In Helfi.Space die volle Adresse des Webservice eintragen, z. B. `https://tickets.firma.local/otrs/nph-genericinterface.pl/Webservice/GenericTicketConnectorREST` (Znuny 7: `/znuny/` statt `/otrs/`), dazu Anmeldename und Kennwort eines Bearbeiters mit Leserechten auf die Queues. Neuere (`POST /Ticket/Search`) und ältere Webservices (`GET /Ticket`) gehen beide.
-   - **GLPI:** In GLPI unter *Einrichtung → Allgemein → API* die REST-API aktivieren. Adresse bis einschließlich `apirest.php` (z. B. `https://glpi.firma.local/apirest.php`) und das persönliche Token des Kontos (*Einstellungen → Fernzugriffsschlüssel*), alternativ Benutzer und Kennwort; ein Anwendungs-Token nur, wenn in GLPI ein API-Client damit eingerichtet ist. Einheiten (Entities) werden zu Projekten; Folgeeinträge und Aufgaben werden Kommentare (private bleiben intern), Lösungen öffentliche Kommentare, die Kategorie ein Stichwort. Gelöschte Tickets (Papierkorb) bleiben weg.
-   - **Zendesk:** Adresse (`https://example.zendesk.com`), E-Mail und API-Token (*Admin Center → Apps und Integrationen → APIs → Zendesk API*). Mit einem Administrator-Konto kommen über den inkrementellen Export auch archivierte Tickets mit, sonst nur die normale Ticketliste. Gruppen werden zu Projekten, Tags zu Stichwörtern; private Kommentare bleiben intern.
-   - **Freshdesk:** Adresse (`https://example.freshdesk.com`) und API-Schlüssel aus dem Profil. Gruppen werden zu Projekten, private Notizen bleiben intern. Freshdesk liefert über seine Liste höchstens 30.000 Tickets; bei mehr bitte einen CSV-Export ergänzen. Eigene Status (ab Nummer 6) erscheinen als „Status 6“ … und werden in der Zuordnung von Hand verteilt.
-   - **Jira:** Cloud mit Adresse, E-Mail und API-Token; Server/Data Center mit Adresse und Personal Access Token, alternativ Benutzername und Kennwort.
-   - **CSV-Datei:** hochladen (Trennzeichen `;`, `,` oder Tab, UTF-8 oder Excel-Kodierung, höchstens 50 MB) und die Spalten zuordnen. Erkannte Spalten (z. B. „Betreff“, „Status“, „E-Mail“, „Erstellt am“) sind schon eingetragen, Pflicht ist nur der Titel. Eine Spalte *Projekt / Queue* verteilt die Tickets auf mehrere Projekte. Datumsangaben wie `02.01.2026 09:05` oder `2026-01-02 09:05` werden erkannt.
-   - Bei einem internen Zertifikat die eigene Zertifizierungsstelle (PEM) eintragen.
-2. **Projekte wählen** (Gruppen in Zammad, Zendesk und Freshdesk, Queues in Znuny, Einheiten in GLPI, Projekte bzw. Werte der Projektspalte) und festlegen, in welches Helfi.Space-Projekt sie kommen. Gibt es das Projekt nicht, wird es angelegt.
-3. **Zuordnen:** Status und Typen des Quellsystems auf die vier Status und Typen von Helfi.Space verteilen. Vorschläge sind schon eingetragen, z. B. „pending reminder“ / „Waiting for customer“ → Wartet, „closed successful“ → Erledigt, „Incident“ / „Bug“ → Störung.
-4. **Importieren:** Der Fortschritt wird angezeigt. Der Import lässt sich abbrechen.
+1. **Choose the source and connect:**
+   - **Zammad:** address and access token (in Zammad under *Profile → Token Access*, permission `ticket.agent`), alternatively user name and password. The account needs read access to the groups.
+   - **Znuny / OTRS:** once in Znuny, import the bundled example `GenericTicketConnectorREST` under *Admin → Web Services → Add web service*. In Helfi.Space enter the full web service URL, e.g. `https://tickets.example.local/otrs/nph-genericinterface.pl/Webservice/GenericTicketConnectorREST` (Znuny 7: `/znuny/` instead of `/otrs/`), plus login and password of an agent with read access to the queues. Newer (`POST /Ticket/Search`) and older web services (`GET /Ticket`) both work.
+   - **GLPI:** enable the REST API in GLPI under *Setup → General → API*. Address up to and including `apirest.php` (e.g. `https://glpi.example.local/apirest.php`) and the account's personal token (*Settings → remote access key*), alternatively user name and password; an application token only if an API client with one is set up in GLPI. Entities become projects; followups and tasks become comments (private ones stay internal), solutions public comments, the category a label. Deleted tickets (trash) are left out.
+   - **Zendesk:** address (`https://example.zendesk.com`), email and API token (*Admin Center → Apps and integrations → APIs → Zendesk API*). With an administrator account the incremental export also brings archived tickets, otherwise only the normal ticket list. Groups become projects, tags labels; private comments stay internal.
+   - **Freshdesk:** address (`https://example.freshdesk.com`) and API key from the profile. Groups become projects, private notes stay internal. Freshdesk's list returns at most 30,000 tickets; for more, add a CSV export. Custom statuses (number 6 and up) appear as "Status 6" … and are mapped by hand.
+   - **Jira:** cloud with address, email and API token; Server/Data Center with address and personal access token, alternatively user name and password.
+   - **CSV file:** upload it (separator `;`, `,` or tab, UTF-8 or Excel encoding, at most 50 MB) and map the columns. Recognised columns (e.g. "Subject", "Status", "Email", "Created") are prefilled; only the title is required. A *project / queue* column spreads the tickets over several projects. Dates like `02.01.2026 09:05` or `2026-01-02 09:05` are recognised.
+   - With an internal certificate, enter your own certification authority (PEM).
+2. **Select projects** (groups in Zammad, Zendesk and Freshdesk, queues in Znuny, entities in GLPI, projects or values of the project column) and choose which Helfi.Space project they go into. If the project does not exist, it is created.
+3. **Map:** distribute the source system's statuses and types over the four statuses and types of Helfi.Space. Suggestions are prefilled, e.g. "pending reminder" / "Waiting for customer" → Waiting, "closed successful" → Done, "Incident" / "Bug" → Incident.
+4. **Import:** progress is shown. The import can be cancelled.
 
-Was übernommen wird:
+What is taken over:
 
-- Titel, Beschreibung (als Text, HTML-Mails werden umgewandelt), Typ, Status, Priorität, Stichwörter (Zammad-Tags), Fälligkeit, Erstell- und Erledigt-Datum
-- **Kommentare:** In Zammad, Znuny und Zendesk ist der erste für den Kunden sichtbare Artikel bzw. Kommentar die Beschreibung, alle weiteren werden Kommentare. Interne Notizen (Zammad „intern“, Znuny „nicht für den Kunden sichtbar“, interne Kommentare aus Service-Desk-Projekten und Kommentare mit eingeschränkter Sichtbarkeit) bleiben intern. Aus CSV: eine Spalte *Kommentare* wird eine interne Notiz.
-- **Anhänge** bis zur gewählten Größe. Dateien einer internen Notiz hängen an dieser Notiz und bleiben intern. Bei Jira gehören Dateien zum Vorgang, nicht zu einem Kommentar: Öffentlich wird eine Datei nur, wenn die Beschreibung oder ein öffentlicher Kommentar sie zeigt oder der Kunde sie hochgeladen hat; zeigt sie nur ein interner Kommentar oder ist es unklar (und es gibt interne Kommentare), bleibt sie intern. Kleine eingebettete Bilder (Logos in Signaturen) und der HTML-Teil von Mails werden übersprungen.
+- Title, description (as text, HTML mails are converted), type, status, priority, labels (Zammad tags), due date, created and resolved date
+- **Comments:** in Zammad, Znuny and Zendesk the first article or comment visible to the customer is the description, all further ones become comments. Internal notes (Zammad "internal", Znuny "not visible for customer", internal comments from service desk projects and comments with restricted visibility) stay internal. From CSV: a *comments* column becomes one internal note.
+- **Attachments** up to the chosen size. Files of an internal note are attached to that note and stay internal. In Jira, files belong to the issue, not to a comment: a file only becomes public when the description or a public comment shows it or the customer uploaded it; if only an internal comment shows it, or it is unclear (and there are internal comments), it stays internal. Small embedded images (logos in signatures) and the HTML part of mails are skipped.
 
-So werden Nummern und Personen behandelt:
+How numbers and people are handled:
 
-- **Nummern:** `SUP-123` bleibt `SUP-123`, Zammad `#31011` wird z. B. `SD-31011`. Sehr lange Nummern (datumsbasiert, z. B. `2025030110000071` aus Znuny) und schon vergebene Nummern bekommen die nächste freie; ebenso Nummern, die einem inzwischen verschobenen Ticket gehörten. Die alte Nummer steht im Verlauf („importiert“). Neue Tickets schließen an die höchste Nummer an.
-- **Personen** werden über die E-Mail-Adresse zugeordnet. Kunden ohne Konto werden zu E-Mail-Kontakten, und meldet sich die Person später per AD oder SSO an, gehören ihr die Tickets. Bearbeiter werden nur zugewiesen, wenn sie in Helfi.Space das Zielprojekt bearbeiten (Admins oder Personen des Projekts; über E-Mail, Anmeldename oder eindeutigen Namen), sonst steht ihr Name im Verlauf – Bearbeiter also vor dem Import im Projekt eintragen. Cloud-Systeme geben E-Mail-Adressen je nach Datenschutzeinstellung nicht heraus, dann wird nur der Name übernommen.
+- **Numbers:** `SUP-123` stays `SUP-123`, Zammad `#31011` becomes e.g. `SD-31011`. Very long numbers (date based, e.g. `2025030110000071` from Znuny) and numbers already taken get the next free one; so do numbers that belonged to a ticket moved elsewhere since. The old number appears in the history ("imported"). New tickets continue after the highest number.
+- **People** are matched by email address. Customers without an account become email contacts, and if the person later signs in via AD or SSO, the tickets belong to them. Assignees are only assigned if they work on the target project in Helfi.Space (admins or the project's people; by email, login or a unique name), otherwise their name appears in the history – so add agents to the project before importing. Cloud systems may withhold email addresses depending on privacy settings; then only the name is taken over.
 
-Außerdem gilt:
+Also:
 
-- Es werden **keine E-Mails** verschickt.
-- **Schutz vor Missbrauch (SSRF):** Der Import verbindet sich nie mit lokalen Adressen (`127.x`, `::1`), Link-Local-Adressen (`169.254.x.x`, z. B. Metadaten-Dienste von Cloud-Servern) oder Multicast – auch nicht über einen Namen oder eine Weiterleitung, die dorthin zeigt. Systeme im eigenen Netz (`10.x`, `172.16–31.x`, `192.168.x`) sind erreichbar. Läuft das Quellsystem wirklich auf demselben Rechner und ist nur über `127.0.0.1` erreichbar, hebt `HELFI_IMPORT_ALLOW_LOCAL=1` in der `.env` die Sperre auf.
-- Vor jedem Start eines Imports legt Helfi.Space eine Sicherung an (`helfi-vor-import-….sqlite`).
-- **Wiederholbar:** Ein zweiter Lauf aktualisiert Tickets, die sich im Quellsystem seitdem geändert haben (dann gilt der Stand von dort; die geänderten Felder stehen im Verlauf). Unveränderte bleiben, wie sie in Helfi.Space bearbeitet wurden. Neue Kommentare und Anhänge werden ergänzt, doppelt wird nichts angelegt. So lässt sich vor der Umstellung einmal probehalber und am Stichtag noch einmal importieren. Bei CSV-Dateien dafür denselben *Namen der Quelle* verwenden; ohne Nummern-Spalte wird eine Zeile an Titel, Erstelldatum und Kunde wiedererkannt.
+- **No emails** are sent.
+- **Protection against misuse (SSRF):** the import never connects to local addresses (`127.x`, `::1`), link-local addresses (`169.254.x.x`, e.g. metadata services of cloud servers) or multicast – not even via a name or a redirect pointing there. Systems in your own network (`10.x`, `172.16–31.x`, `192.168.x`) are reachable. If the source system really runs on the same machine and is only reachable via `127.0.0.1`, `HELFI_IMPORT_ALLOW_LOCAL=1` in the `.env` lifts the block.
+- Before every import starts, Helfi.Space creates a backup (`helfi-vor-import-….sqlite`).
+- **Repeatable:** a second run updates tickets that have changed in the source system since (the state from there wins; the changed fields appear in the history). Unchanged ones stay as they were edited in Helfi.Space. New comments and attachments are added, nothing is duplicated. So you can do a trial import before the switch and import once more on the cut-over day. For CSV files use the same *name of the source*; without a number column a row is recognised by title, creation date and customer.
 
-### Wissensartikel importieren
+### Importing knowledge articles
 
-Oben auf der Import-Seite *Was importieren?* auf **Wissensartikel** stellen. Dann gibt es als Quellen:
+At the top of the import page set *What to import?* to **Knowledge articles**. The sources are then:
 
-- **Confluence** – Cloud (Adresse wie `https://example.atlassian.net/wiki`, E-Mail und API-Token) oder Data Center/Server (Personal Access Token, alternativ Benutzer und Kennwort). Ein Bereich (Space) ist eine Auswahl; der **Seitenbaum** bleibt erhalten. Alle Seiten kommen **intern**, weil sich Confluence-Rechte nicht auf „alle Angemeldeten“ übertragen lassen.
-- **Confluence-Exportdatei** – für Installationen, die schon abgeschaltet oder von hier nicht erreichbar sind: in Confluence *Bereichswerkzeuge → Inhaltswerkzeuge → Exportieren → HTML* und die ZIP-Datei hochladen (Variante *Exportdatei (ZIP)*, bis 2 GB, änderbar mit `HELFI_IMPORT_MAX_ZIP_MB` in der `.env`). Mehrere Bereiche in einer Datei gehen auch. Seitenbaum, Bilder, Anhänge, Links und gerenderte Makros (Infokästen, Code, Aufklappbereiche, Aufgaben) werden übernommen. Die Datei wird nach dem Import gelöscht, spätestens nach zwei Stunden. Ein neuerer Export desselben Bereichs aktualisiert geänderte Seiten.
-- **Zammad** – Wissensdatenbank mit denselben Zugangsdaten wie beim Ticket-Import. Veröffentlichte Antworten werden öffentlich, interne bleiben intern; bei mehreren Sprachen wählst du eine.
-- **Zendesk** – Help Center. Artikel für alle oder angemeldete Benutzer werden öffentlich, solche nur für Agents intern; bei mehreren Sprachen wählst du eine.
-- **Freshdesk** – Lösungen. Ordner für alle oder angemeldete Benutzer werden öffentlich, alle anderen intern.
-- **GLPI** – Wissensdatenbank; FAQ-Einträge werden öffentlich, alle anderen intern.
-- **Znuny / OTRS** – FAQ-Modul über den eigenen Webservice `GenericFAQConnectorREST` (einmalig in Znuny unter *Admin → Webservices* das mitgelieferte Beispiel importieren). Über diese Schnittstelle gibt Znuny nur **öffentliche** FAQ-Einträge heraus.
+- **Confluence** – Cloud (address like `https://example.atlassian.net/wiki`, email and API token) or Data Center/Server (personal access token, alternatively user and password). A space is one choice; the **page tree** is kept. All pages come in as **internal**, because Confluence permissions cannot be mapped to "everyone signed in".
+- **Confluence export file** – for installations that are already switched off or not reachable from here: in Confluence *Space tools → Content tools → Export → HTML* and upload the ZIP file (variant *Export file (ZIP)*, up to 2 GB, changeable with `HELFI_IMPORT_MAX_ZIP_MB` in `.env`). Several spaces in one file work too. Page tree, pictures, attachments, links and rendered macros (info panels, code, expand sections, tasks) are taken over. The file is deleted after the import, after two hours at the latest. A newer export of the same space updates changed pages.
+- **Zammad** – knowledge base with the same credentials as for the ticket import. Published answers become public, internal ones stay internal; with several languages you pick one.
+- **Zendesk** – Help Center. Articles for everyone or signed-in users become public, those for agents only internal; with several languages you pick one.
+- **Freshdesk** – solutions. Folders for all or signed-in users become public, all others internal.
+- **GLPI** – knowledge base; FAQ entries become public, all others internal.
+- **Znuny / OTRS** – FAQ module through its own web service `GenericFAQConnectorREST` (import the included example once in Znuny under *Admin → Web services*). Through this interface Znuny only hands out **public** FAQ entries.
 
-So läuft es ab:
+How it works:
 
-1. **Verbinden** – die Zugangsdaten werden nicht gespeichert.
-2. **Bereiche wählen:** Bereiche (Confluence) bzw. Hauptkategorien (alle anderen) mit Zahl der Artikel; für jeden das **Ziel-Projekt** der Wissensdatenbank. Unterkategorien werden zur *Kategorie* des Artikels (z. B. „Hardware / Monitore“).
-3. **Optionen:** Entwürfe übernehmen (als interne Artikel; archivierte bleiben immer draußen), Anhänge übernehmen, höchste Dateigröße.
-4. **Importieren** – mit Fortschritt, abbrechbar; danach führt *Zur Wissensdatenbank* zum Projekt.
+1. **Connect** – credentials are not stored.
+2. **Choose spaces:** spaces (Confluence) or top-level categories (all others) with the number of articles; for each the **target project** of the knowledge base. Subcategories become the *category* of the article (e.g. "Hardware / Monitors").
+3. **Options:** take over drafts (as internal articles; archived ones always stay out), take over attachments, maximum file size.
+4. **Import** – with progress, can be cancelled; afterwards *Go to the knowledge base* opens the project.
 
-Was übernommen wird:
+What is taken over:
 
-- **Text** mit Überschriften, Listen, Checklisten, Tabellen, Code, Links und Infoboxen – umgewandelt wie beim Einfügen in den Editor, gespeichert als schlichter Text (kein HTML). Skripte und fremde Formatierungen fallen weg.
-- **Bilder im Text** werden heruntergeladen und gespeichert, aber nur vom Quellsystem selbst (bei Freshdesk auch von dessen Dateiservern), nie von anderen Adressen.
-- **Anhänge** (PDFs, Dokumente …) werden Anhänge des Artikels, bis zu 20 je Artikel; was nicht übernommen werden konnte, steht als Hinweis unter dem Artikel.
-- **Links** zwischen importierten Artikeln zeigen danach auf die neuen Artikel; Links zu nicht importierten Seiten zeigen auf die alte Adresse oder werden zu Text.
-- **Confluence-Makros:** Info-, Hinweis-, Tipp- und Warnkästen werden Infoboxen, Code-Makros Codeblöcke, Aufklappbereiche ausgeklappt, Aufgabenlisten Checklisten. Inhaltsverzeichnis, Seitenbaum- und Anhang-Makros fallen weg (das gibt es hier schon); alle anderen stehen als sichtbarer Hinweis „Confluence-Makro … nicht übernommen“ im Text.
-- **Herkunft:** Erstell- und Änderungsdatum aus der Quelle; die erste Version trägt die Notiz „Importiert aus … (Autor)“.
-- Kommentare und Bewertungen aus dem Quellsystem kommen nicht mit. Es werden keine Mails verschickt, vor dem Start wird eine Sicherung angelegt.
-- **Wiederholbar:** Ein zweiter Lauf legt nichts doppelt an. Artikel, die sich im Quellsystem geändert haben, bekommen eine neue Version (der Verlauf bleibt); unveränderte bleiben, wie sie hier bearbeitet wurden. Gelöscht wird nichts.
+- **Text** with headings, lists, checklists, tables, code, links and info panels – converted like pasting into the editor, stored as plain text (no HTML). Scripts and foreign formatting are dropped.
+- **Pictures in the text** are downloaded and stored, but only from the source system itself (for Freshdesk also from its file servers), never from other addresses.
+- **Attachments** (PDFs, documents …) become attachments of the article, up to 20 per article; what could not be taken over is noted below the article.
+- **Links** between imported articles point to the new articles afterwards; links to pages not imported point to the old address or become text.
+- **Confluence macros:** info, note, tip and warning panels become info panels, code macros code blocks, expand sections are shown expanded, task lists become checklists. Table of contents, page tree and attachment macros are dropped (those exist here anyway); all others appear as a visible note "Confluence macro … not imported" in the text.
+- **Origin:** creation and change dates from the source; the first version carries the note "Imported from … (author)".
+- Comments and ratings from the source system do not come along. No emails are sent, a backup is created before the start.
+- **Repeatable:** a second run creates nothing twice. Articles changed in the source system get a new version (the history stays); unchanged ones stay as they were edited here. Nothing is deleted.
 
 ---
 
 ## Updates
 
-### Mit Container-Verwaltung (empfohlen)
+### With a container manager (recommended)
 
-**Dockhand**, **Watchtower** oder **Tugtainer** erkennen neue Images von `ghcr.io/soleil0815/helfi.space.ticket:latest` und aktualisieren den Container. Empfehlung: Update-Zeit **nachts** einstellen. Helfi.Space sichert die Datenbank beim Start einer neuen Version selbst (`data/backups/helfi-vor-<Version>-….sqlite`) und stellt sie danach um.
+**Dockhand**, **Watchtower** or **Tugtainer** detect new images of `ghcr.io/soleil0815/helfi.space.ticket:latest` and update the container. Recommendation: schedule updates **at night**. Helfi.Space backs up the database itself when a new version starts (`data/backups/helfi-vor-<version>-….sqlite`) and migrates it afterwards.
 
-### Von Hand
+### Manually
 
 ```sh
-./update.sh            # neueste Version
-./update.sh 1.2.0      # bestimmte Version (wird in .env festgehalten)
-./update.sh -y         # ohne Rückfragen
-./update.sh --cleanup  # Reste früherer Updates anzeigen und nach Rückfrage löschen
+./update.sh            # latest version
+./update.sh 1.2.0      # specific version (recorded in .env)
+./update.sh -y         # no prompts
+./update.sh --cleanup  # list leftovers from earlier updates and delete them after confirmation
 ```
 
-`update.sh` merkt sich die laufende Version und holt die neue. Ist die mitgelieferte `docker-compose.yml` neuer, ersetzt es die alte und behält sie als `docker-compose.yml.alt-<Datum>-<Uhrzeit>`. Danach startet es den Container und wartet auf den Gesundheitscheck. Startet die neue Version nicht, fragt es nach und startet die vorherige Version mit der passenden Datenbanksicherung wieder (mit `-y` automatisch). Es entpackt nichts und baut nichts. Es läuft mit `/bin/sh`, auch auf einer Synology. Die Meldungen erscheinen auf Deutsch, wenn die Spracheinstellung deutsch ist (z. B. `LANG=de_DE.UTF-8`), sonst auf Englisch.
+`update.sh` remembers the running version and pulls the new one. If the bundled `docker-compose.yml` is newer, it replaces the old one and keeps it as `docker-compose.yml.alt-<date>-<time>`. Then it starts the container and waits for the health check. If the new version does not start, it asks and restarts the previous version with the matching database backup (automatically with `-y`). It does not unpack or build anything. It runs with `/bin/sh`, on a Synology too. Messages are in German if the locale is German (e.g. `LANG=de_DE.UTF-8`), otherwise in English.
 
-- **`docker compose up` schlägt fehl** (z. B. ungültige `docker-compose.yml`): `update.sh` meldet einen Fehler, stellt `.env` und `docker-compose.yml` wieder her und endet mit Exit-Code 1. Gibt es eine vorherige Version, fragt es vorher, ob sie wieder gestartet werden soll (mit `-y` automatisch).
-- **Startet noch:** Ist die neue Version nach `HELFI_UPDATE_WAIT` noch „starting“ (z. B. Datenbank-Umstellung bei großen Datenbanken), fragt `update.sh`, ob es noch einmal warten soll (mit `-y` automatisch einmal).
-- **Rückweg:** Danach steht in der `.env` wieder die vorherige Version. Spielt `update.sh` die Datenbank nicht zurück, sagt es das ausdrücklich, z. B. wenn die Sicherungen für diesen Benutzer nicht lesbar sind (dann `sudo ./update.sh -y`) oder wenn es keine bzw. nur eine unvollständige Sicherung gibt (dann wurde die Datenbank noch nicht umgestellt). Zurückgespielt werden nur echte Sicherungsdateien; Verknüpfungen (Symlinks) im Datenordner folgt `update.sh` nie, und die wiederhergestellte Datenbank legt es immer neu an, nur für den Besitzer lesbar.
-- **Text hinter einem Wert in der `.env`:** Bis Version 1.11 stand in der `env.example` die Erklärung in derselben Zeile wie der Wert (`# HELFI_SECURE_COOKIES=true cookies over HTTPS only …`). Wer nur das `#` entfernt hat, hat den ganzen Satz zum Wert gemacht. `update.sh` meldet solche Zeilen mit Nummer und Namen (nie den Wert) und ändert nichts; Helfi.Space nutzt für sie den Standardwert, schreibt eine Warnung ins Log und zeigt sie in der Administration. Abhilfe: nur den Wert stehen lassen, z. B. `HELFI_SECURE_COOKIES=true`, und den Container neu starten.
+- **`docker compose up` fails** (e.g. invalid `docker-compose.yml`): `update.sh` reports an error, restores `.env` and `docker-compose.yml` and exits with code 1. If there is a previous version, it first asks whether to start it again (automatically with `-y`).
+- **Still starting:** if the new version is still "starting" after `HELFI_UPDATE_WAIT` (e.g. database migration on large databases), `update.sh` asks whether to wait once more (automatically once with `-y`).
+- **Going back:** afterwards `.env` holds the previous version again. If `update.sh` does not restore the database, it says so explicitly, e.g. if the backups are not readable for this user (then `sudo ./update.sh -y`) or if there is no backup or only an incomplete one (then the database has not been migrated yet). Only real backup files are restored; `update.sh` never follows links (symlinks) in the data directory and always creates the restored database anew, readable by the owner only.
+- **Text after a value in `.env`:** up to version 1.11, `env.example` had the explanation in the same line as the value (`# HELFI_SECURE_COOKIES=true cookies over HTTPS only …`). Removing only the `#` made the whole sentence the value. `update.sh` reports such lines by number and name (never the value) and changes nothing; Helfi.Space uses the default for them, logs a warning and shows it in the administration. Fix: leave only the value, e.g. `HELFI_SECURE_COOKIES=true`, and restart the container.
 
-### Hinweis auf neue Versionen
+### Notice about new versions
 
-Wer nicht automatisch aktualisiert, erfährt in Helfi.Space selbst von einer neuen Version: Einmal am Tag fragt der Server bei GitHub nach dem neuesten Release – eine einfache Abfrage ohne Daten über die Installation. Gibt es eine neuere Version, sehen **Admins** oben in der Administration *Version … ist verfügbar* mit Link zu den Neuerungen und dem Befehl zum Aktualisieren (in der Handy-App unter *Ich*), in der Seitenleiste markiert ein Punkt *Administration*. *Diese Version überspringen* blendet den Hinweis bis zur nächsten Version aus.
+If you do not update automatically, Helfi.Space itself tells you about a new version: once a day the server asks GitHub for the latest release – a plain request without any data about the installation. If there is a newer version, **admins** see *Version … is available* at the top of the administration with a link to what is new and the command to update (in the phone app under *Me*); in the sidebar a dot marks *Administration*. *Skip this version* hides the notice until the next version.
 
-- Steht in der `.env` eine feste Version (`HELFI_VERSION=1.51.1`), sagt der Hinweis das dazu: `./update.sh` trägt die neue Nummer selbst ein, ohne `update.sh` die Zeile anpassen.
-- Abschalten (z. B. ohne Internet): *Administration → System → Neue Versionen*. Dort auch *Jetzt prüfen* und der Stand der letzten Prüfung. Ist GitHub nicht erreichbar, erscheint nichts – nur das Diagnosepaket nennt die fehlgeschlagene Prüfung.
-- Braucht der Server für das Internet einen Proxy: in der `.env` `HTTPS_PROXY=http://proxy.firma.local:3128` und `NODE_USE_ENV_PROXY=1` eintragen.
+- If `.env` pins a version (`HELFI_VERSION=1.51.1`), the notice says so: `./update.sh` enters the new number itself; without `update.sh` change the line.
+- Switch off (e.g. without internet): *Administration → System → New versions*. There also *Check now* and the state of the last check. If GitHub is not reachable, nothing appears – only the diagnosis package names the failed check.
+- If the server needs a proxy for the internet: add `HTTPS_PROXY=http://proxy.firma.local:3128` and `NODE_USE_ENV_PROXY=1` to `.env`.
 
-### Aufräumen
+### Cleaning up
 
-Mit der Zeit sammeln sich im Ordner ältere Sicherheitskopien der `docker-compose.yml` und geladene Image-Dateien aus dem Release. `./update.sh --cleanup` zeigt diese Dateien an und löscht sie erst nach Rückfrage (mit `-y` ohne). Die neueste `docker-compose.yml.alt-…` bleibt.
+Over time, older backup copies of `docker-compose.yml` and loaded image files from the release pile up in the folder. `./update.sh --cleanup` lists these files and only deletes them after confirmation (no prompt with `-y`). The newest `docker-compose.yml.alt-…` is kept.
 
-Gelöscht wird nur, was auf dieser festen Liste steht:
+Only files on this fixed list are deleted:
 
-- ältere `docker-compose.yml.alt-…`
-- `helfi-<Version>[-s<n>][-amd64|-arm64].tar[.gz]` (auch Image-Dateien von Sicherheitsupdates wie `helfi-1.36.0-s1-amd64.tar.gz`)
-- Zwischendateien abgebrochener Läufe, die älter als eine Stunde sind
-- eine `docker-compose.yml.neu`, die schon übernommen wurde
+- older `docker-compose.yml.alt-…`
+- `helfi-<version>[-s<n>][-amd64|-arm64].tar[.gz]` (also image files of security updates such as `helfi-1.36.0-s1-amd64.tar.gz`)
+- temporary files of aborted runs older than one hour
+- a `docker-compose.yml.neu` that has already been taken over
 
-Nie angefasst werden `data/`, Sicherungen, `.env`, `docker-compose.yml`, Ordner, Links und Dateien, die ein Container eingebunden hat.
+Never touched: `data/`, backups, `.env`, `docker-compose.yml`, folders, links and files mounted into a container.
 
-### Version festhalten und zurückgehen
+### Pinning a version and going back
 
-1. In der `.env` `HELFI_VERSION=1.1.0` eintragen (statt `latest`).
-2. Hat die neuere Version die Datenbank schon umgestellt, startet die ältere nicht. Sie meldet dann im Protokoll, welche Sicherung passt. In dem Fall:
+1. Set `HELFI_VERSION=1.1.0` in `.env` (instead of `latest`).
+2. If the newer version has already migrated the database, the older one will not start. It then tells you in the log which backup fits. In that case:
    ```sh
    docker compose down
    cp data/helfi.sqlite data/helfi.sqlite.neu
-   cp data/backups/helfi-vor-1.2.0-<Datum>.sqlite data/helfi.sqlite
+   cp data/backups/helfi-vor-1.2.0-<date>.sqlite data/helfi.sqlite
    rm -f data/helfi.sqlite-wal data/helfi.sqlite-shm
    docker compose up -d
    ```
-   Ist die Sicherung schon gepackt (`….sqlite.gz`, nach einem Tag), statt `cp` entpacken: `gunzip -c data/backups/helfi-vor-1.2.0-<Datum>.sqlite.gz > data/helfi.sqlite`
+   If the backup is already packed (`….sqlite.gz`, after a day), unpack instead of `cp`: `gunzip -c data/backups/helfi-vor-1.2.0-<date>.sqlite.gz > data/helfi.sqlite`
 
-### Ohne Internet
+### Without internet
 
-Jedes Release enthält die Image-Datei (`helfi-<Version>-amd64.tar.gz` bzw. `-arm64`). Auf den Server kopieren und:
+Every release contains the image file (`helfi-<version>-amd64.tar.gz` or `-arm64`). Copy it to the server and run:
 
 ```sh
 ./update.sh --offline helfi-1.2.0-amd64.tar.gz 1.2.0
 ```
 
-Ein relativer Pfad zur Image-Datei gilt ab dem aktuellen Ordner. Ohne Versionsangabe übernimmt `update.sh` die Version aus dem Image und hält sie in der `.env` fest; ist sie dort nicht erkennbar, bricht es ab, ohne etwas zu ändern.
+A relative path to the image file is taken from the current folder. Without a version, `update.sh` takes the version from the image and records it in `.env`; if it cannot be determined, it aborts without changing anything.
 
-### Herkunft prüfen (optional)
+### Verify the origin (optional)
 
-Jedes Release ist mit einem Herkunftsnachweis (Build-Provenance) signiert: Image und Image-Dateien stammen nachweislich aus dem CI-Lauf dieses Repositorys. Prüfen mit der GitHub-CLI:
+Every release is signed with build provenance: the image and the image files provably come from the CI run of this repository. Check with the GitHub CLI:
 
 ```sh
 gh attestation verify oci://ghcr.io/soleil0815/helfi.space.ticket:1.2.0 --owner soleil0815
 gh attestation verify helfi-1.2.0-amd64.tar.gz --owner soleil0815
 ```
 
-Die Image-Dateien lassen sich außerdem mit `sha256sum -c SHA256SUMS` gegen die Prüfsummen aus dem Release prüfen.
+The image files can also be checked against the release checksums with `sha256sum -c SHA256SUMS`.
 
-### Eigene Anpassungen an der docker-compose.yml
+### Your own changes to docker-compose.yml
 
-`update.sh` ersetzt die `docker-compose.yml` nur, wenn sie unverändert ist. Hast du sie angepasst (z. B. einen anderen Datenpfad), bleibt sie, wie sie ist. Die neue Fassung liegt dann als `docker-compose.yml.neu` daneben. Nach einem fehlgeschlagenen Update stellt `update.sh` die vorherige Version, deren Datenbanksicherung und die alte `docker-compose.yml` wieder her. Die alte Version hält es außerdem in der `.env` fest, damit Watchtower oder Dockhand die defekte nicht gleich wieder holen.
+`update.sh` only replaces `docker-compose.yml` if it is unchanged. If you have customized it (e.g. a different data path), it stays as it is. The new version is then placed next to it as `docker-compose.yml.neu`. After a failed update, `update.sh` restores the previous version, its database backup and the old `docker-compose.yml`. It also records the old version in `.env`, so Watchtower or Dockhand do not immediately pull the broken one again.
 
-Weitere Variablen für `update.sh`: `HELFI_UPDATE_WAIT` (Wartezeit auf den Start, Standard 120 Sekunden) und `HELFI_IMAGE_REPO` (eigene Registry). Sie werden beim Aufruf gesetzt, nicht in der `.env`, z. B. `HELFI_UPDATE_WAIT=300 ./update.sh`. Für eine eigene Registry muss auch `image:` in der `docker-compose.yml` angepasst werden; die Datei gilt dann als angepasst und wird nicht mehr automatisch ersetzt.
+More variables for `update.sh`: `HELFI_UPDATE_WAIT` (time to wait for startup, default 120 seconds) and `HELFI_IMAGE_REPO` (your own registry). They are set on the command line, not in `.env`, e.g. `HELFI_UPDATE_WAIT=300 ./update.sh`. For your own registry, `image:` in `docker-compose.yml` must be changed too; the file then counts as customized and is no longer replaced automatically.
 
-### Hinweis „docker-compose.yml ist veraltet“
+### Notice "docker-compose.yml is outdated"
 
-Die Datei hat eine Versionsnummer (`HELFI_COMPOSE_VERSION`). Braucht eine neue Programmversion eine neuere Datei, zeigt Helfi.Space Admins einen Hinweis. `./update.sh` übernimmt die neue Datei automatisch, alternativ lädst du sie aus dem Release.
+The file has a version number (`HELFI_COMPOSE_VERSION`). If a new program version needs a newer file, Helfi.Space shows admins a notice. `./update.sh` takes over the new file automatically, or you download it from the release.
 
 ---
 
-## Sicherung
+## Backup
 
-- Automatisch: täglich, vor jedem Versionswechsel, vor dem Löschen eines Projekts und vor jedem Import-Start, in `data/backups/`. Wird das Löschen eines Projekts abgelehnt (z. B. letztes Projekt), entsteht keine Sicherung.
-- **Gepackt:** Sicherungen liegen als `helfi-….sqlite.gz` im Ordner, typischerweise nur noch ein Drittel bis ein Zehntel so groß. Jede gepackte Datei wird vor dem Umbenennen entpackt und mit dem Original verglichen. Ausnahme: Die Sicherung vor einem Versionswechsel (`helfi-vor-<Version>-….sqlite`) bleibt einen Tag ungepackt, weil `./update.sh` genau diese Datei zurückspielt, falls die neue Version nicht startet; danach wird sie bei der täglichen Sicherung gepackt. Ungepackte Sicherungen älterer Versionen packt Helfi.Space nach dem Start einmalig im Hintergrund, das Original verschwindet erst, wenn die gepackte Datei geprüft ist.
-- Zurückspielen von Hand: `gunzip -c data/backups/helfi-….sqlite.gz > data/helfi.sqlite` (bei gestopptem Container, vorher `helfi.sqlite-wal`/`-shm` entfernen). `gzip` ist auf jedem Linux vorhanden.
-- Jede Sicherung entsteht zuerst als `….part` und wird erst fertig umbenannt. Eine nach einem Absturz liegengebliebene `.part`-Datei wird nie verwendet und nach einer Stunde beim nächsten Aufräumen entfernt.
-- Von Hand: *Administration → System → Jetzt sichern*. Dort stehen auch alle Sicherungen mit Art, Datum, Größe und dem belegten Platz insgesamt; einzelne lassen sich löschen.
-- **Herunterladen:** Jede Sicherung lässt sich dort mit ⤓ als ZIP-Datei herunterladen, *Sichern und herunterladen* macht beides in einem Schritt. Die ZIP enthält die Datenbank (`helfi.sqlite`, gepackt deutlich kleiner) und eine `INFO.txt` mit der Anleitung zum Wiederherstellen. Die Anmeldesitzungen sind darin entfernt (sonst ließe sich mit der Datei jede angemeldete Sitzung übernehmen) – nach dem Zurückspielen melden sich alle neu an; für die Dauer des Downloads liegt kurz eine bereinigte Kopie im Sicherungsordner (reicht der freie Platz dafür nicht, lehnt Helfi.Space den Download mit Hinweis ab, statt das Laufwerk zu füllen). Auch auf dem Server speichert Helfi.Space Sitzungen nur als Hash, Sicherungen enthalten also keine verwendbaren Anmeldungen. Sicherungen über 4 GB werden als ZIP64 geliefert. Anhänge und `secret.key` sind mit Absicht nicht dabei: Mit dem Schlüssel ließen sich die gespeicherten Kennwörter entschlüsseln. Auf derselben Installation reicht die ZIP zum Zurückspielen; für eine neue Installation braucht es zusätzlich `secret.key` vom Docker-Host. Nur für Admins, jeder Download steht im Protokoll.
-- **Mitsichern:** den ganzen Ordner `data/`, einschließlich `secret.key`. Ohne diese Datei lassen sich gespeicherte Kennwörter (Dienstkonto, Postfach, SSO) und 2FA-Schlüssel nicht mehr entschlüsseln. Helfi.Space startet dann nicht und meldet das im Protokoll. Alternativ `HELFI_SECRET` (mindestens 16 Zeichen) in der `.env` setzen, aber gleich bei der Einrichtung: Ein späterer Wechsel zwischen `secret.key` und `HELFI_SECRET` macht gespeicherte Daten unlesbar.
-- Die Sicherungen in `data/backups/` enthalten nur die Datenbank. Anhänge (`data/attachments/`) und `secret.key` liegen daneben. Deshalb immer den ganzen Ordner `data/` auf ein anderes Laufwerk sichern.
-- **Aufbewahrung:** *Administration → System → Sicherungen aufbewahren* (Standard 10, 1–100). Die Zahl gilt je Art: täglich, von Hand, vor Versionswechsel, vor Projekt-Löschen und vor Import. Ältere werden gelöscht, mindestens die neueste jeder Art bleibt immer. Bei den täglichen Sicherungen entspricht die Zahl den Tagen, die sie zurückreichen (10 = 10 Tage); im Ordner können insgesamt bis zu fünfmal so viele Dateien liegen. Aufgeräumt wird beim Speichern, beim Start und nach jeder Sicherung. `HELFI_BACKUP_KEEP_DAYS` gilt nicht mehr.
+- Automatic: daily, before every version change, before deleting a project and before every import starts, in `data/backups/`. If deleting a project is refused (e.g. last project), no backup is created.
+- **Packed:** backups are stored as `helfi-….sqlite.gz`, typically only a third to a tenth of the size. Each packed file is unpacked and compared with the original before it is renamed. Exception: the backup before a version change (`helfi-vor-<version>-….sqlite`) stays unpacked for a day, because `./update.sh` restores exactly this file if the new version does not start; afterwards the daily backup packs it. Unpacked backups from older versions are packed once in the background after startup, the original is removed only after the packed file has been checked.
+- Restoring by hand: `gunzip -c data/backups/helfi-….sqlite.gz > data/helfi.sqlite` (with the container stopped, remove `helfi.sqlite-wal`/`-shm` first). `gzip` is available on every Linux.
+- Each backup is first written as `….part` and only renamed once complete. A `.part` file left behind after a crash is never used and is removed by the next clean-up after one hour.
+- Manual: *Administration → System → Back up now*. That page also lists all backups with kind, date, size and the total space used; single backups can be deleted.
+- **Download:** every backup there can be downloaded as a ZIP file with ⤓, *Back up and download* does both in one step. The ZIP contains the database (`helfi.sqlite`, much smaller when packed) and an `INFO.txt` with restore instructions. Sign-in sessions are removed from it (otherwise the file would let anyone take over every signed-in session) – after restoring, everyone signs in again; during the download a cleaned copy briefly sits in the backup folder (if there is not enough free space for it, Helfi.Space refuses the download with a message instead of filling the disk). On the server, too, Helfi.Space stores sessions only as a hash, so backups contain no usable sign-ins. Backups over 4 GB are delivered as ZIP64. Attachments and `secret.key` are left out on purpose: the key would decrypt the stored passwords. On the same installation the ZIP is enough to restore; a new installation also needs `secret.key` from the Docker host. Admins only, every download is logged.
+- **Back up as well:** the whole `data/` folder, including `secret.key`. Without this file, stored passwords (service account, mailbox, SSO) and 2FA keys can no longer be decrypted. Helfi.Space then does not start and says so in the log. Alternatively set `HELFI_SECRET` (at least 16 characters) in `.env`, but right at setup: switching between `secret.key` and `HELFI_SECRET` later makes stored data unreadable.
+- The backups in `data/backups/` only contain the database. Attachments (`data/attachments/`) and `secret.key` live next to it. So always back up the whole `data/` folder to another drive.
+- **Retention:** *Administration → System → Backups to keep* (default 10, 1–100). The number applies per kind: daily, manual, before version change, before project deletion and before import. Older ones are deleted, at least the newest of each kind always stays. For daily backups the number equals the days they reach back (10 = 10 days); in total the folder can hold up to five times as many files. Cleanup runs when saving, at startup and after every backup. `HELFI_BACKUP_KEEP_DAYS` is no longer used.
 
-## Ausgesperrt? (Notfallzugang)
+## Locked out? (emergency access)
 
-Erst die normalen Wege, in dieser Reihenfolge:
+Try the normal ways first, in this order:
 
-| Situation | Ausweg |
+| Situation | Way out |
 |---|---|
-| AD nicht erreichbar | Mit dem **lokalen Notfall-Admin** aus der Ersteinrichtung anmelden. |
-| SSO leitet direkt weiter und streikt | `https://…/login?local=1` öffnet die normale Anmeldeseite. |
-| Handy mit Authenticator weg | Mit einem **Wiederherstellungscode** anmelden, oder ein anderer Admin setzt unter *Benutzer* die 2FA zurück. |
-| Kennwort vergessen | *Kennwort vergessen* auf der Anmeldeseite – für Admins nur, wenn unter *Anmeldung & Sicherheit → Registrierung* „alle lokalen Konten“ eingestellt ist und Mails rausgehen. |
-| AD-Admin hat die Admin-Gruppe verloren | Der Notfall-Admin oder ein anderer Admin gibt die Rolle unter *Benutzer* zurück. |
-| Zu viele Fehlversuche | 15 Minuten warten oder `docker compose restart helfi`. |
+| AD unreachable | Sign in with the **local emergency admin** from the initial setup. |
+| SSO redirects right away and fails | `https://…/login?local=1` opens the normal sign-in page. |
+| Phone with the authenticator lost | Sign in with a **recovery code**, or another admin resets 2FA under *Users*. |
+| Password forgotten | *Forgot password* on the sign-in page – for admins only if *Sign-in & security → Registration* is set to "all local accounts" and mail goes out. |
+| AD admin lost the admin group | The emergency admin or another admin gives the role back under *Users*. |
+| Too many failed attempts | Wait 15 minutes or `docker compose restart helfi`. |
 
-Hilft nichts davon, gibt es den **Notfallbefehl** auf dem Docker-Host (im Ordner mit der `docker-compose.yml`):
+If none of that helps, there is the **emergency command** on the Docker host (in the folder with `docker-compose.yml`):
 
 ```sh
-docker compose exec helfi helfi-admin list             # lokale Admin-Konten anzeigen
-docker compose exec helfi helfi-admin reset admin      # neues Kennwort, 2FA aus, Sitzungen beendet
-docker compose exec helfi helfi-admin create notfall   # neuen lokalen Admin anlegen
+docker compose exec helfi helfi-admin list             # show local admin accounts
+docker compose exec helfi helfi-admin reset admin      # new password, 2FA off, sessions ended
+docker compose exec helfi helfi-admin create notfall   # create a new local admin
 ```
 
-- `reset` fragt das neue Kennwort verdeckt zweimal ab (mindestens 10 Zeichen). Mit `--generate` erzeugt es ein zufälliges Kennwort und zeigt es einmal an; mit `--keep-2fa` bleibt die Zwei-Faktor-Anmeldung eingerichtet. Ein deaktiviertes Konto wird wieder aktiv, offene „Kennwort vergessen“-Links des Kontos verfallen. Danach unter `/login?local=1` anmelden und die 2FA neu einrichten.
-- `create` legt einen lokalen Admin an (`--name "Vor Nachname"`, `--email adresse`), etwa wenn der Notfall-Admin gelöscht wurde.
-- Ohne Terminal (Skript, Aufgabenplaner) das Kennwort über die Standardeingabe übergeben: `printf '%s\n' "$PW" | docker compose exec -T helfi helfi-admin reset admin --password-stdin`.
-- Der Befehl wirkt nur auf **lokale** Konten. AD- und SSO-Konten werden dort verwaltet.
-- **Sicherheit:** Er ist nur mit einer Shell auf dem Docker-Host erreichbar – wer die hat, kann den Datenordner sowieso lesen. Über das Netz geht er nicht. Er läuft mit `PUID`/`PGID`, nie als root. Jede Benutzung steht unter *Administration → System → Notfallzugang* (dort stehen auch die Befehle für `reset` und `create`) und wird allen Admins mit E-Mail-Adresse gemailt.
+- `reset` asks for the new password twice without echo (at least 10 characters). With `--generate` it creates a random password and shows it once; with `--keep-2fa` two-factor sign-in stays set up. A deactivated account becomes active again, pending "forgot password" links of the account expire. Then sign in at `/login?local=1` and set up 2FA again.
+- `create` adds a local admin (`--name "First Last"`, `--email address`), e.g. if the emergency admin was deleted.
+- Without a terminal (script, scheduler) pass the password on standard input: `printf '%s\n' "$PW" | docker compose exec -T helfi helfi-admin reset admin --password-stdin`.
+- The command only works on **local** accounts. AD and SSO accounts are managed there.
+- **Security:** it is only reachable with a shell on the Docker host – whoever has that can read the data folder anyway. It does not work over the network. It runs as `PUID`/`PGID`, never as root. Every use is listed under *Administration → System → Emergency access* (which also shows the commands for `reset` and `create`) and emailed to all admins with an email address.
 
-## Diagnosepaket
+## Diagnosis package
 
-*Administration → System → Diagnosepaket herunterladen* (oder ohne Oberfläche: `docker compose exec helfi helfi-admin diagnose > diagnose.md`)
+*Administration → System → Download diagnosis package* (or without the web interface: `docker compose exec helfi helfi-admin diagnose > diagnose.md`)
 
-Eine anonyme Textdatei über den Zustand der Installation zum Weitergeben bei Fragen oder Fehlern – an den Support oder einen KI-Assistenten. Mit *Vorschau* siehst du vorher genau, was drinsteht.
+An anonymous text file about the state of the installation to pass on with questions or errors – to support or an AI assistant. *Preview* shows exactly what it contains.
 
-- **Inhalt:** Version und System, gesetzte Umgebungsvariablen (Werte nur bei harmlosen), Datenbank (Größe, Schema, Integritätsprüfung, Anzahlen), alle Einstellungen, Zustand der Dienste (Postfach, KI, Import, Backups, Passkeys), Admin-Warnungen, Fehlerübersicht und Log.
-- **Log:** letzte 1000 Zeilen seit dem Start und die gespeicherten Warnungen/Fehler aus `data/logs/helfi.log` (höchstens 2 × 1 MB, übersteht Neustarts).
-- **Anonym:** Namen, Benutzernamen, E-Mail- und IP-Adressen, Hostnamen, Domains und AD-Pfade werden zu Platzhaltern (`<person-3>`, `<ip-5 private>`, `<host-1>` …), innerhalb eines Pakets immer gleich. Freitext-Einstellungen nur als „gesetzt“/„leer“, Kennwörter und Schlüssel nur, ob gesetzt. Ticket-Inhalte, Betreffs, Kommentare und Anhänge sind nie dabei.
-- **Bleibt aktuell:** Neue Einstellungen erscheinen automatisch, neue Funktionen melden ihren Zustand über `ctx.diagnostics.register()` an. Ein Test füllt jede Freitext-Einstellung mit einem Testwert und prüft, dass keiner davon im Paket auftaucht.
+- **Contents:** version and system, environment variables that are set (values only for harmless ones), database (size, schema, integrity check, counts), all settings, state of the services (mailbox, AI, import, backups, passkeys), admin warnings, error overview and log.
+- **Log:** the last 1000 lines since the start and the saved warnings/errors from `data/logs/helfi.log` (at most 2 × 1 MB, survives restarts).
+- **Anonymous:** names, user names, email and IP addresses, host names, domains and AD paths become placeholders (`<person-3>`, `<ip-5 private>`, `<host-1>` …), always the same within one package. Free-text settings only as "set"/"empty", passwords and keys only whether set. Ticket contents, subjects, comments and attachments are never included.
+- **Stays current:** new settings appear automatically, new features register their state via `ctx.diagnostics.register()`. A test fills every free-text setting with a test value and checks that none of them appears in the package.
 
-## Sicherheit
+## Security
 
-- Zwei-Faktor-Anmeldung nach RFC 6238. Jeder Code gilt nur einmal, nach 5 Fehlversuchen beginnt die Anmeldung von vorn. Der Schlüssel ist verschlüsselt gespeichert, die Wiederherstellungscodes nur als scrypt-Hash mit eigenem Salz je Code.
-- Kennwörter lokaler Konten werden mit scrypt gespeichert. Hinterlegte Zugangsdaten (Dienstkonto, Postfach, SSO) sind mit AES-256-GCM verschlüsselt und werden nie an den Browser geschickt.
-- Die Ersteinrichtung ist nur mit dem Einrichtungscode aus dem Container-Protokoll möglich.
-- Nach mehreren falschen Kennwörtern wird die Anmeldung gebremst; bei AD-Konten zählt ein Versuch schon, bevor das AD antwortet, damit viele gleichzeitige Versuche die Grenze nicht umgehen. Die Sitzungscookies sind `HttpOnly` und `SameSite`, außerdem gibt es CSRF-Schutz und eine strenge Content-Security-Policy. Eine Permissions-Policy schaltet Browserfunktionen ab, die Helfi.Space nicht braucht (u. a. Kamera, Mikrofon, Standort); erlaubt bleiben nur Schreiben in die Zwischenablage, Teilen und Vollbild für die eigene Seite.
-- Leere Kennwörter werden nie ans AD weitergegeben, denn ein anonymer Bind würde sonst als Anmeldung durchgehen. Eingaben in LDAP-Filtern werden maskiert.
-- Der Container läuft ohne root-Rechte (`PUID`/`PGID`, 0 ist nicht erlaubt), mit schreibgeschütztem Programmteil, ohne zusätzliche Linux-Rechte und mit `no-new-privileges` (siehe `docker-compose.yml`). Dateien in `data/` sind nur für diesen Benutzer lesbar.
-- Anhänge werden zum Herunterladen ausgeliefert (nur Bilder werden direkt angezeigt), damit hochgeladene Dateien nie im Kontext von Helfi.Space ausgeführt werden.
-- Gespeicherte Kennwörter bleiben an ihre Verbindung gebunden: Wer bei AD, IMAP, SMTP oder SSO Server, Port, Verschlüsselung, Dienstkonto bzw. Benutzer, Issuer oder Client-ID ändert, die Zertifikatsprüfung abschwächt (auch „Abgerufenes Zertifikat“ → „System-Zertifizierungsstellen“) oder ein anderes AD-Zertifikat hinterlegt, muss das Kennwort bzw. Geheimnis im selben Schritt neu eingeben, sonst wird nicht gespeichert. So geht ein gespeichertes Geheimnis nie an einen anderen Server. Verbindungstests mit geändertem Server oder abgeschwächter Prüfung senden das gespeicherte Kennwort ebenfalls nicht.
-- Deaktivierte Konten bekommen bei der Anmeldung dieselbe Meldung wie bei einem falschen Kennwort.
-- Das Image enthält nur, was läuft: keine Paketwerkzeuge von Node (npm, yarn, corepack), vom Datenbanktreiber nur die Datei für die eigene Plattform. Jedes Release wird vor der Freigabe mit Trivy geprüft; zusätzlich prüft die CI täglich das veröffentlichte Image und legt ein Issue an, sobald behebbare Lücken (hoch/kritisch) auftauchen.
-- **Sicherheitsupdate am Patchday:** Einmal im Monat am zweiten Dienstag (wie Microsofts Patchday, in allen Programmen derselbe Tag) baut GitHub die zuletzt veröffentlichte Version mit neuestem Basis-Image derselben Node-Reihe, aktualisierten Alpine-Paketen und npm-Sicherheitskorrekturen ohne Versionssprung neu, testet sie auf amd64 und arm64 und prüft sie mit Trivy. Nur wenn alles besteht, erscheint sie als **`<Version>-s<n>`** (z. B. `1.36.0-s1`: gleiches Programm, nur neue Pakete) und als `latest`; hat sich nichts geändert, passiert nichts. Container-Verwaltungen und `./update.sh` holen sie wie jede Version. Für eine dringende Korrektur: *Actions → Security update → Run workflow*.
-- **Befristete Ausnahme statt Stillstand:** Gibt es für eine behebbare Lücke (hoch/kritisch) noch kein nutzbares Update – etwa weil die korrigierte Node-Version noch kein Image hat –, hält sie Releases nicht sofort auf. Ab dem Tag, an dem sie zum ersten Mal auftaucht, gilt eine Frist: **kritisch 7 Tage, hoch 14 Tage**. Bis dahin erscheint sie als Warnung, danach stoppt sie Releases wieder. Die Fristen stehen im Issue mit dem Label `vuln-grace`, das CI, Sicherheitsupdate und täglicher Scan selbst pflegen. Länger nur mit Begründung: eine Zeile in `.github/vuln-exceptions.tsv` (höchstens 30 Tage im Voraus, per Pull Request). Geheimnisse im Image (Schlüssel, Kennwörter) sind nie ausgenommen. Der letzte Release-Schritt legt das GitHub-Release erst als Entwurf an, lädt die Dateien hoch, prüft sie und veröffentlicht dann – bei GitHub-Störungen versucht er es rund 15 Minuten lang erneut.
-- **ZAP-Scan im Code-Audit:** Einmal im Monat, eine Woche vor dem Patchday, startet GitHub das Programm in einem Wegwerf-Container mit Testdaten und lässt [ZAP](https://www.zaproxy.org/) es ohne Anmeldung durchsuchen und angreifen (passiver und aktiver Scan, nie gegen echte Server). Der Code-Audit am Tag danach prüft jeden Fund am Code und behebt bestätigte Schwachstellen vor dem Patchday. Bei normalen Pull Requests läuft der Scan nicht.
-- **Sicherheitslücke gefunden?** Bitte nicht als öffentliches Issue, sondern vertraulich melden – siehe [SECURITY.md](SECURITY.md).
+- Two-factor sign-in per RFC 6238. Each code is valid only once; after 5 failed attempts sign-in starts over. The key is stored encrypted, recovery codes only as a scrypt hash with its own salt per code.
+- Passwords of local accounts are stored with scrypt. Stored credentials (service account, mailbox, SSO) are encrypted with AES-256-GCM and never sent to the browser.
+- First-time setup is only possible with the setup code from the container log.
+- After several wrong passwords, sign-in is slowed down; for AD accounts an attempt already counts before the AD answers, so many simultaneous attempts cannot get around the limit. Session cookies are `HttpOnly` and `SameSite`, plus CSRF protection and a strict Content Security Policy. A Permissions-Policy switches off browser features Helfi.Space does not need (camera, microphone, location and others); only writing to the clipboard, sharing and full screen for its own page stay allowed.
+- Empty passwords are never passed to the AD, because an anonymous bind would otherwise count as a sign-in. Input in LDAP filters is escaped.
+- The container runs without root rights (`PUID`/`PGID`, 0 is not allowed), with a read-only program part, without extra Linux capabilities and with `no-new-privileges` (see `docker-compose.yml`). Files in `data/` are readable only by this user.
+- Attachments are served as downloads (only images are shown directly), so uploaded files never run in the context of Helfi.Space.
+- Stored passwords stay bound to their connection: anyone who changes server, port, encryption, service account or user, issuer or client ID for AD, IMAP, SMTP or SSO, weakens the certificate check (including “Fetched certificate” → “System certificate authorities”) or stores a different AD certificate, must enter the password or secret again in the same step, otherwise nothing is saved. This way a stored secret never goes to a different server. Connection tests with a changed server or a weakened check do not send the stored password either.
+- Disabled accounts get the same message at sign-in as for a wrong password.
+- The image contains only what runs: no Node package tools (npm, yarn, corepack), and only the database driver binary for its own platform. Every release is checked with Trivy before publishing; in addition, the CI checks the published image every day and opens an issue as soon as fixable vulnerabilities (high/critical) appear – the security update on patch day (below) brings the fix.
+- **Security update on patch day:** once a month on the second Tuesday (like Microsoft's Patch Tuesday, the same day in all programs) GitHub rebuilds the last published version with the newest base image of the same Node line, updated Alpine packages and npm security fixes without version jumps, tests it on amd64 and arm64 and checks it with Trivy. Only if everything passes is it published as **`<version>-s<n>`** (e.g. `1.36.0-s1`: same program, only new packages) and as `latest`; if nothing changed, nothing happens. Container managers and `./update.sh` pick it up like any version. For an urgent fix: *Actions → Security update → Run workflow*.
+- **Time-limited exception instead of a standstill:** if a fixable vulnerability (high/critical) has no usable update yet – e.g. the fixed Node version has no image yet – it does not stop releases right away. From the day it is first seen a time limit applies: **critical 7 days, high 14 days**. Until then it shows as a warning, afterwards it stops releases again. The limits are listed in the issue labelled `vuln-grace`, kept up to date by CI, the security update and the daily scan. Longer only with a reason: a line in `.github/vuln-exceptions.tsv` (at most 30 days ahead, via pull request). Secrets in the image (keys, passwords) are never excepted. The last release step creates the GitHub release as a draft first, uploads and checks the files and then publishes it – during GitHub disturbances it retries for about 15 minutes.
+- **ZAP scan in the code audit:** once a month, one week before patch day, GitHub starts the program in a throwaway container with test data and lets [ZAP](https://www.zaproxy.org/) crawl and attack it without login (passive and active scan, never against real servers). The code audit the day after checks every finding against the code and fixes confirmed vulnerabilities before patch day. It does not run for normal pull requests.
+- **Found a vulnerability?** Please do not open a public issue, report it confidentially – see [SECURITY.md](SECURITY.md).
 
-## Entwicklung
+## Development
 
 ```sh
 npm install
-npm run dev                  # http://localhost:8080, Daten in ./data
-npm test                     # Einzel-, API- und update.sh-Tests
+npm run dev                  # http://localhost:8080, data in ./data
+npm test                     # unit, API and update.sh tests
 sudo scripts/test-samba-ad.sh && HELFI_TEST_LDAP_HOST=dc01.firma.local npm run test:integration
 ```
 
-Handbuch neu bauen (nach Änderungen an `docs/manual/`): `npm install --no-save playwright && npx playwright install chromium && node scripts/build-manual.mjs`.
+Rebuild the manual (after changes in `docs/manual/`): `npm install --no-save playwright && npx playwright install chromium && node scripts/build-manual.mjs`.
 
-Screenshots für README und Handbuch neu erzeugen (bei jeder sichtbaren Änderung, damit die Bilder zur Version passen): `node scripts/screenshots.mjs` – startet einen Demo-Server mit Beispieldaten und schreibt alle Bilder in beiden Sprachen nach `docs/images/` und `docs/manual/img/`; einzelne Bilder mit `--only=board,ticket`, nur eine Sprache mit `--lang=de`. Danach das Handbuch neu bauen. Ein Test prüft, dass jedes Bild im Handbuch und im README vom Skript kommt.
+Regenerate the screenshots for README and manual (on every visible change, so the pictures match the version): `node scripts/screenshots.mjs` – starts a demo server with sample data and writes all pictures in both languages to `docs/images/` and `docs/manual/img/`; single pictures with `--only=board,ticket`, one language with `--lang=en`. Rebuild the manual afterwards. A test checks that every picture in the manual and README comes from the script.
 
-Aufbau: `src/` Server (Express, better-sqlite3), `public/` Oberfläche (reines JavaScript ohne Build-Schritt), `src/i18n.js` und `public/js/i18n.js` für die Texte (de/en).
+Structure: `src/` server (Express, better-sqlite3), `public/` UI (plain JavaScript without a build step), `src/i18n.js` and `public/js/i18n.js` for the texts (de/en).
 
-Neuigkeiten: `src/news.json`, je Version Punkte für `all`, `agent` oder `admin` (de/en). Neue Punkte kommen in einen Eintrag mit `"version": ""` (oben anlegen, falls es keinen gibt) – eine Nummer wird nie von Hand eingetragen: Beim Release ordnet `scripts/news-versions.mjs` jeden Punkt anhand der Release-Tags der Version zu, mit der er zum ersten Mal ausgeliefert wurde; Neues bekommt die gerade gebaute Version. Nach einem Release ist also kein Nacharbeiten nötig. Benutzer sehen die Punkte nach dem Update einmal, alle Versionen stehen unter *Neuigkeiten*.
+What's new: `src/news.json`, per version items for `all`, `agent` or `admin` (de/en). New items go into an entry with `"version": ""` (create it at the top if there is none) – a number is never filled in by hand: at release, `scripts/news-versions.mjs` assigns each item, based on the release tags, to the version it was first shipped with; new items get the version being built. So nothing needs to be done after a release. Users see the items once after the update, all versions are listed under *What's new*.
 
-Releases: *Actions → CI → Run workflow*, Branch `main`, bei „Release“ `patch`, `minor` oder `major` wählen. Die Version zählt sich selbst hoch (höchster Tag + 1), `package.json` muss nicht angepasst werden. Die CI testet, baut die Images für amd64 und arm64 nativ, prüft auf Schwachstellen und legt erst danach Tag, Images und GitHub-Release an. Der Tag wird vor den Image-Tags gesetzt und reserviert damit die Nummer: Scheitert danach ein Schritt, nimmt *Re-run failed jobs* dieselbe Nummer wieder auf (nur solange es dazu noch kein GitHub-Release gibt); ein neuer Release-Lauf zählt dagegen weiter, die reservierte Nummer bleibt dann übersprungen. Ein veröffentlichter Image-Tag wird nie mit einem anderen Image überschrieben. Das ist der einzige Weg zu einem Release: Ein von Hand gepushter Tag startet nichts. Es läuft immer nur ein Release gleichzeitig; freigegeben wird genau das geprüfte Image (gleicher Digest). Das Basis-Image ist per Digest festgelegt; neue Digests schlägt Dependabot wöchentlich vor.
+Releases: *Actions → CI → Run workflow*, branch `main`, choose `patch`, `minor` or `major` under "Release". The version counts up by itself (highest tag + 1), no need to edit `package.json`. CI tests, builds the images for amd64 and arm64 natively, scans for vulnerabilities and only then creates the tag, images and GitHub release. The tag is set before the image tags and so reserves the number: if a later step fails, *Re-run failed jobs* picks up the same number again (only as long as there is no GitHub release for it yet); a new release run counts on instead, and the reserved number stays skipped. A published image tag is never overwritten with another image. This is the only way to a release: a manually pushed tag starts nothing. Only one release runs at a time; exactly the scanned image (same digest) is published. The base image is pinned by digest; Dependabot proposes new digests weekly.
 
-CI sparsam: Pull Requests laufen immer durch die Tests; der AD-Integrationstest nur, wenn sich Anmeldung/AD, Abhängigkeiten oder die Workflows geändert haben, Image-Bau und Schwachstellen-Scan nur, wenn nicht ausschließlich Doku geändert wurde (`.github/scripts/changes.sh`). Ein neuer Push auf denselben PR bricht den alten Lauf ab. Nach dem Merge auf `main` wird nur das Image gebaut (hält den Build-Cache warm) – ein Release führt ohnehin alle Prüfungen erneut aus. Jeder Job hat ein Zeitlimit; Dependabot fasst kleinere Updates zu einem PR pro Woche zusammen.
+Economical CI: pull requests always run the tests; the AD integration test only when sign-in/AD code, dependencies or the workflows changed, image build and vulnerability scan only when not only documentation changed (`.github/scripts/changes.sh`). A new push to the same PR cancels the older run. After a merge to `main` only the image is built (keeps the build cache warm) – a release runs all checks again anyway. Every job has a time limit; Dependabot bundles minor updates into one PR per week.
 
-## Unterstützen
+## Support
 
-Admins sehen unten in der Seitenleiste, oben unter *Administration → System* und in der Handy-App unter *Ich* einen Kasten „Gefällt dir Helfi.Space? Über einen Kaffee freue ich mich.“ mit dem Knopf **Einen Kaffee spendieren** (öffnet Buy Me a Coffee in einem neuen Tab). Benutzer und Bearbeiter sehen ihn nicht.
+Admins see a box “Enjoying Helfi.Space? A coffee makes my day.” with the button **Buy me a coffee** (opens Buy Me a Coffee in a new tab) at the bottom of the sidebar, at the top of *Administration → System* and in the phone app under *Me*. Users and agents do not see it.
 
-## Lizenz
+## License
 
 Copyright (C) 2026 soleil0815
 
-Helfi.Space steht unter der **GNU Affero General Public License v3.0 oder später** (AGPL-3.0-or-later) – siehe [LICENSE](LICENSE).
+Helfi.Space is licensed under the **GNU Affero General Public License v3.0 or later** (AGPL-3.0-or-later) – see [LICENSE](LICENSE).
 
-Kurz gesagt (verbindlich ist nur der Lizenztext):
+In short (only the license text is binding):
 
-- Du darfst Helfi.Space kostenlos nutzen, auch im Unternehmen, und es anpassen.
-- Wer Helfi.Space **verändert und anderen zur Verfügung stellt** – als Download oder **auch nur als Dienst über das Netz** (z. B. gehostet für Kunden) –, muss den vollständigen Quellcode seiner Fassung unter derselben Lizenz offenlegen. Eine geschlossene, kostenpflichtige Variante darf daraus nicht entstehen.
-- Jede laufende Instanz zeigt deshalb einen Link **Quellcode** (Seitenleiste, Anmeldeseite, Handy unter *Ich*). Wer eine veränderte Fassung betreibt, setzt `HELFI_SOURCE_URL` in der `.env` auf den eigenen Quellcode.
-- Hinweise auf den Urheber und die Lizenz dürfen nicht entfernt werden.
+- You may use Helfi.Space free of charge, also in a company, and adapt it.
+- Whoever **modifies Helfi.Space and makes it available to others** – as a download or **even only as a service over the network** (e.g. hosted for customers) – must publish the complete source code of their version under the same license. A closed, paid variant may not be made from it.
+- Every running instance therefore shows a **Source code** link (sidebar, sign-in page, on phones under *Me*). Whoever runs a modified version sets `HELFI_SOURCE_URL` in `.env` to their own source code.
+- Notices of the author and the license must not be removed.
 
-Versionen bis einschließlich 1.29.2 wurden unter der MIT-Lizenz veröffentlicht; für sie gilt diese weiter.
+Versions up to and including 1.29.2 were released under the MIT license; it continues to apply to them.
 
-Schriften: Inter und IBM Plex Mono (SIL Open Font License, `public/fonts/OFL.txt`) – im Programm enthalten, aus dem Internet wird nichts geladen. Auf Apple-Geräten zeigt Helfi.Space die Systemschrift, sonst Inter.
-
+Fonts: Inter and IBM Plex Mono (SIL Open Font License, `public/fonts/OFL.txt`) – shipped with the program, nothing is loaded from the internet. On Apple devices Helfi.Space shows the system font, elsewhere Inter.

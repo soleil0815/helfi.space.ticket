@@ -34,7 +34,7 @@ for (const [lang, file] of Object.entries(manuals)) {
   });
 }
 
-for (const [lang, file] of [['de', 'README.md'], ['en', 'README.en.md']]) {
+for (const [lang, file] of [['de', 'README.de.md'], ['en', 'README.md']]) {
   test(`README (${lang}): every picture is made by the script and exists`, () => {
     const used = new Set([...read(file).matchAll(/docs\/images\/([a-z0-9-]+)\.png/g)].map((m) => m[1]));
     assert.ok(used.size >= 3);
