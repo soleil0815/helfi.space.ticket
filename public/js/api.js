@@ -94,7 +94,8 @@ export const api = {
   createFilter: (d) => request('POST', '/api/filters', d),
   updateFilter: (id, d) => request('PATCH', `/api/filters/${id}`, d),
   deleteFilter: (id) => request('DELETE', `/api/filters/${id}`),
-  orderFilters: (ids, shared = false) => request('POST', '/api/filters/order', { ids, shared }),
+  // order: {} own filters, { shared: true } for everyone, { projectId } of a project
+  orderFilters: (ids, order = {}) => request('POST', '/api/filters/order', { ids, shared: !!order.shared, projectId: order.projectId || null }),
   queues: (project) => request('GET', `/api/queues${qs({ project })}`),
   summary: (project) => request('GET', `/api/summary${qs({ project })}`),
   tickets: (f) => request('GET', `/api/tickets${qs(f)}`),

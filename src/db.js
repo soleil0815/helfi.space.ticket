@@ -1115,6 +1115,16 @@ export const MIGRATIONS = [
     CREATE INDEX idx_tickets_waiting_for ON tickets(assignee_id, last_reply) WHERE status IN ('open','in_progress');
     `,
   },
+  {
+    id: 57,
+    name: 'Saved filters shared with one project',
+    skipIf: (db) => db.prepare("SELECT 1 FROM pragma_table_info('saved_filters') WHERE name='project_id'").get(),
+    sql: `
+    -- owner_id NULL + project_id: shared by the lead/deputy with the agents of this project
+    ALTER TABLE saved_filters ADD COLUMN project_id INTEGER REFERENCES projects(id) ON DELETE CASCADE;
+    CREATE INDEX idx_saved_filters_project ON saved_filters(project_id, position) WHERE project_id IS NOT NULL;
+    `,
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].id;

@@ -417,8 +417,9 @@ Agents bring colleagues into a ticket directly: in the reply field (desktop and 
 Set filters, search and sorting in the ticket list and choose **Save filter**. The filter appears on the left under *Saved filters* with its current count (phone: as a chip under *Tickets*); the list then carries its name.
 
 - **Personal:** every agent has their own filters (up to 50). Others do not see them.
-- **For all agents:** admins can share a filter when saving it. It appears as a queue for all agents (with a people icon). “Assigned to me” then refers to each person.
-- **Managing:** the icon next to *Saved filters* opens the list to rename, sort (↑/↓) and delete. Only admins change shared queues.
+- **For a project:** the lead and deputy of a project (and admins) choose “All agents of …” under *Who sees it?* when saving. The filter appears in the sidebar of every agent of the project when the project is selected (phone: as a chip) and always shows tickets of this project only. The lead, deputy and admins can change it; a new lead takes it over, for archived projects it is hidden. Up to 50 per project.
+- **For all agents:** admins choose “All agents” when saving. It appears as a queue for all agents (with a people icon). “Assigned to me” then refers to each person.
+- **Managing:** the icon next to *Saved filters* opens the list to rename, sort (↑/↓) and delete, grouped into *For all agents*, projects and *My filters*. Queues for everyone are changed by admins only, project filters by the lead, deputy and admins.
 - Only ticket list filters are saved (project, status, type, priority, assignee, component, label, search, sorting …).
 
 ## Components
