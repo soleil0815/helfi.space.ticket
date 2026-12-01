@@ -5,6 +5,8 @@ import { t } from '../i18n.js';
 import { state } from '../app.js';
 import { QUEUES, queueHref } from '../queues.js';
 
+const queue = (id) => QUEUES.find((q) => q.id === id);
+
 const STATUS_ORDER = ['open', 'in_progress', 'waiting', 'done'];
 const TYPE_ORDER = ['incident', 'request', 'task', 'question'];
 const PRIO_ORDER = ['highest', 'high', 'medium', 'low'];
@@ -32,10 +34,10 @@ export async function renderSummary(content) {
 
   mount(host,
     h('div.stat-row.stat-row-5',
-      tile(d.counts.open, t('summary.open'), queueHref(QUEUES[0], key)),
-      tile(d.counts.unassigned, t('queue.unassigned'), queueHref(QUEUES[2], key)),
+      tile(d.counts.open, t('summary.open'), queueHref(queue('open'), key)),
+      tile(d.counts.unassigned, t('queue.unassigned'), queueHref(queue('unassigned'), key)),
       tile(d.counts.created7, t('summary.created7'), link({ sort: 'created' })),
-      tile(d.counts.resolved7, t('summary.resolved7'), queueHref(QUEUES[4], key)),
+      tile(d.counts.resolved7, t('summary.resolved7'), queueHref(queue('recent'), key)),
       tile(d.counts.overdue, t('summary.overdue'), link({ overdue: '1', sort: 'priority' }), true)),
     h('div.chart-grid.chart-grid-3',
       dist(t('summary.byStatus'), d.byStatus, STATUS_ORDER, (k) => t(`status.${k}`), null, (k) => ({ status: k })),
