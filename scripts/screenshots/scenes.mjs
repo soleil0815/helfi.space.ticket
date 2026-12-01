@@ -207,6 +207,8 @@ scene('actions', ['done-comment', 'reject', 'reporter-create', 'bulk-link', 'res
     await shot.clip(p, 'saved-filters', { x: 0, y: 0, width: 1280, height: 640 });
     await p.click('.save-filter-btn'); await p.waitForSelector('#save-filter-form');
     await p.fill('#save-filter-form input', T('Dringend offen', 'Urgent open'));
+    // Anna leads the IT project: she shares the filter with its agents
+    await p.selectOption('[data-filter-scope]', { index: 1 });
     await shot.el(p, 'saved-filters-save', '.modal', { pad: 0 });
     await p.click('.modal .btn-primary'); await p.waitForTimeout(500);
     await p.click('.saved-head .btn-icon'); await p.waitForSelector('.manage-filters');

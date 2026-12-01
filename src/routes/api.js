@@ -659,9 +659,9 @@ export function createApi(ctx) {
 
   // ---------- Saved filters / shared queues (agents) ----------
   const savedFilters = createSavedFilters(db, tickets);
-  r.get('/filters', requireRole('agent'), (req, res) => res.json({ filters: savedFilters.list(req.user) }));
+  r.get('/filters', requireRole('agent'), (req, res) => res.json({ filters: savedFilters.list(req.user), shareProjects: savedFilters.shareProjects(req.user) }));
   r.post('/filters', requireRole('agent'), (req, res) => res.status(201).json({ filter: savedFilters.create(req.user, req.body || {}) }));
-  r.post('/filters/order', requireRole('agent'), (req, res) => res.json({ filters: savedFilters.reorder(req.user, req.body?.ids, !!req.body?.shared) }));
+  r.post('/filters/order', requireRole('agent'), (req, res) => res.json({ filters: savedFilters.reorder(req.user, req.body?.ids, !!req.body?.shared, req.body?.projectId || null) }));
   r.patch('/filters/:id', requireRole('agent'), (req, res) => res.json({ filter: savedFilters.update(req.user, req.params.id, req.body || {}) }));
   r.delete('/filters/:id', requireRole('agent'), (req, res) => res.json(savedFilters.remove(req.user, req.params.id)));
 

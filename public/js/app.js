@@ -111,6 +111,7 @@ export async function reloadBase() {
   state.projects = p.projects;
   state.agents = a.users;
   state.savedFilters = f.filters;
+  state.shareProjects = f.shareProjects || [];
 }
 
 function applyLanguage() {

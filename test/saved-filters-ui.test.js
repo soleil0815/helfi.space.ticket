@@ -44,7 +44,7 @@ test('Desktop: save the current filters, sidebar entry with count, title, rename
   await p.waitForSelector('.saved-filter:has(.saved-shared) >> text=Team: niedrig');
   await p.click('.save-filter-btn');
   await p.fill('#save-filter-form input', 'Hoch');
-  assert.equal(await p.locator('#save-filter-form input[type=checkbox]').count(), 0, 'agents cannot share');
+  assert.equal(await p.locator('[data-filter-scope]').count(), 0, 'agents without a project to lead cannot share');
   await p.click('.modal .btn-primary');
   await p.waitForSelector('.page-head h1 >> text=Hoch');
   assert.equal(await p.locator('.save-filter-btn').count(), 0, 'no "save" for a saved filter');

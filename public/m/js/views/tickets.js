@@ -80,7 +80,8 @@ export async function renderTickets(page, ctx) {
           },
         })),
         // A saved filter replaces all filters (including search, project and sorting)
-        ...(saved || []).map((sf) => chip(sf.name, {
+        // a project filter only with its project chosen, or with all projects
+        ...(saved || []).filter((sf) => sf.kind !== 'project' || !f.project || sf.project?.key === f.project).map((sf) => chip(sf.name, {
           active: curSaved?.id === sf.id,
           count: sf.count ?? null,
           onClick: () => {

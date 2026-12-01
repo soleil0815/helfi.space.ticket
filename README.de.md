@@ -417,8 +417,9 @@ Bearbeiter holen Kollegen gezielt in ein Ticket: Im Antwortfeld (Desktop und Han
 In der Ticketliste Filter, Suche und Sortierung einstellen und **Filter speichern** wählen. Der Filter erscheint links unter *Gespeicherte Filter* mit der aktuellen Anzahl (Handy: als Chip unter *Tickets*); die Liste trägt dann seinen Namen.
 
 - **Persönlich:** Jeder Bearbeiter hat eigene Filter (bis zu 50). Andere sehen sie nicht.
-- **Für alle Bearbeiter:** Admins können einen Filter beim Speichern freigeben. Er erscheint bei allen Bearbeitern als Warteschlange (mit Personen-Symbol). „Mir zugewiesen“ bezieht sich dabei auf die jeweilige Person.
-- **Verwalten:** Das Symbol neben *Gespeicherte Filter* öffnet die Liste zum Umbenennen, Sortieren (↑/↓) und Löschen. Freigegebene Warteschlangen ändern nur Admins.
+- **Für ein Projekt:** Leitung und Vertretung eines Projekts (und Admins) wählen beim Speichern unter *Wer sieht ihn?* „Alle Bearbeiter von …“. Der Filter erscheint bei allen Bearbeitern des Projekts in der Seitenleiste, wenn das Projekt gewählt ist (Handy: als Chip), und zeigt immer nur Tickets dieses Projekts. Ändern können ihn Leitung, Vertretung und Admins; eine neue Leitung übernimmt ihn, bei archivierten Projekten ist er ausgeblendet. Bis zu 50 je Projekt.
+- **Für alle Bearbeiter:** Admins wählen beim Speichern „Alle Bearbeiter“. Der Filter erscheint bei allen Bearbeitern als Warteschlange (mit Personen-Symbol). „Mir zugewiesen“ bezieht sich dabei auf die jeweilige Person.
+- **Verwalten:** Das Symbol neben *Gespeicherte Filter* öffnet die Liste zum Umbenennen, Sortieren (↑/↓) und Löschen, getrennt nach *Für alle Bearbeiter*, Projekten und *Meine Filter*. Warteschlangen für alle ändern nur Admins, Projektfilter Leitung, Vertretung und Admins.
 - Gespeichert werden nur Filter der Ticketliste (Projekt, Status, Typ, Priorität, Bearbeiter, Komponente, Stichwort, Suche, Sortierung …).
 
 ## Komponenten
