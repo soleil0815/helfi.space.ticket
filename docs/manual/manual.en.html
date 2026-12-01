@@ -242,7 +242,7 @@
 <h1 class="chapter" id="agents">For agents <span class="role role-agent">agents</span></h1>
 
 <h2 id="queues">Queues and summary</h2>
-<p>For the selected project, the sidebar shows fixed <strong>queues</strong> with live counts: <em>All open tickets</em>, <em>Assigned to me</em>, <em>Unassigned</em>, <em>Waiting for customer</em>, <em>Recently resolved</em> (7 days) and <em>All tickets</em>. Below them <em>Service requests</em> and <em>Incidents</em> (open requests and incidents) and <em>Mentions me</em> (see <a href="#mentions">Mentioning colleagues</a>). Switch the project at the top of the sidebar.</p>
+<p>For the selected project, the sidebar shows fixed <strong>queues</strong> with live counts: <em>All open tickets</em>, <em>Assigned to me</em>, <em>Waiting for me</em>, <em>Unassigned</em>, <em>Waiting for customer</em>, <em>Recently resolved</em> (7 days) and <em>All tickets</em>. Below them <em>Service requests</em> and <em>Incidents</em> (open requests and incidents) and <em>Mentions me</em> (see <a href="#mentions">Mentioning colleagues</a>). Switch the project at the top of the sidebar.</p>
 <p>The <strong>summary</strong> shows key figures, distributions by status, type and priority and the most urgent open tickets.</p>
 <figure><img src="img/en/summary.jpg" alt=""><figcaption>Project summary</figcaption></figure>
 <p><em>My work</em> in the header collects everything assigned to you, everything unassigned and everything you reported yourself.</p>
@@ -353,6 +353,16 @@
 <figure><img src="img/en/reply-wait.jpg" alt=""><figcaption>Replying to the customer: afterwards the ticket waits for them</figcaption></figure>
 <p>When updating to this version, open tickets whose last reply already came from an agent are set to <em>Waiting</em> once – with a history entry, without emails.</p>
 <div class="warn"><p>Emails coming from an agent’s address never count as agent replies (sender addresses can be forged). Agents therefore always reply via the web interface. Email replies to assignment, SLA or approval mails sent to agents become internal notes and do not reopen the ticket.</p></div>
+
+<h3 id="waiting-for-me">Waiting for me</h3>
+<p>The counterpart of <em>Waiting for customer</em>: the queue <strong>Waiting for me</strong> in the sidebar (a chip on phones) shows the tickets <strong>assigned to you</strong> that are <em>Open</em> or <em>In progress</em> and where <strong>the customer replied last</strong> – on the web or by email. The ball is with you; the number next to it shows how many there are.</p>
+<figure class="medium"><img src="img/en/waiting-me.jpg" alt=""><figcaption>Queues with “Waiting for me”</figcaption></figure>
+<ul>
+  <li>As soon as you reply to the customer, the ticket leaves the list – also for an interim update without <em>Then wait for the customer</em>. Internal notes change nothing.</li>
+  <li>New tickets nobody has replied to yet are not listed here; you find them under <em>Assigned to me</em>.</li>
+  <li>If the ticket is assigned to someone else, it waits for that person.</li>
+  <li>You can also use the filter in a saved filter.</li>
+</ul>
 
 <h2 id="mentions">Mentioning colleagues (@)</h2>
 <p>When you need someone in a ticket, mention them: type <strong>@</strong> and a few letters in the reply field, then pick the person with a click, ↑/↓ and Enter or Tab; Esc closes the list. The name is highlighted in the comment, your own mentions in colour.</p>

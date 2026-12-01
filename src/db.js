@@ -1095,6 +1095,26 @@ export const MIGRATIONS = [
     );
     `,
   },
+  {
+    id: 56,
+    name: 'Who wrote the last public reply (queue "Waiting for me")',
+    skipIf: (db) => db.prepare("SELECT 1 FROM pragma_table_info('tickets') WHERE name='last_reply'").get(),
+    sql: `
+    -- 'customer' | 'agent': author of the latest public reply; NULL = no reply yet
+    ALTER TABLE tickets ADD COLUMN last_reply TEXT CHECK (last_reply IN ('customer','agent'));
+    -- Existing tickets: from their latest public reply (replies of the automation and of agents who
+    -- are not the reporter count as agent replies, everything else – also mail – as the customer's)
+    UPDATE tickets SET last_reply = (
+      SELECT CASE
+        WHEN c.source = 'automation' THEN 'agent'
+        WHEN u.role IN ('agent','admin') AND c.author_id IS NOT tickets.reporter_id THEN 'agent'
+        ELSE 'customer' END
+      FROM comments c LEFT JOIN users u ON u.id = c.author_id
+      WHERE c.ticket_id = tickets.id AND c.internal = 0 AND c.deleted_at IS NULL
+      ORDER BY c.created_at DESC, c.id DESC LIMIT 1);
+    CREATE INDEX idx_tickets_waiting_for ON tickets(assignee_id, last_reply) WHERE status IN ('open','in_progress');
+    `,
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].id;

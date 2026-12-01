@@ -370,6 +370,8 @@ export function createTickets(db, users, { settings = null } = {}) {
     else if (f.assignee) { where.push('t.assignee_id=?'); args.push(Number(f.assignee) || 0); }
     if (f.reporter === 'me') { where.push('t.reporter_id=?'); args.push(user.id); }
     if (f.mentioned === 'me') { where.push('t.id IN (SELECT ticket_id FROM comment_mentions WHERE user_id=?)'); args.push(user.id); }
+    // "Waiting for me": assigned to me, still being worked on, and the customer wrote last
+    if (f.waitingFor === 'me') { where.push("t.assignee_id=? AND t.status IN ('open','in_progress') AND t.last_reply='customer'"); args.push(user.id); }
     if (f.participant === 'me') { where.push('t.id IN (SELECT ticket_id FROM ticket_participants WHERE user_id=?)'); args.push(user.id); }
     // Components are only shown to agents (ticketOut): no filter for users, it would reveal them
     const comp = isAgent(user) ? f.component : null;
@@ -897,6 +899,8 @@ export function createTickets(db, users, { settings = null } = {}) {
       const toCustomer = !system && !isInternal && !resolutionReply && waitForCustomer !== false
         && ((!!agent && !isCustomer(user, row)) || agentReply);
       if (!isInternal && !system && ((!!agent && !isCustomer(user, row)) || agentReply)) replyKind = 'agent';
+      // Who has the ball: the queue "Waiting for me" lists tickets whose last public reply came from the customer
+      if (replyKind) db.prepare('UPDATE tickets SET last_reply=? WHERE id=?').run(replyKind, row.id);
       if (toCustomer && (row.status === 'open' || row.status === 'in_progress')) {
         statusMove = { from: row.status, to: 'waiting' };
         db.prepare("UPDATE tickets SET status='waiting' WHERE id=?").run(row.id);
@@ -1230,6 +1234,7 @@ export function createTickets(db, users, { settings = null } = {}) {
     const r = db.prepare(`SELECT
         SUM(t.status<>'done') open,
         SUM(t.status<>'done' AND t.assignee_id=?) mine,
+        SUM(t.status IN ('open','in_progress') AND t.assignee_id=? AND t.last_reply='customer') waitingMe,
         SUM(t.status<>'done' AND t.assignee_id IS NULL) unassigned,
         SUM(t.status='waiting') waiting,
         SUM(t.status='done' AND t.resolved_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-7 days')) recent,
@@ -1237,7 +1242,7 @@ export function createTickets(db, users, { settings = null } = {}) {
         SUM(t.status<>'done' AND t.type='request') requests,
         SUM(t.status<>'done' AND t.type='incident') incidents
       FROM tickets t JOIN projects pr ON pr.id=t.project_id
-      WHERE pr.archived=0 AND ${ps.sql} ${p ? 'AND t.project_id=?' : ''}`).get(user.id, ...ps.args, ...(p ? [p.id] : []));
+      WHERE pr.archived=0 AND ${ps.sql} ${p ? 'AND t.project_id=?' : ''}`).get(user.id, user.id, ...ps.args, ...(p ? [p.id] : []));
     return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v || 0]));
   }
 

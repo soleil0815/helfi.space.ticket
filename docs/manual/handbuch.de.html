@@ -242,7 +242,7 @@
 <h1 class="chapter" id="bearbeiter">Für Bearbeiter <span class="role role-agent">Bearbeiter</span></h1>
 
 <h2 id="warteschlangen">Warteschlangen und Zusammenfassung</h2>
-<p>Die Seitenleiste zeigt für das gewählte Projekt feste <strong>Warteschlangen</strong> mit Live-Zahlen: <em>Alle offenen Tickets</em>, <em>Mir zugewiesen</em>, <em>Nicht zugewiesen</em>, <em>Wartet auf Kunden</em>, <em>Kürzlich erledigt</em> (7 Tage) und <em>Alle Tickets</em>. Darunter <em>Serviceanfragen</em> und <em>Vorfälle</em> (offene Anfragen bzw. Störungen) sowie <em>Erwähnt mich</em> (siehe <a href="#erwaehnen">Kollegen erwähnen</a>). Das Projekt wechselst du oben in der Seitenleiste.</p>
+<p>Die Seitenleiste zeigt für das gewählte Projekt feste <strong>Warteschlangen</strong> mit Live-Zahlen: <em>Alle offenen Tickets</em>, <em>Mir zugewiesen</em>, <em>Wartet auf mich</em>, <em>Nicht zugewiesen</em>, <em>Wartet auf Kunden</em>, <em>Kürzlich erledigt</em> (7 Tage) und <em>Alle Tickets</em>. Darunter <em>Serviceanfragen</em> und <em>Vorfälle</em> (offene Anfragen bzw. Störungen) sowie <em>Erwähnt mich</em> (siehe <a href="#erwaehnen">Kollegen erwähnen</a>). Das Projekt wechselst du oben in der Seitenleiste.</p>
 <p>Die <strong>Zusammenfassung</strong> zeigt Kennzahlen, Verteilungen nach Status, Typ und Priorität und die dringendsten offenen Tickets.</p>
 <figure><img src="img/de/summary.jpg" alt=""><figcaption>Zusammenfassung eines Projekts</figcaption></figure>
 <p><em>Meine Arbeit</em> in der Kopfzeile sammelt alles, was dir zugewiesen ist, was niemandem zugewiesen ist und was du selbst gemeldet hast.</p>
@@ -353,6 +353,16 @@
 <figure><img src="img/de/reply-wait.jpg" alt=""><figcaption>Antwort an den Kunden: danach wartet das Ticket auf ihn</figcaption></figure>
 <p>Beim Update auf diese Version werden offene Tickets, deren letzte Antwort schon von einem Bearbeiter stammt, einmalig auf <em>Wartet</em> gestellt – mit Eintrag im Verlauf, ohne Mails.</p>
 <div class="warn"><p>Mails, die von der Adresse eines Bearbeiters kommen, gelten nie als Bearbeiter-Antwort (Absender lassen sich fälschen). Bearbeiter antworten deshalb immer über die Weboberfläche. Antworten per Mail auf Zuweisungs-, SLA- oder Genehmigungsmails an Bearbeiter werden interne Notizen und öffnen das Ticket nicht wieder.</p></div>
+
+<h3 id="wartet-auf-mich">Wartet auf mich</h3>
+<p>Das Gegenstück zu <em>Wartet auf Kunden</em>: Die Warteschlange <strong>Wartet auf mich</strong> in der Seitenleiste (auf dem Handy als Chip) zeigt die Tickets, die <strong>dir zugewiesen</strong> sind, <em>Offen</em> oder <em>In Arbeit</em> stehen und bei denen <strong>der Kunde zuletzt geantwortet hat</strong> – im Web oder per Mail. Der Ball liegt also bei dir; die Zahl daneben zeigt, wie viele es sind.</p>
+<figure class="medium"><img src="img/de/waiting-me.jpg" alt=""><figcaption>Warteschlangen mit „Wartet auf mich“</figcaption></figure>
+<ul>
+  <li>Sobald du dem Kunden antwortest, verschwindet das Ticket aus der Liste – auch bei einem Zwischenstand ohne <em>Danach auf Kunden warten</em>. Interne Notizen ändern nichts.</li>
+  <li>Neue Tickets, auf die noch niemand geantwortet hat, stehen hier nicht; die findest du unter <em>Mir zugewiesen</em>.</li>
+  <li>Wird das Ticket jemand anderem zugewiesen, wartet es auf diese Person.</li>
+  <li>Den Filter kannst du auch in einem gespeicherten Filter verwenden.</li>
+</ul>
 
 <h2 id="erwaehnen">Kollegen erwähnen (@)</h2>
 <p>Brauchst du jemanden im Ticket, erwähnst du ihn: Im Antwortfeld <strong>@</strong> und ein paar Buchstaben tippen, dann die Person mit Klick, ↑/↓ und Enter oder Tab auswählen; Esc schließt die Liste. Im Kommentar steht der Name hervorgehoben, deine eigene Erwähnung farbig.</p>

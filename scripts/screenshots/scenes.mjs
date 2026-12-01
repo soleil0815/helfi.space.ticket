@@ -777,6 +777,20 @@ scene('reply-wait', ['reply-wait'], async (S) => {
   });
 });
 
+// ---------- Queue "Waiting for me": a customer replied to a ticket of Anna (adds a ticket of its own) ----------
+scene('waiting-me', ['waiting-me'], async (S) => {
+  const { page, go, shot, step, d, T } = S;
+  const tk = await d.mk(d.erika, { title: T('Beamer im Raum 2.14 zeigt kein Bild', 'Projector in room 2.14 shows no picture'), description: T('Weder per HDMI noch per USB-C.', 'Neither via HDMI nor via USB-C.'), projectId: d.it.id });
+  await d.set(d.admin, tk.key, { assigneeId: d.ids['a.berger'] });
+  await d.erika('POST', `/api/tickets/${tk.key}/comments`, { body: T('Das Meeting ist um 14 Uhr – geht es bis dahin?', 'The meeting is at 2 pm – can it be fixed by then?') });
+  await step('waiting-me', async () => {
+    const p = await page('a.berger');
+    await go(p, `/issues?project=${d.it.key}&waitingFor=me`);
+    await p.waitForSelector('.queue-list .nav-item.active');
+    await shot.el(p, 'waiting-me', '.queue-group', { pad: 8 });
+  });
+});
+
 // ---------- Automation rules (the IT lead's view; adds rules and tickets of its own) ----------
 scene('automation', ['automation', 'automation-edit', 'automation-examples'], async (S) => {
   const { page, go, shot, step, d, T, ctx, db } = S;
