@@ -23,7 +23,8 @@ import {
   openResolveSheet,
 } from '../actions.js';
 import { projectComponents } from '/js/components.js';
-import { commentView } from '/js/commentfield.js';
+import { commentView, createCommentField } from '/js/commentfield.js';
+import { toMarkdown } from '/js/kbdoc.js';
 import { mailView } from '/js/mailview.js';
 
 const isImage = (a) => /^image\/(png|jpeg|gif|webp)$/.test(a.mime);
@@ -340,14 +341,53 @@ export async function renderTicket(page, ctx) {
           c.internal ? h('span.m-msg-internal', icon('lock'), t('ticket.internal')) : null,
           c.source === 'email' && !c.deleted ? h('span.m-msg-src', { title: t('source.email') }, icon('mail')) : null,
           c.author?.automation && agent ? h('span.m-msg-src', { title: t('auto.badge'), 'aria-label': t('auto.badge') }, icon('sliders')) : null,
+          c.canEdit ? h('button.m-iconbtn.m-msg-edit', { type: 'button', 'aria-label': t('comment.edit'), 'data-comment-edit': '', onclick: () => editSheet(c, el) }, icon('pencil')) : null,
           c.canDelete ? h('button.m-iconbtn.m-msg-del', { type: 'button', 'aria-label': t('comment.delete'), onclick: () => deleteSheet(c, el) }, icon('trash')) : null),
         c.deleted
           ? h('p.m-msg-deleted', { tabindex: '-1' }, icon('trash'), t('comment.deletedBy', { who: c.deleted.by?.displayName || '—', when: fmtDate(c.deleted.at) }))
           : [commentView(c),
             c.hasHtml ? mailNote(mailSrc(c.id), () => commentView(c)) : null,
             files.length ? attachmentsEl(files) : null],
-        h('time.m-msg-time', { datetime: c.createdAt, title: fmtDate(c.createdAt) }, relTime(c.createdAt))));
+        h('div.m-msg-foot',
+          c.edited ? h('span.m-msg-edited', { title: t('comment.editedAt', { when: fmtDate(c.edited) }), 'data-comment-edited': '' }, t('comment.edited')) : null,
+          h('time.m-msg-time', { datetime: c.createdAt, title: fmtDate(c.createdAt) }, relTime(c.createdAt)))));
     return el;
+  }
+
+  /** Edit an own message in a sheet: no mail goes out, the message then shows "edited" */
+  function editSheet(c, el) {
+    const field = createCommentField({
+      value: c.format === 'md' ? c.body : toMarkdown(richText(c.body)), label: t('comment.edit'),
+      onSubmit: () => save(),
+      uploadImage: null,
+      mention: agent ? { getKey: () => tk.key, isInternal: () => c.internal } : null,
+    });
+    field.el.classList.add('m-edit-editor', 'm-kb-cm-field');
+    let busy = false;
+    const ok = h('button.m-btn.m-btn-primary', { type: 'button', onclick: () => save() }, t('app.save'));
+    async function save() {
+      if (busy) return;
+      if (field.isEmpty()) { toast(t('comment.editEmpty'), 'error'); return; }
+      busy = true; ok.disabled = true;
+      try {
+        const { comment } = await api.editComment(tk.key, c.id, field.getValue(), 'md');
+        tk.comments = tk.comments.map((x) => (x.id === c.id ? comment : x));
+        if (tk.attachments.some((a) => a.commentId === c.id)) { const fresh = await api.ticket(tk.key).catch(() => null); if (fresh) tk.attachments = fresh.ticket.attachments; }
+        const fresh = bubble(comment);
+        el.replaceWith(fresh);
+        sheet.close();
+        dataChanged();
+        toast(t('comment.editSaved'));
+      } catch (e) { busy = false; ok.disabled = false; toast(e.message, 'error'); }
+    }
+    const sheet = openSheet({
+      title: t('comment.edit'),
+      className: 'm-edit-sheet',
+      content: h('div.m-edit-body', field.el, !c.internal ? h('p.m-muted', t('comment.editMailHint')) : null),
+      footer: [h('button.m-btn', { type: 'button', onclick: () => sheet.close() }, t('app.cancel')), ok],
+      onClose: () => { field.mentions?.close(); field.destroy(); },
+    });
+    setTimeout(() => field.focus(), 60);
   }
 
   function deleteSheet(c, el) {

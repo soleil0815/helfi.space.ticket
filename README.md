@@ -392,12 +392,20 @@ A comment can be deleted, e.g. when a password ended up in the ticket by mistake
 - **What happens:** the text, attached files (also pasted pictures) and the stored original email are deleted **for good** – also from the search and from a stored AI summary. In their place it then says *Comment deleted by … on …*, the history notes it.
 - **What stays:** notification emails already sent cannot be recalled, older backups still contain the comment. The decision of an approval stays, only its comment goes. The ticket itself is never deleted.
 
+## Editing comments
+
+Your **own** comments can be edited – e.g. to fix a typo or add a detail. On the computer the **pencil** appears next to the bin when the mouse is over your comment; the text turns into the formatted field in place, *Save* stores it, *Cancel* or <kbd>Esc</kbd> leaves it as it was. On the phone the pencil is in the header of the message and opens a sheet. Older comments can be edited too.
+
+- **Who may:** only the **author** – also agents and admins only their own. Emails, automation rules and notices of Helfi.Space itself stay as they arrived.
+- **What happens:** the comment shows *edited* (time in the tooltip), the history notes it. The old text is not kept. @-mentions follow the new text: newly mentioned colleagues are notified, removed ones lose the entry under *Mentions me*. Pictures removed from the text are deleted with their files. Search and a stored AI summary follow the new text.
+- **No new email:** anyone who already got the comment by email keeps the old text – the editor says so. If the change matters to the customer, write a new reply.
+
 ## Formatting replies
 
 Above the comment field there is a toolbar – in tickets, in comments on knowledge articles and on phones (there it appears while writing and can be swiped sideways):
 
 - **AI** (if set up): suggest a reply, polish, shorten, translate.
-- **Formatting:** bold (Ctrl+B), italic (Ctrl+I), underline, strikethrough, code; bullets, numbered list, quote, code block. The formatting is visible while writing; “- ”, “1. ” or “> ” at the start of a line work too.
+- **Formatting:** bold (Ctrl+B), italic (Ctrl+I), underline, strikethrough, code; bullets, numbered list, quote, code block. Code blocks show in their own box with a **copy button** at the top right – in tickets and knowledge articles, for older ones too. The formatting is visible while writing; “- ”, “1. ” or “> ” at the start of a line work too.
 - **Link** (Ctrl+K, also ticket numbers such as IT-42), **image** (or Ctrl+V), **emoji** (also “:)”) and **@** to mention someone.
 - **Canned responses** on the right of the bar, *Save as template* in the same menu. Ctrl+Enter saves.
 

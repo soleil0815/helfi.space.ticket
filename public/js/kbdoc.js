@@ -9,7 +9,8 @@
 //   ![Caption|small](/api/kb/images/…)   image (small | medium | full)
 //   [Text](https://… | /browse/IT-1 | /kb/3)       link
 //   @[Name](user:12)             @-mention (comments)
-import { h } from './dom.js';
+import { h, icon } from './dom.js';
+import { t } from './i18n.js';
 import { state } from './state.js';
 
 export const PANEL_KINDS = ['info', 'tip', 'warning'];
@@ -254,7 +255,7 @@ function renderBlocks(blocks, o, parent) {
       if (!o.edit) { let id = slug(el.textContent); const n = ids.get(id) || 0; ids.set(id, n + 1); if (n) id += `-${n + 1}`; el.id = id; }
       parent.append(el);
     } else if (b.type === 'hr') parent.append(h('hr'));
-    else if (b.type === 'code') parent.append(h('pre', h('code', b.text)));
+    else if (b.type === 'code') parent.append(o.edit ? h('pre', h('code', b.text)) : codeBox(b.text));
     else if (b.type === 'quote') { const q = h('blockquote'); renderBlocks(b.children.length ? b.children : [{ type: 'para', text: '' }], o, q); parent.append(q); }
     else if (b.type === 'panel') {
       const kind = panelKind(b.kind);
@@ -272,6 +273,49 @@ function renderBlocks(blocks, o, parent) {
         b.caption ? h('figcaption', b.caption) : null));
     }
   }
+}
+
+/**
+ * Code block in the view: a box with a copy button at the top right (the editor keeps the bare <pre>).
+ * The button copies exactly the text of the block; without the clipboard API (page without HTTPS)
+ * it falls back to selecting the text and the browser's copy command.
+ */
+function codeBox(text) {
+  const label = t('code.copy');
+  const btn = h('button.code-copy', { type: 'button', title: label, 'aria-label': label, 'data-code-copy': '' }, icon('copy'));
+  let timer = 0;
+  btn.addEventListener('click', async () => {
+    let ok = false;
+    try { if (navigator.clipboard?.writeText && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch { /* fallback below */ }
+    if (!ok) ok = copyFallback(text);
+    const done = ok ? t('code.copied') : t('code.copyFailed');
+    btn.classList.toggle('done', ok);
+    btn.replaceChildren(icon(ok ? 'check' : 'copy'));
+    btn.title = done; btn.setAttribute('aria-label', done);
+    live.textContent = done;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      btn.classList.remove('done'); btn.replaceChildren(icon('copy'));
+      btn.title = label; btn.setAttribute('aria-label', label); live.textContent = '';
+    }, 2000);
+  });
+  // Screen readers hear "Copied" without the focus moving
+  const live = h('span.sr-only', { 'aria-live': 'polite' });
+  return h('div.code-box', h('pre', h('code', text)), btn, live);
+}
+
+function copyFallback(text) {
+  const ta = h('textarea', { readonly: '', 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0' });
+  ta.value = text;
+  const focus = document.activeElement;
+  document.body.append(ta);
+  ta.focus({ preventScroll: true });
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  focus?.focus?.({ preventScroll: true });
+  return ok;
 }
 
 /** Text → element (view or, with { edit: true }, content for the editor) */
