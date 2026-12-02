@@ -375,7 +375,14 @@ table.issues, table.data { width: 100%; border-collapse: collapse; }
 /* Delete own/agent comment: small, on the right, only visible on hover/focus with a mouse */
 .comment-head .comment-delete { order: 1; margin-left: auto; color: var(--text-subtlest); }
 .comment-head .comment-delete:hover, .comment-head .comment-delete:focus-visible { color: var(--danger-text, #AE2E24); }
-@media (hover: hover) { .comment:not(:hover):not(:focus-within) .comment-delete { opacity: 0; } }
+@media (hover: hover) { .comment:not(:hover):not(:focus-within) .comment-delete, .comment:not(:hover):not(:focus-within) .comment-edit { opacity: 0; } }
+.comment-head .comment-edit { order: 1; margin-left: auto; color: var(--text-subtlest); }
+.comment-head .comment-edit:hover, .comment-head .comment-edit:focus-visible { color: var(--text); }
+.comment-head .comment-edit + .comment-delete { margin-left: 0; }
+.comment-edited { font-size: 12px; cursor: help; }
+.comment-editor { display: flex; flex-direction: column; gap: 8px; }
+.comment-editor .actions { display: flex; gap: 8px; align-items: center; }
+.comment-edit-hint { margin: 0; }
 .comment-deleted { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-subtlest); font-style: italic; font-size: 13px; }
 .comment-deleted .icon { width: 14px; height: 14px; }
 .comment.deleted .avatar { opacity: .6; }
@@ -960,6 +967,15 @@ a.stat-link:hover { border-color: var(--blue); }
 .kb-doc code { font-family: var(--mono); font-size: 0.88em; background: var(--bg-neutral); border-radius: 3px; padding: 1px 4px; }
 .kb-doc pre { font-family: var(--mono); font-size: 13px; line-height: 1.5; background: var(--bg-sunken); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .kb-doc pre code { background: none; padding: 0; font-size: inherit; }
+.kb-doc .code-box { position: relative; margin: 0 0 12px; }
+.kb-doc .code-box pre { margin: 0; padding-right: 44px; }
+.code-copy {
+  position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text-subtle); cursor: pointer;
+}
+.code-copy:hover { color: var(--text); background: var(--bg-neutral); }
+.code-copy:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.code-copy.done { color: var(--green); border-color: var(--green); }
 .kb-doc hr { border: 0; border-top: 2px solid var(--border); margin: 20px 0; }
 .kb-doc a { color: var(--blue); }
 .kb-doc .kb-table { overflow-x: auto; margin: 0 0 12px; }
@@ -1086,7 +1102,7 @@ a.kb-file-name:hover { text-decoration: underline; }
   @page { size: A4; margin: 16mm 15mm; }
   html, body { background: #fff !important; }
   .topbar, .sidebar, .banner, .nav-backdrop, #toasts, .menu, .kb-tree-side, .kb-tree-btn, .kb-toc, .kb-help, .kb-print-bar,
-  .page-head .actions, .kb-meta .badge, .kb-children .badge, .no-print { display: none !important; }
+  .page-head .actions, .kb-meta .badge, .kb-children .badge, .code-copy, .no-print { display: none !important; }
   .shell { height: auto; display: block; }
   .body { display: block; }
   .main { overflow: visible; }

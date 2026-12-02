@@ -392,12 +392,20 @@ Ein Kommentar lässt sich löschen, z. B. wenn ein Kennwort versehentlich im Tic
 - **Was passiert:** Text, angehängte Dateien (auch eingefügte Bilder) und die gespeicherte Original-Mail werden **endgültig** gelöscht – auch aus der Suche und einer gespeicherten KI-Zusammenfassung. An der Stelle steht danach *Kommentar gelöscht von … am …*, der Verlauf vermerkt es.
 - **Was bleibt:** Schon verschickte Benachrichtigungen per Mail lassen sich nicht zurückholen, ältere Sicherungen enthalten den Kommentar weiterhin. Die Entscheidung einer Genehmigung bleibt, nur ihr Kommentar verschwindet. Das Ticket selbst wird nie gelöscht.
 
+## Kommentare bearbeiten
+
+**Eigene** Kommentare lassen sich bearbeiten – z. B. um einen Tippfehler zu beheben oder ein Detail zu ergänzen. Am Computer erscheint der **Stift** neben dem Papierkorb, wenn die Maus über deinem Kommentar steht; der Text wird an Ort und Stelle zum formatierten Feld, *Speichern* übernimmt ihn, *Abbrechen* oder <kbd>Esc</kbd> lässt alles, wie es war. Auf dem Handy steht der Stift in der Kopfzeile der Nachricht und öffnet ein Blatt. Auch ältere Kommentare lassen sich bearbeiten.
+
+- **Wer darf:** nur der **Verfasser** – auch Bearbeiter und Admins nur ihre eigenen. E-Mails, Automatisierungsregeln und Hinweise von Helfi.Space selbst bleiben, wie sie angekommen sind.
+- **Was passiert:** Der Kommentar zeigt *bearbeitet* (Zeitpunkt im Tooltip), der Verlauf vermerkt es. Der alte Text wird nicht aufbewahrt. @-Erwähnungen folgen dem neuen Text: Neu erwähnte Kollegen werden benachrichtigt, entfernte verlieren den Eintrag unter *Erwähnt mich*. Aus dem Text entfernte Bilder werden samt Datei gelöscht. Suche und eine gespeicherte KI-Zusammenfassung richten sich nach dem neuen Text.
+- **Keine neue E-Mail:** Wer den Kommentar schon per E-Mail bekommen hat, behält den alten Text – das steht auch im Editor. Ist die Änderung für den Kunden wichtig, eine neue Antwort schreiben.
+
 ## Antworten formatieren
 
 Über dem Kommentarfeld liegt eine Werkzeugleiste – im Ticket, bei Kommentaren zu Wissensartikeln und auf dem Handy (dort erscheint sie beim Schreiben und lässt sich seitlich wischen):
 
 - **KI** (wenn eingerichtet): Antwort vorschlagen, glätten, kürzen, übersetzen.
-- **Formatieren:** fett (Strg+B), kursiv (Strg+I), unterstrichen, durchgestrichen, Code; Aufzählung, nummerierte Liste, Zitat, Codeblock. Die Formatierung ist beim Schreiben sichtbar; „- “, „1. “ oder „> “ am Zeilenanfang gehen auch.
+- **Formatieren:** fett (Strg+B), kursiv (Strg+I), unterstrichen, durchgestrichen, Code; Aufzählung, nummerierte Liste, Zitat, Codeblock. Codeblöcke stehen in einem eigenen Kasten mit **Kopieren-Knopf** oben rechts – im Ticket und in Wissensartikeln, auch bei älteren. Die Formatierung ist beim Schreiben sichtbar; „- “, „1. “ oder „> “ am Zeilenanfang gehen auch.
 - **Link** (Strg+K, auch Ticketnummern wie IT-42), **Bild** (oder Strg+V), **Emoji** (auch „:)“) und **@** zum Erwähnen.
 - **Vorformulierte Antworten** rechts in der Leiste, im selben Menü *Als Vorlage speichern*. Strg+Enter speichert.
 

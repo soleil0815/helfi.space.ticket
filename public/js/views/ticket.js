@@ -27,6 +27,7 @@ import { ciSection } from './cmdb.js';
 import { ratingBox } from './survey.js';
 import { aiSummarySection, aiComposerTools, editorField, forgetSummary } from '../aiassist.js';
 import { createCommentField, commentView } from '../commentfield.js';
+import { toMarkdown } from '../kbdoc.js';
 
 const STATUSES = ['open', 'in_progress', 'waiting', 'done'];
 import { TYPES, typesFor } from '../types.js';
@@ -206,12 +207,68 @@ export async function renderTicket(content, key) {
           c.source === 'email' && !c.deleted ? h('span.badge', icon('mail'), t('source.email')) : null,
           agent && c.author.automation ? h('span.badge.badge-automation', { 'data-automation-badge': '' }, icon('sliders'), t('auto.badge')) : null,
           h('span.muted', { title: fmtDate(c.createdAt) }, relTime(c.createdAt)),
+          c.edited ? h('span.muted.comment-edited', { title: t('comment.editedAt', { when: fmtDate(c.edited) }), 'data-comment-edited': '' }, `· ${t('comment.edited')}`) : null,
+          c.canEdit ? h('button.btn-icon.small.comment-edit', {
+            type: 'button', title: t('comment.edit'), 'aria-label': t('comment.edit'), 'data-comment-edit': '', onclick: () => editComment(c, el),
+          }, icon('pencil')) : null,
           c.canDelete ? h('button.btn-icon.small.comment-delete', {
             type: 'button', title: t('comment.delete'), 'aria-label': t('comment.delete'), onclick: () => deleteCommentDialog(c, el),
           }, icon('trash')) : null),
         c.deleted ? deletedNote(c)
           : c.hasHtml ? mailView(() => richText(c.body), `/api/tickets/${encodeURIComponent(tk.key)}/mail-html?comment=${c.id}`) : commentView(c)));
     return el;
+  }
+
+  /**
+   * Edit an own comment in place: the text becomes the formatted field, Save replaces it on the
+   * server (no mail goes out), Cancel or Escape brings the old view back. Only this comment changes –
+   * a reply being written further up stays as it is.
+   */
+  function editComment(c, el) {
+    if (el.querySelector('[data-comment-editor]')) return;
+    const view = el.querySelector('.comment-main > :last-child');
+    // Older comments were plain text: turned into the article format, so the field shows them as written
+    const value = c.format === 'md' ? c.body : toMarkdown(richText(c.body));
+    const field = createCommentField({
+      value, label: t('comment.edit'),
+      onSubmit: () => save(),
+      uploadImage: (f) => api.upload(tk.key, [f], { draft: true }).then((r) => `/api/attachments/${r.ids[0]}`),
+      mention: agent ? { getKey: () => tk.key, isInternal: () => c.internal } : null,
+    });
+    const saveBtn = h('button.btn.btn-primary', { type: 'button', onclick: () => save() }, t('app.save'));
+    const box = h('div.comment-editor', { 'data-comment-editor': '', onkeydown: (e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); close(); } } },
+      field.el,
+      !c.internal ? h('p.muted.small.comment-edit-hint', t('comment.editMailHint')) : null,
+      h('div.actions', saveBtn, h('button.btn.btn-subtle', { type: 'button', onclick: () => close() }, t('app.cancel'))));
+    view.replaceWith(box);
+    // While editing, the pencil and the bin are out of the way (Save/Cancel decide)
+    el.querySelectorAll('.comment-head .btn-icon').forEach((b) => b.setAttribute('hidden', ''));
+    setTimeout(() => field.focus(), 0);
+    function close(fresh) {
+      field.mentions?.close(); field.destroy();
+      const next = commentEl(fresh || c);
+      el.replaceWith(next);
+      next.querySelector('[data-comment-edit]')?.focus();
+    }
+    let sending = false;
+    async function save() {
+      if (sending) return;
+      if (field.isEmpty()) { toast(t('comment.editEmpty'), 'error'); return; }
+      sending = true; saveBtn.disabled = true;
+      try {
+        const { comment } = await api.editComment(tk.key, c.id, field.getValue(), 'md');
+        tk.comments = tk.comments.map((x) => (x.id === c.id ? comment : x));
+        if (comment.edited && comment.edited !== c.edited) tk.activity?.push({ id: 0, action: 'commentEdited', createdAt: comment.edited, user: { id: state.user.id, displayName: state.user.displayName } });
+        // Pictures removed from the text are gone from the file list too
+        if (tk.attachments.some((a) => a.commentId === c.id)) { const fresh = await api.ticket(tk.key).catch(() => null); if (fresh) { tk.attachments = fresh.ticket.attachments; document.querySelector('[data-attachments-section]')?.replaceWith(attachmentsEl()); } }
+        // A summary shown may quote the old text – the server dropped it, so does the page
+        const ai = document.querySelector('.ai-summary');
+        forgetSummary(tk.key);
+        if (ai) ai.replaceWith(aiSummarySection(tk));
+        close(comment);
+        toast(t('comment.editSaved'), 'success');
+      } catch (e) { sending = false; saveBtn.disabled = false; toast(e.message, 'error'); }
+    }
   }
 
   /** Placeholder of a deleted comment: who deleted it and when */

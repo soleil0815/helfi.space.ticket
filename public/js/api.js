@@ -172,6 +172,8 @@ export const api = {
   // waitForCustomer false: the reply leaves the status as it is (default: open/in progress → "Waiting")
   comment: (key, body, internal, attachmentIds, format = 'text', { waitForCustomer = true } = {}) => request('POST', `/api/tickets/${encodeURIComponent(key)}/comments`, { body, internal, format, ...(attachmentIds?.length ? { attachmentIds } : {}), ...(waitForCustomer ? {} : { waitForCustomer: false }) }),
   deleteComment: (key, id) => request('DELETE', `/api/tickets/${encodeURIComponent(key)}/comments/${id}`),
+  // Own comment changed: no mail goes out
+  editComment: (key, id, body, format = 'md') => request('PATCH', `/api/tickets/${encodeURIComponent(key)}/comments/${id}`, { body, format }),
   upload: (key, files, { draft = false } = {}) => {
     const fd = new FormData();
     if (draft) fd.append('draft', '1');

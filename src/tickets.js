@@ -778,6 +778,9 @@ export function createTickets(db, users, { settings = null } = {}) {
         ? { at: c.deleted_at, by: c.deleted_by ? { id: c.deleted_by, displayName: agent || c.deleted_by === user?.id ? c.d_name : publicName(c.d_name) } : null }
         : undefined,
       canDelete: !c.deleted_at && !!user?.id && canDeleteComment(user, c, agent) || undefined,
+      canEdit: !c.deleted_at && !!user?.id && canEditComment(user, c, agent) || undefined,
+      // Changed after writing: the page shows "edited" (time in the tooltip)
+      edited: !c.deleted_at && c.edited_at ? c.edited_at : undefined,
       // Login name/address only for agents and the author themselves (self-registered: login name = private address)
       // Written by an automation rule: agents see the rule's name, customers the name of the ticket system
       author: c.source === 'automation'
@@ -795,6 +798,68 @@ export function createTickets(db, users, { settings = null } = {}) {
   function canDeleteComment(user, c, agent) {
     if (c.source === 'system') return false;
     return agent || (!!c.author_id && c.author_id === user.id);
+  }
+
+  /**
+   * Who may edit a comment: only its author, and only what they wrote on the web (mails, automation
+   * and notices of Helfi.Space stay as they arrived). Internal notes only while still an agent of the project.
+   */
+  function canEditComment(user, c, agent) {
+    if (c.source !== 'web' || !c.author_id || c.author_id !== user.id) return false;
+    return !c.internal || agent;
+  }
+
+  /**
+   * Edit an own comment: the text is replaced (the old one is overwritten in the database file, not
+   * kept), the comment shows "edited", the history notes it. No mail goes out – people who got the
+   * comment by mail keep the old wording; newly @-mentioned colleagues are notified as usual.
+   * Pictures removed from the text are deleted with their files.
+   */
+  function editComment(user, idOrKey, commentId, { body, format = 'md' } = {}) {
+    const row = load(user, idOrKey);
+    const c = db.prepare('SELECT * FROM comments WHERE id=? AND ticket_id=?').get(Number(commentId) || 0, row.id);
+    const agent = agentFor(user, row);
+    if (!c || (c.internal && !agent)) throw notFound();
+    if (c.deleted_at || !canEditComment(user, c, agent)) throw forbidden();
+    const text = str(body, 100000).trim();
+    if (!text) throw new HttpError(400, 'err.badRequest');
+    const fmt = format === 'md' ? 'md' : 'text';
+    const mention = normalizeMentions(text, {
+      getUser: (id) => users.byId(id),
+      allowed: (u) => !!agent && u.active === 1 && (agentFor(u, row) || (!c.internal && canSee(u, row))),
+    });
+    if (mention.text === c.body && fmt === (c.format === 'md' ? 'md' : 'text')) return comments(user, row.id).find((x) => x.id === c.id);
+    const before = new Set(db.prepare('SELECT user_id FROM comment_mentions WHERE comment_id=?').all(c.id).map((m) => m.user_id));
+    const added = mention.ids.filter((id) => !before.has(id));
+    // Pictures of this comment that were in the old text and are gone now
+    const imageIds = (t) => new Set([...String(t || '').matchAll(/\]\(\/api\/attachments\/(\d+)\)/g)].map((m) => Number(m[1])));
+    const kept = imageIds(mention.text);
+    const dropIds = [...imageIds(c.body)].filter((id) => !kept.has(id));
+    const files = dropIds.length
+      ? db.prepare(`SELECT id, ticket_id, storage_name FROM attachments WHERE comment_id=? AND id IN (${dropIds.map(() => '?').join(',')})`).all(c.id, ...dropIds)
+      : [];
+    const secure = db.pragma('secure_delete', { simple: true });
+    db.pragma('secure_delete = ON');
+    try {
+      db.transaction(() => {
+        removeCommentCopies(row.id, c, mention.text);
+        for (const a of files) db.prepare('DELETE FROM attachments WHERE id=?').run(a.id);
+        db.prepare("UPDATE comments SET body=?, format=?, edited_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").run(mention.text, fmt, c.id);
+        const keep = new Set(mention.ids);
+        for (const id of before) if (!keep.has(id)) db.prepare('DELETE FROM comment_mentions WHERE comment_id=? AND user_id=?').run(c.id, id);
+        const addMention = db.prepare('INSERT OR IGNORE INTO comment_mentions(comment_id,ticket_id,user_id,seen_at) VALUES(?,?,?,?)');
+        for (const id of added) addMention.run(c.id, row.id, id, id === user.id ? new Date().toISOString() : null);
+        claimInlineImages(row.id, mention.text, user.id, c.id);
+        // A stored AI summary may quote the old text
+        db.prepare('DELETE FROM ai_summaries WHERE ticket_id=?').run(row.id);
+        logActivity(row.id, user.id, 'commentEdited');
+      })();
+    } finally { db.pragma(`secure_delete = ${Number(secure) || 0}`); }
+    for (const a of files) removeFile(a);
+    const comment = comments(user, row.id).find((x) => x.id === c.id);
+    const others = added.filter((id) => id !== user.id);
+    if (others.length) emitLater('mentioned', { ticket: ticketOut(rawById(row.id)), comment: comments({ role: 'admin' }, row.id).find((x) => x.id === c.id), user, internal: !!c.internal, userIds: others });
+    return comment;
   }
 
   /**
@@ -835,10 +900,11 @@ export function createTickets(db, users, { settings = null } = {}) {
    * the approval (shown in the approval box) and – shortened – in the history. Deleting the comment
    * removes the text there as well; the decision itself stays.
    */
-  function removeCommentCopies(ticketId, c) {
+  function removeCommentCopies(ticketId, c, keepText = '') {
     if (!c.author_id || !c.body) return;
+    // keepText: the edited text – copies it still contains stay
     const own = db.prepare('SELECT id, comment FROM approvals WHERE ticket_id=? AND approver_id=? AND comment IS NOT NULL').all(ticketId, c.author_id)
-      .filter((a) => c.body.includes(a.comment));
+      .filter((a) => c.body.includes(a.comment) && !keepText.includes(a.comment));
     for (const a of own) {
       db.prepare('UPDATE approvals SET comment=NULL WHERE id=?').run(a.id);
       for (const h of db.prepare("SELECT id, new_value FROM activity WHERE ticket_id=? AND user_id=? AND action='approval' AND new_value IS NOT NULL").all(ticketId, c.author_id)) {
@@ -1294,7 +1360,7 @@ export function createTickets(db, users, { settings = null } = {}) {
 
   return {
     search,
-    events, projects, components, list, count, load, detail, addDetailExtra, create, update, addComment, deleteComment, saveMailHtml, mailHtml, comments,
+    events, projects, components, list, count, load, detail, addDetailExtra, create, update, addComment, deleteComment, editComment, saveMailHtml, mailHtml, comments,
     addAttachment, attachmentFile, mailImage, deleteAttachment, discardDraft, purgeDrafts, pendingDrafts, ticketOut, rawById, logActivity, withVia, stats, userRef,
     applyComponent, resolveAs, descriptionVersion, participants, addParticipant, setReporter, mentionCandidates, unseenMentionTickets, markMentionsSeen, removeParticipant, isParticipant, customerRecipients, moveToProject, queueCounts, openOfType, summary,
   };

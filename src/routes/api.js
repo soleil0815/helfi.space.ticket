@@ -983,6 +983,11 @@ export function createApi(ctx) {
     res.json({ comment: tickets.deleteComment(req.user, req.params.key, int(req.params.id)) });
   });
 
+  // Edit an own comment (author only, written on the web): no mail goes out, the comment shows "edited"
+  r.patch('/tickets/:key/comments/:id', (req, res) => {
+    res.json({ comment: tickets.editComment(req.user, req.params.key, int(req.params.id), { body: req.body.body, format: req.body.format === 'md' ? 'md' : 'text' }) });
+  });
+
   r.post('/tickets/:key/attachments', (req, res, next) => {
     upload.array('files', 10)(req, res, (err) => {
       if (err) {

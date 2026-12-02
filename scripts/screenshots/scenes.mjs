@@ -838,3 +838,45 @@ scene('automation', ['automation', 'automation-edit', 'automation-examples'], as
     await p.keyboard.press('Escape');
   });
 });
+
+// ---------- Editing a comment, code block with copy button (adds a ticket of its own) ----------
+scene('comment-edit', ['comment-edit', 'code-copy', 'm-comment-edit'], async (S) => {
+  const { page, go, shot, step, d, T } = S;
+  const tk = await d.mk(d.erika, { title: T('Druckaufträge hängen', 'Print jobs are stuck'), description: T('Seit heute Morgen druckt nichts mehr, die Aufträge bleiben in der Warteschlange.', 'Since this morning nothing prints, the jobs stay in the queue.'), projectId: d.it.id });
+  const code = 'Get-Service -Name Spooler\nRestart-Service -Name Spooler -Force';
+  const body = T(
+    `Bitte in der PowerShell als Administrator ausführen:\n\n\`\`\`\n${code}\n\`\`\`\n\nDanach den Druck noch einmal starten.`,
+    `Please run this in PowerShell as administrator:\n\n\`\`\`\n${code}\n\`\`\`\n\nThen start printing again.`);
+  const { comment: c } = await d.anna('POST', `/api/tickets/${tk.key}/comments`, { body, format: 'md' });
+  await step('comment-edit', async () => {
+    const p = await page('a.berger');
+    await go(p, `/browse/${tk.key}`);
+    const el = p.locator(`[data-comment="${c.id}"]`);
+    await el.hover(); await el.locator('[data-comment-edit]').click();
+    const ed = el.locator('[data-comment-editor] .kb-editable');
+    await ed.waitFor();
+    await ed.locator('p').last().click(); await p.keyboard.press('End');
+    await p.keyboard.type(T(' Klappt es nicht, schick mir die Ausgabe.', ' If it does not work, send me the output.'));
+    await shot.el(p, 'comment-edit', el, { pad: 12 });
+    await el.locator('[data-comment-editor] .btn-primary').click();
+    await el.locator('[data-comment-edited]').waitFor();
+  });
+  await step('code-copy', async () => {
+    const p = await page('e.muster');
+    await go(p, `/browse/${tk.key}`);
+    const el = p.locator(`[data-comment="${c.id}"]`);
+    await el.locator('[data-code-copy]').click();
+    await el.locator('.code-copy.done').waitFor();
+    await el.locator('[data-comment-edited]').hover();
+    await shot.el(p, 'code-copy', el, { pad: 12 });
+  });
+  await step('m-comment-edit', async () => {
+    const a = await page('a.berger', { mobile: true }); await go(a, `/m/t/${tk.key}`);
+    const msg = a.locator(`.m-msg[data-id="${c.id}"]`);
+    await msg.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const b = await page('a.berger', { mobile: true }); await go(b, `/m/t/${tk.key}`);
+    await b.locator(`.m-msg[data-id="${c.id}"] [data-comment-edit]`).tap();
+    await b.waitForSelector('.m-sheet .kb-editable'); await b.waitForTimeout(500);
+    await shot.phones('m-comment-edit', [a, b]);
+  });
+});

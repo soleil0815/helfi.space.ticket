@@ -1125,6 +1125,15 @@ export const MIGRATIONS = [
     CREATE INDEX idx_saved_filters_project ON saved_filters(project_id, position) WHERE project_id IS NOT NULL;
     `,
   },
+  {
+    id: 58,
+    name: 'Comments can be edited by their author',
+    skipIf: (db) => db.prepare("SELECT 1 FROM pragma_table_info('comments') WHERE name='edited_at'").get(),
+    sql: `
+    -- Last edit of the text (NULL = never edited); the page shows "edited"
+    ALTER TABLE comments ADD COLUMN edited_at TEXT;
+    `,
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].id;
