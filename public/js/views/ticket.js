@@ -755,6 +755,57 @@ function reporterField() {
   };
 }
 
+/**
+ * Request participants in the create dialog: chips with ×, "Add participant" opens the people
+ * search. Agents of the chosen project may also add AD people and email addresses; for everyone
+ * else only existing accounts (same rule as in the ticket).
+ * value(): [] or [{ userId } | { adId } | { email }] · setAgent(on): drops agent-only picks when
+ * the project changes to one the person does not work on.
+ */
+export function participantsField({ agent = () => false, reporterId = () => state.user.id } = {}) {
+  let picks = []; // { choice, person, agentOnly }
+  const list = h('div.participants.create-participants', { 'data-create-participants': '' });
+  const add = h('button.link', { type: 'button', 'data-add-participant': '', onclick: () => open() }, icon('plus'), t('ticket.addParticipant'));
+  const keyOf = (c) => (c.userId ? `u${c.userId}` : c.adId ? `a${c.adId}` : `e${String(c.email).toLowerCase()}`);
+  function draw() {
+    mount(list, ...picks.map((p, i) => {
+      const name = p.person?.displayName || p.choice.email;
+      const label = `${t('ticket.removeParticipant')}: ${name}`;
+      return h('span.chip', { title: p.person?.email || p.choice.email || name }, avatar(p.person || { displayName: name }, 'xs'), h('span', name),
+        p.person?.source === 'ad' ? h('span.badge.badge-ad', { title: t('ticket.fromAd') }, 'AD') : null,
+        p.choice.email || p.person?.contact ? h('span.chip-mail', { title: t('ticket.contact') }, icon('mail')) : null,
+        h('button.chip-x', { type: 'button', title: label, 'aria-label': label, onclick: () => { picks.splice(i, 1); draw(); add.focus(); } }, '×'));
+    }), picks.length < MAX_CREATE_PARTICIPANTS ? add : null);
+  }
+  function open() {
+    const input = h('input.input-inline', { type: 'search', placeholder: agent() ? t('ticket.participantSearchAgent') : t('ticket.participantSearch'), 'aria-label': t('ticket.addParticipant') });
+    // Enter without a match must not send the form
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+    add.replaceWith(input);
+    peoplePicker(input, {
+      allowEmail: agent(),
+      ad: agent() && !!state.boot?.adPeople,
+      exclude: () => new Set([reporterId(), ...picks.map((p) => p.choice.userId || p.person?.id).filter(Boolean)]),
+      onPick: (choice, person) => {
+        if (!picks.some((p) => keyOf(p.choice) === keyOf(choice))) picks.push({ choice, person, agentOnly: !choice.userId || !!person?.contact });
+        draw();
+        list.querySelector('[data-add-participant]')?.focus();
+      },
+      // Late close of a field already replaced (after a pick) must not wipe the next search
+      onClose: () => { if (input.isConnected) draw(); },
+    });
+    input.focus();
+  }
+  draw();
+  return {
+    el: h('div.field', h('label', t('ticket.participants')), list),
+    value: () => picks.map((p) => p.choice),
+    setAgent: (on) => { if (!on && picks.some((p) => p.agentOnly)) { picks = picks.filter((p) => !p.agentOnly); draw(); } },
+    clear: () => { picks = []; draw(); },
+  };
+}
+const MAX_CREATE_PARTICIPANTS = 20;
+
 export function openCreateDialog(defaults = {}) {
   if (!state.isAgent && !state.boot.allowSelfService) return;
   const current = state.project;
@@ -787,6 +838,7 @@ export function openCreateDialog(defaults = {}) {
     assignee.replaceChildren(...[['', t('app.unassigned')], ...list.map((a) => [a.id, a.displayName])].map(([v, l]) => h('option', { value: v }, l)));
   };
   const reporter = agent ? reporterField() : null;
+  const participants = participantsField({ agent: () => agentFor(), reporterId: () => (agentFor() && reporter?.value().reporter?.userId) || state.user.id });
   const agentOnly = [];
   const keep = (el) => { agentOnly.push(el); return el; };
   const applyProject = () => {
@@ -797,6 +849,7 @@ export function openCreateDialog(defaults = {}) {
     type.replaceChildren(...types.map((x) => h('option', { value: x }, t(`type.${x}`))));
     type.value = types.includes(cur) ? cur : (on ? 'task' : 'request');
     if (on) { loadComponents(); loadAgents(); } else componentField.hidden = true;
+    participants.setAgent(on);
   };
   if (agent) project.addEventListener('change', applyProject);
   const files = h('input', { type: 'file', multiple: true });
@@ -811,6 +864,8 @@ export function openCreateDialog(defaults = {}) {
       try {
         const body = { projectId: Number(project.value), type: type.value, title: summary.value.trim(), description: desc.value, priority: prio.value };
         if (agentFor()) Object.assign(body, { assigneeId: assignee.value ? Number(assignee.value) : null, labels: labels.value, dueDate: due.value || null, componentId: component.value ? Number(component.value) : null, ...reporter.value() });
+        const people = participants.value();
+        if (people.length) body.participants = people;
         const pend = descPaste.takePending();
         if (pend.length) body.description = replacePending(body.description, new Map()); // replace placeholders only after uploading
         const r = await api.createTicket(body);
@@ -822,7 +877,7 @@ export function openCreateDialog(defaults = {}) {
           await api.updateTicket(r.ticket.key, { description: replacePending(desc.value, map) });
         }
         toast(t('create.done', { key: r.ticket.key }), 'success');
-        if (another.checked) { summary.value = ''; desc.value = ''; files.value = ''; summary.focus(); }
+        if (another.checked) { summary.value = ''; desc.value = ''; files.value = ''; participants.clear(); summary.focus(); }
         else { dlg.close(); navigate(`/browse/${r.ticket.key}`); }
       } catch (ex) {
         err.textContent = ex.message;
@@ -834,6 +889,7 @@ export function openCreateDialog(defaults = {}) {
   },
   err,
   agent ? keep(reporter.el) : null,
+  participants.el,
   // From a department in the portal the project is fixed – shown, not selectable
   defaults.lockProject ? h('p.create-dept', { 'data-locked-project': '' }, t('create.toProject', { name: state.projects.find((x) => x.id === Number(project.value))?.name || '' })) : null,
   state.projects.length > 1 && !defaults.lockProject ? h('div.grid-2', field(t('create.project'), project), field(t('create.type'), type)) : field(t('create.type'), type),

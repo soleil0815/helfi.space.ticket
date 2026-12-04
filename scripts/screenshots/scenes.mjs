@@ -880,3 +880,38 @@ scene('comment-edit', ['comment-edit', 'code-copy', 'm-comment-edit'], async (S)
     await shot.phones('m-comment-edit', [a, b]);
   });
 });
+
+// ---------- Request participants right when creating (adds no ticket: the dialog is not sent) ----------
+scene('create-participants', ['create-participants', 'm-new-participants'], async (S) => {
+  const { page, go, shot, step, T } = S;
+  const phone = (u, o = {}) => page(u, { mobile: true, ...o });
+  const pick = async (p, q, name) => {
+    await p.click('.modal [data-add-participant]');
+    await p.keyboard.type(q);
+    await p.locator('.picker-menu .menu-item', { hasText: name }).click();
+  };
+  await step('create-participants', async () => {
+    const p = await page('e.muster');
+    await go(p, '/requests'); await p.locator('.topbar-create').click(); await p.waitForSelector('.modal [data-create-participants]');
+    await p.locator('.modal input[required]').first().fill(T('Beamer im Besprechungsraum 2 geht nicht', 'Projector in meeting room 2 not working'));
+    await pick(p, 'max', 'Max Mustermann');
+    await pick(p, 'jonas', 'Jonas Klein');
+    await p.locator('.modal input[required]').first().focus();
+    await shot.el(p, 'create-participants', '.modal', { pad: 0 });
+  });
+  await step('m-new-participants', async () => {
+    const a = await phone('e.muster'); await go(a, '/m/new/report');
+    await a.fill('input[name=title]', T('Beamer im Besprechungsraum 2 geht nicht', 'Projector in meeting room 2 not working'));
+    const b = await phone('e.muster'); await go(b, '/m/new/report');
+    for (const p of [a, b]) {
+      await p.locator('[data-new-participants]').tap(); await p.waitForSelector('.m-sheet-search-input');
+      await p.locator('.m-sheet-search-input').fill('max'); await p.locator('.m-person-hit', { hasText: 'Max Mustermann' }).tap();
+      await p.locator('.m-people-current .m-person-row').waitFor();
+    }
+    await a.locator(`.m-sheet [aria-label="${T('Schließen', 'Close')}"]`).first().tap();
+    await a.waitForFunction(() => document.querySelector('[data-new-participants]')?.textContent.includes('Max'));
+    for (const p of [a, b]) await p.evaluate(() => document.querySelectorAll('.toast').forEach((e) => e.remove()));
+    await a.waitForTimeout(400);
+    await shot.phones('m-new-participants', [a, b]);
+  });
+});
