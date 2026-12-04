@@ -208,7 +208,8 @@ export function toast(message, kind = 'info') {
 /** Modal dialog. Returns { el, close }. */
 export function modal(title, body, { footer = null, wide = false, onClose } = {}) {
   const close = () => { overlay.remove(); document.removeEventListener('keydown', esc); onClose?.(); };
-  const esc = (e) => { if (e.key === 'Escape') close(); };
+  // Escape already used inside the dialog (closing a people search, a menu) leaves the dialog open
+  const esc = (e) => { if (e.key === 'Escape' && !e.defaultPrevented) close(); };
   const overlay = h('div.overlay', { onmousedown: (e) => { if (e.target === overlay) close(); } },
     h(`div.modal${wide ? '.modal-wide' : ''}`, { role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('div.modal-head', h('h2', title), h('button.btn-icon', { type: 'button', title: t('app.close'), onclick: close }, icon('close'))),

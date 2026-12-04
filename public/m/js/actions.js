@@ -441,6 +441,55 @@ export function openReporterSheet({ exclude = () => new Set(), onPick, intro = '
   return sheet;
 }
 
+/**
+ * Request participants while creating a ticket: same search as in the ticket, but the picks are only
+ * collected (saved together with the ticket). getPicks/setPicks: [{ choice, person, agentOnly }].
+ */
+export function openNewParticipantsSheet({ getPicks, setPicks, agent = false, exclude = () => new Set() }) {
+  const input = h('input.m-sheet-search-input', {
+    type: 'search', autocomplete: 'off', enterkeyhint: 'search', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false',
+    placeholder: agent ? t('ticket.participantSearchAgent') : t('ticket.participantSearch'), 'aria-label': t('m.part.add'),
+  });
+  const results = h('div.m-people-results', { role: 'listbox', id: `np-m-${Date.now()}`, 'aria-label': t('m.part.add') });
+  input.setAttribute('aria-controls', results.id);
+  const current = h('div.m-people-current');
+  const keyOf = (c) => (c.userId ? `u${c.userId}` : c.adId ? `a${c.adId}` : `e${String(c.email).toLowerCase()}`);
+  function drawCurrent() {
+    const list = getPicks();
+    current.replaceChildren(
+      h('h3.m-canned-group', t('ticket.participants')),
+      list.length ? h('div.m-people-list', list.map((p) => {
+        const name = p.person?.displayName || p.choice.email;
+        return h('div.m-person-row', { 'data-key': keyOf(p.choice) },
+          avatar(p.person || { displayName: name }, 'sm'),
+          h('span.m-choice-text', h('span.m-choice-label', name), agent && p.person?.email ? h('span.m-choice-sub', p.person.email) : null),
+          h('button.m-iconbtn.m-person-x', {
+            type: 'button', 'aria-label': t('m.reply.remove', { name }), title: t('ticket.removeParticipant'),
+            onclick: () => { setPicks(getPicks().filter((x) => keyOf(x.choice) !== keyOf(p.choice))); drawCurrent(); },
+          }, icon('close')));
+      })) : h('p.m-sheet-empty', t('m.part.none')));
+  }
+  peopleSearch({
+    input, results, current, adOn: agent && !!state.boot?.adPeople, allowEmail: agent,
+    exclude: () => new Set([...exclude(), ...getPicks().map((p) => p.choice.userId || p.person?.id).filter(Boolean)]),
+    onChoose: async (choice, person) => {
+      const list = getPicks();
+      if (list.length >= 20) { toast(t('m.new.participantsMax'), 'error'); return false; }
+      if (!list.some((x) => keyOf(x.choice) === keyOf(choice))) setPicks([...list, { choice, person, agentOnly: !choice.userId || !!person?.contact }]);
+      toast(t('m.part.added', { name: person?.displayName || choice.email || '' }), 'success');
+      drawCurrent();
+    },
+  });
+  drawCurrent();
+  const sheet = openSheet({
+    title: t('ticket.participants'),
+    className: 'm-sheet-people m-sheet-tall',
+    content: [h('div.m-sheet-search', h('div.m-search', icon('search'), input), h('p.m-sheet-note.m-sheet-note-plain', t('m.new.participantsIntro'))), results, current],
+  });
+  setTimeout(() => input.focus({ preventScroll: true }), 320);
+  return sheet;
+}
+
 // ---------- Links ----------
 /** Link this ticket with another (same kinds as on the desktop); onDone after saving */
 export function openLinkSheet(tk, { onDone }) {

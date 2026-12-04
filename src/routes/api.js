@@ -37,6 +37,7 @@ import { log } from '../lib/log.js';
 import { RESET_MODES, parseDomains } from '../auth/selfservice.js';
 import { REASONING, normalizeBaseUrl, listModels } from '../ai.js';
 import { LINK_KINDS } from '../itil/links.js';
+import { MAX_PARTICIPANTS } from '../tickets.js';
 import { createSavedFilters } from '../filters.js';
 import { CLASSIFY_MODES } from '../ai-classify.js';
 import { releaseUnassignable } from '../assignments.js';
@@ -419,7 +420,7 @@ export function createApi(ctx) {
       }
     }
     // Login name only for agents (self-registered accounts: login name = private address)
-    out.people = rows.map((u) => ({ id: u.id, displayName: u.display_name, username: agent ? u.username : undefined, email: agent ? (u.email || '') : undefined }));
+    out.people = rows.map((u) => ({ id: u.id, displayName: u.display_name, username: agent ? u.username : undefined, email: agent ? (u.email || '') : undefined, contact: agent && u.source === 'email' ? true : undefined }));
     out.people.push(...ad);
     res.json(out);
   }));
@@ -775,6 +776,25 @@ export function createApi(ctx) {
       if (!isAgent(req.user) || (target && !agentOn(req.user, target.id))) throw forbidden();
       const rep = await reporterFrom(req.body.reporter);
       if (rep.id !== req.user.id) opts = { reporterId: rep.id, notifyReporter: req.body.notifyReporter !== false };
+    }
+    // Request participants right away: users pick existing accounts, agents also AD people and addresses
+    if (req.body.participants !== undefined && req.body.participants !== null) {
+      if (!Array.isArray(req.body.participants) || req.body.participants.length > MAX_PARTICIPANTS) throw new HttpError(400, 'err.tooManyParticipants');
+      const list = [];
+      for (const choice of req.body.participants) {
+        if (!choice || typeof choice !== 'object') throw new HttpError(400, 'err.badRequest', 'participants');
+        if (choice.userId !== undefined) {
+          const u = users.byId(int(choice.userId) || 0);
+          if (!u || !u.active) throw new HttpError(400, 'err.participantInvalid');
+          list.push({ id: u.id, agentOnly: u.source === 'email' });
+        } else {
+          // Address or AD person: only agents (otherwise mails to strangers could be triggered)
+          if (!isAgent(req.user)) throw forbidden();
+          if (typeof choice.adId === 'string' && choice.adId && !adPeopleOn()) throw forbidden();
+          list.push({ id: (await reporterFrom(choice).catch(() => { throw new HttpError(400, 'err.participantInvalid'); })).id, agentOnly: true });
+        }
+      }
+      opts.participants = list;
     }
     const t = tickets.create(req.user, { ...req.body, projectId }, opts);
     // Users get their own view (no internal fields such as the component or agents' addresses)

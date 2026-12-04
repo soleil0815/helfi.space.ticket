@@ -10,7 +10,7 @@ import { renderDoc } from '/js/kbdoc.js';
 import { go, dataChanged } from '../router.js';
 import { openSheet } from '../sheet.js';
 import { emptyState } from '../ui.js';
-import { PRIOS, openReporterSheet } from '../actions.js';
+import { PRIOS, openReporterSheet, openNewParticipantsSheet } from '../actions.js';
 import { downscale, uploadDraft, isPicture, pickFiles, MAX_FILES } from '../files.js';
 
 // Unsent report: per account (never shown to another account, see /js/userdata.js)
@@ -215,6 +215,23 @@ export async function renderReport(page, ctx, { replaceTitle = false } = {}) {
   drawReporter();
   const reporterField = agent ? h('div.m-field', h('span.m-field-label', t('ticket.reporter')), reporterBtn, resetBtn, notifyRow) : null;
 
+  // ---------- Request participants (everyone; addresses and AD people only for agents of the project) ----------
+  let picks = []; // { choice, person, agentOnly }
+  const agentHere = () => agent && (!v.projectId || state.isAgentOf(v.projectId));
+  const partBtn = h('button.m-new-participants', { type: 'button', 'aria-label': t('ticket.participants'), 'data-new-participants': '', onclick: () => openNewParticipantsSheet({
+    getPicks: () => picks, setPicks: (l) => { picks = l; drawParts(); }, agent: agentHere(),
+    exclude: () => new Set([reporter?.choice.userId || reporter?.person?.id || (reporter ? null : state.user.id)].filter(Boolean)),
+  }) });
+  function drawParts() {
+    const names = picks.map((p) => p.person?.displayName || p.choice.email);
+    partBtn.replaceChildren(h('span.m-row-icon', icon('users')),
+      h('span.m-reporter-text', h('span.m-reporter-name', names.length ? names.join(', ') : t('m.new.participantsNone'))),
+      icon('chevron-right', 'm-row-chevron'));
+  }
+  drawParts();
+  const partField = h('div.m-field', h('span.m-field-label', t('ticket.participants')), partBtn);
+  if (projectSel) projectSel.addEventListener('change', () => { if (!agentHere() && picks.some((p) => p.agentOnly)) { picks = picks.filter((p) => !p.agentOnly); drawParts(); } });
+
   // ---------- Send ----------
   const submit = h('button.m-btn.m-btn-primary.m-btn-block', { type: 'submit', form: 'm-new-form' }, icon('send'), t('m.new.submit'));
   function update() {
@@ -237,6 +254,7 @@ export async function renderReport(page, ctx, { replaceTitle = false } = {}) {
       try {
         const body = { projectId: v.projectId || undefined, type: v.type, priority: v.priority, title: title.value.trim(), description: desc.value };
         if (agent && reporter) Object.assign(body, { reporter: reporter.choice, notifyReporter: notify.checked });
+        if (picks.length) body.participants = picks.map((p) => p.choice);
         key = (await api.createTicket(body)).ticket.key;
       } catch (ex) {
         busy = false; update(); drawFiles();
@@ -269,6 +287,7 @@ export async function renderReport(page, ctx, { replaceTitle = false } = {}) {
   },
   err,
   reporterField,
+  partField,
   fieldEl(t('create.summary'), title, { required: true }),
   suggest,
   fieldEl(t('create.description'), desc),

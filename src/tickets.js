@@ -471,7 +471,12 @@ export function createTickets(db, users, { settings = null } = {}) {
     return db.prepare('SELECT * FROM projects WHERE archived=0 ORDER BY id LIMIT 1').get();
   }
 
-  function create(user, data, { source = 'web', reporterEmail = null, reporterName = null, reporterId, messageId = null, notifyReporter = false } = {}) {
+  /**
+   * participants: [{ id, agentOnly }] picked in the create dialog (route resolves AD people and
+   * addresses; agentOnly = added by address/contact, only allowed for agents of the project).
+   * Stored in the same transaction; the reporter is left out, doubles count once.
+   */
+  function create(user, data, { source = 'web', reporterEmail = null, reporterName = null, reporterId, messageId = null, notifyReporter = false, participants: picked = [] } = {}) {
     // An agent creates the ticket for someone else (e.g. a request that came in by phone or another mailbox)
     const onBehalf = !!user && reporterId !== undefined && reporterId !== null && reporterId !== user.id;
     const title = str(data.title, 255).trim();
@@ -482,6 +487,11 @@ export function createTickets(db, users, { settings = null } = {}) {
     const agent = !!user && agentOn(user, project.id);
     // For someone else only as an agent of this project (a fallback project may not be theirs)
     if (onBehalf && !agent) throw forbidden();
+    const reporter = reporterId !== undefined ? reporterId : (user ? user.id : null);
+    if (picked.length > MAX_PARTICIPANTS) throw new HttpError(400, 'err.tooManyParticipants');
+    if (picked.some((p) => p.agentOnly) && !agent) throw forbidden();
+    const joining = [...new Set(picked.map((p) => p.id))].filter((pid) => pid !== reporter).map((pid) => users.byId(pid));
+    if (joining.some((u) => !u || !u.active)) throw new HttpError(400, 'err.participantInvalid');
     const id = db.transaction(() => {
       // Component: chosen by an agent, otherwise by the rules (sender pattern, keywords)
       let component = null;
@@ -501,7 +511,7 @@ export function createTickets(db, users, { settings = null } = {}) {
         project.id, number, title, str(data.description, 100000),
         TYPES.includes(data.type) && (agent || !AGENT_TYPES.includes(data.type)) ? data.type : 'request',
         PRIORITIES.includes(data.priority) ? data.priority : 'medium',
-        reporterId !== undefined ? reporterId : (user ? user.id : null),
+        reporter,
         reporterEmail, reporterName,
         assigneeId,
         normalizeLabels(data.labels),
@@ -510,6 +520,10 @@ export function createTickets(db, users, { settings = null } = {}) {
       );
       logActivity(info.lastInsertRowid, user ? user.id : null, 'created');
       if (onBehalf) logActivity(info.lastInsertRowid, user.id, 'createdFor', null, null, users.byId(reporterId)?.display_name || '');
+      for (const u of joining) {
+        db.prepare('INSERT INTO ticket_participants(ticket_id,user_id,added_by) VALUES(?,?,?)').run(info.lastInsertRowid, u.id, user ? user.id : null);
+        logActivity(info.lastInsertRowid, user ? user.id : null, 'participantAdded', null, null, u.display_name);
+      }
       // History: which rule decided (kind = keywords/sender, detail = words or pattern)
       if (match) logActivity(info.lastInsertRowid, null, 'classified', match.kind, reasonDetail(match), component.name);
       return info.lastInsertRowid;
@@ -517,6 +531,7 @@ export function createTickets(db, users, { settings = null } = {}) {
     const t = ticketOut(rawById(id));
     emitLater('created', { ticket: messageId ? { ...t, sourceMessageId: messageId } : t, user, onBehalf, notifyReporter: onBehalf && notifyReporter });
     if (t.assignee) emitLater('assigned', { ticket: t, user });
+    for (const u of joining) emitLater('participantAdded', { ticket: t, participant: u, user });
     return t;
   }
 
