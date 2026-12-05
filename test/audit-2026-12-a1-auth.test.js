@@ -93,3 +93,17 @@ test('SSO merged by name (mergeDomain) into an AD admin account without an SSO a
     assert.notEqual(S.db.prepare('SELECT role FROM users WHERE id=?').get(ad.id).role, 'admin', 'stale admin role kept on SSO sign-in');
   }
 });
+
+test('SSO via the AD identifier with AD sign-in switched off: an admin is not refused (no password sign-in to fall back on)', async () => {
+  const { accountForSso } = await import('../src/routes/oidc.js');
+  const { claimsToUser } = await import('../src/auth/oidc.js');
+  const ad = S.ctx.users.upsertExternal({ source: 'ldap', username: 'o.admin', displayName: 'O', email: 'o.admin@firma.local', externalId: 'f1'.repeat(16), sid: 'S-1-5-21-1-2-3-4011', role: 'admin' });
+  S.ctx.settings.set('ldap.enabled', false);
+  S.ctx.settings.set('ldap.adminGroup', 'Helfi-Admins'); // left over from when AD sign-in was on
+  const cfg = { adminGroup: '', groupsClaim: 'groups', adIdClaim: 'onprem_sid', allowCreate: true, projectGroups: [] };
+  const info = claimsToUser({ iss: 'https://idp.firma.local', sub: 'o1', name: 'O', onprem_sid: 'S-1-5-21-1-2-3-4011', groups: ['Staff'] }, cfg);
+  const r = await accountForSso(S.ctx, info, cfg);
+  S.ctx.settings.set('ldap.enabled', true);
+  assert.equal(r.error, undefined);
+  assert.equal(r.user?.id, ad.id);
+});

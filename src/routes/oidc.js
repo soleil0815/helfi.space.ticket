@@ -64,7 +64,8 @@ export async function accountForSso(ctx, info, cfg) {
   // No admin group set up for SSO: the token proves no role. An admin role taken from the AD admin group at an
   // earlier password sign-in must not outlive that membership – refused instead of kept (set the SSO admin group).
   const staleAdAdmin = (acc, role) => {
-    if (role !== null || acc.role !== 'admin' || acc.role_locked || !settings.get('ldap.adminGroup')) return false;
+    if (role !== null || acc.role !== 'admin' || acc.role_locked || !settings.get('ldap.enabled') || !settings.get('ldap.adminGroup')) return false;
+    // (AD switched off: no password sign-in to fall back on and no AD group to re-check – unchanged as before)
     log.warn(`SSO sign-in refused: AD account "${acc.username}" is admin through the AD admin group, but no admin group is set up for SSO`);
     return true;
   };
