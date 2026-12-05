@@ -53,7 +53,7 @@ export function ratingBox(tk, refresh, agent) {
   if (!r) return null;
   if (agent) {
     return h('div.rating-box', h('strong', t('survey.result')), ' ', stars(r.value), ' ', h('span', t(`survey.label.${r.value}`)),
-      r.comment ? h('div.rating-comment', `„${r.comment}“`) : null, h('div.muted.small', fmtDate(r.ratedAt)));
+      r.comment ? h('div.rating-comment', t('app.quoted', { text: r.comment })) : null, h('div.muted.small', fmtDate(r.ratedAt)));
   }
   const comment = h('textarea', { rows: 2, maxLength: 2000, placeholder: t('survey.commentHint') });
   comment.value = r.comment || '';
@@ -83,5 +83,5 @@ export async function satisfactionPanel(range) {
       d.byAssignee.length ? h('div', h('h3', t('survey.byAgent')), h('table.data', h('tbody', d.byAssignee.map((a) => h('tr',
         h('td', a.name || t('app.unassigned')), h('td', stars(Math.round(a.average))), h('td', `${a.average}`), h('td.muted', t('survey.count', { n: a.count }))))))) : null),
     d.comments.length ? h('div', h('h3', t('survey.comments')), d.comments.map((c) => h('div.survey-comment', stars(c.rating), ' ',
-      h('a', { href: `/browse/${c.key}`, 'data-link': '' }, c.key), ' ', h('span.muted', c.title), h('div', `„${c.comment}“`)))) : null);
+      h('a', { href: `/browse/${c.key}`, 'data-link': '' }, c.key), ' ', h('span.muted', c.title), h('div', t('app.quoted', { text: c.comment }))))) : null);
 }

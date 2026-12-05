@@ -94,7 +94,7 @@ export async function renderList(content, params, { requests = false } = {}) {
     h('div.filter-fields',
     requests ? select([['', t('filter.allRequests')], ['reporter', t('filter.reportedByMe')], ['participant', t('filter.participating')]],
       f.reporter === 'me' ? 'reporter' : (f.participant === 'me' ? 'participant' : ''), {
-        class: 'select-sm',
+        class: 'select-sm', 'aria-label': t('filter.requestsLabel'),
         onchange: (e) => {
           const p = new URLSearchParams(location.search);
           p.delete('reporter'); p.delete('participant'); p.delete('page');
@@ -102,14 +102,14 @@ export async function renderList(content, params, { requests = false } = {}) {
           navigate(`${location.pathname}?${p}`, { replace: true });
         },
       }) : null,
-    !requests && state.agentProjects.length > 1 ? select([['', t('nav.allProjects')], ...state.agentProjects.map((p) => [p.key, p.name])], f.project || '', { class: 'select-sm', onchange: (e) => set('project', e.target.value) }) : null,
-    select([['', t('filter.allStatus')], ['unresolved', t('status.unresolved')], ['open,in_progress', t('portal.count.active')], ...STATUSES.map((s) => [s, t(`status.${s}`)])], f.status || '', { class: 'select-sm', onchange: (e) => set('status', e.target.value) }),
+    !requests && state.agentProjects.length > 1 ? select([['', t('nav.allProjects')], ...state.agentProjects.map((p) => [p.key, p.name])], f.project || '', { class: 'select-sm', 'aria-label': t('ticket.project'), onchange: (e) => set('project', e.target.value) }) : null,
+    select([['', t('filter.allStatus')], ['unresolved', t('status.unresolved')], ['open,in_progress', t('portal.count.active')], ...STATUSES.map((s) => [s, t(`status.${s}`)])], f.status || '', { class: 'select-sm', 'aria-label': t('list.status'), onchange: (e) => set('status', e.target.value) }),
     // Resolution: only meaningful for done tickets
     f.status === 'done' || f.resolution ? select([['', t('filter.allResolutions')], ...['done', 'rejected', 'duplicate'].map((r) => [r, t(`resolution.${r}`)])], f.resolution || '', { class: 'select-sm', 'aria-label': t('field.resolution'), onchange: (e) => set('resolution', e.target.value) }) : null,
-    !requests ? select([['', t('filter.allTypes')], ...TYPES.map((s) => [s, t(`type.${s}`)])], f.type || '', { class: 'select-sm', onchange: (e) => set('type', e.target.value) }) : null,
-    !requests ? select([['', t('filter.allPriorities')], ...PRIOS.map((s) => [s, t(`priority.${s}`)])], f.priority || '', { class: 'select-sm', onchange: (e) => set('priority', e.target.value) }) : null,
+    !requests ? select([['', t('filter.allTypes')], ...TYPES.map((s) => [s, t(`type.${s}`)])], f.type || '', { class: 'select-sm', 'aria-label': t('ticket.type'), onchange: (e) => set('type', e.target.value) }) : null,
+    !requests ? select([['', t('filter.allPriorities')], ...PRIOS.map((s) => [s, t(`priority.${s}`)])], f.priority || '', { class: 'select-sm', 'aria-label': t('ticket.priority'), onchange: (e) => set('priority', e.target.value) }) : null,
     comps.length || f.component ? select([['', t('filter.allComponents')], ['none', t('filter.noComponent')], ...comps.map((c) => [c.id, c.name])], f.component || '', { class: 'select-sm', 'aria-label': t('ticket.component'), onchange: (e) => set('component', e.target.value) }) : null,
-    !requests ? select([['', t('filter.allAssignees')], ['me', t('app.me')], ['none', t('app.unassigned')], ...state.agents.map((a) => [a.id, a.displayName])], f.assignee || '', { class: 'select-sm', onchange: (e) => set('assignee', e.target.value) }) : null,
+    !requests ? select([['', t('filter.allAssignees')], ['me', t('app.me')], ['none', t('app.unassigned')], ...state.agents.map((a) => [a.id, a.displayName])], f.assignee || '', { class: 'select-sm', 'aria-label': t('ticket.assignee'), onchange: (e) => set('assignee', e.target.value) }) : null,
     Object.keys(f).some((k) => f[k] && k !== 'reporter') ? h('button.btn.btn-subtle', { type: 'button', onclick: () => navigate(location.pathname, { replace: true }) }, t('filter.reset')) : null,
   ));
 

@@ -3,7 +3,7 @@ import { PORTAL_ICONS, PORTAL_COLORS } from './portal-choices.js';
 import { coffeeBox } from '../coffee.js';
 import { updateNotice } from '../update-notice.js';
 import { api } from '../api.js';
-import { h, mount, icon, avatar, field, select, toast, modal, fmtDate, relTime, fmtSize } from '../dom.js';
+import { h, mount, icon, avatar, field, select, toast, modal, fmtDate, relTime, fmtSize, copyWithToast, copyText } from '../dom.js';
 import { t } from '../i18n.js';
 import { state, reloadBase, route, navigate } from '../app.js';
 import { importPage } from './import.js';
@@ -646,7 +646,7 @@ async function usersPage(body, showContacts = false) {
           u.selfRegistered ? h('span.muted.block.small', t('users.selfRegistered')) : null,
           u.approvalPending ? h('div', h('span.lozenge.lozenge-waiting', t('users.approvalPending'))) : null),
         // Roles: user and administrator (an old "agent" account only shows its role until changed)
-        h('td', select([...(u.role === 'agent' ? ['agent'] : []), 'user', 'admin'].map((r) => [r, t(`users.roleOpt.${r}`)]), u.role, { class: 'select-sm', disabled: u.source === 'email', onchange: (e) => update(u, { role: e.target.value }) }),
+        h('td', select([...(u.role === 'agent' ? ['agent'] : []), 'user', 'admin'].map((r) => [r, t(`users.roleOpt.${r}`)]), u.role, { class: 'select-sm', 'aria-label': `${t('users.role')}: ${u.displayName}`, disabled: u.source === 'email', onchange: (e) => update(u, { role: e.target.value }) }),
           worksLine(u) ? h('span.muted.small.block.user-sees', worksLine(u)) : null),
         h('td', u.source === 'local' || u.source === 'email' ? '' : h('input', { type: 'checkbox', checked: u.roleLocked, title: t('users.roleLockedHint'), onchange: (e) => update(u, { roleLocked: e.target.checked }) })),
         h('td', u.mfaEnabled ? h('span.badge.badge-ok', { title: t('mfa.statusOn') }, icon('check')) : null,
@@ -673,10 +673,10 @@ function loopPanel(s) {
     rules.length ? h('table.data.rules-table',
       h('thead', h('tr', h('th', t('mail.rules.pattern')), h('th', t('mail.rules.action')), h('th', t('mail.rules.project')), h('th', ''))),
       h('tbody', rules.map((r, i) => h('tr',
-        h('td', h('input', { value: r.pattern || '', placeholder: 'monitor@firma.local', oninput: (e) => { r.pattern = e.target.value; } })),
-        h('td', select([['noreply', t('mail.rules.noreply')], ['ignore', t('mail.rules.ignore')]], r.action || 'noreply', { class: 'select-sm', onchange: (e) => { r.action = e.target.value; drawRules(); } })),
-        h('td', r.action === 'ignore' ? h('span.muted', '–') : select(projOpts, r.project || '', { class: 'select-sm', onchange: (e) => { r.project = e.target.value; } })),
-        h('td', h('button.btn-icon.small', { type: 'button', title: t('app.delete'), onclick: () => { rules.splice(i, 1); drawRules(); } }, icon('trash'))))))) : h('p.muted', t('mail.rules.none')),
+        h('td', h('input', { value: r.pattern || '', placeholder: 'monitor@firma.local', 'aria-label': t('mail.rules.pattern'), oninput: (e) => { r.pattern = e.target.value; } })),
+        h('td', select([['noreply', t('mail.rules.noreply')], ['ignore', t('mail.rules.ignore')]], r.action || 'noreply', { class: 'select-sm', 'aria-label': t('mail.rules.action'), onchange: (e) => { r.action = e.target.value; drawRules(); } })),
+        h('td', r.action === 'ignore' ? h('span.muted', '–') : select(projOpts, r.project || '', { class: 'select-sm', 'aria-label': t('mail.rules.project'), onchange: (e) => { r.project = e.target.value; } })),
+        h('td', h('button.btn-icon.small', { type: 'button', title: t('app.delete'), 'aria-label': t('app.delete'), onclick: () => { rules.splice(i, 1); drawRules(); } }, icon('trash'))))))) : h('p.muted', t('mail.rules.none')),
     h('div.actions',
       h('button.btn.btn-subtle', { type: 'button', onclick: () => { rules.push({ pattern: '', action: 'noreply', project: '' }); drawRules(); rulesHost.querySelector('tbody tr:last-child input')?.focus(); } }, icon('plus'), t('mail.rules.add')),
       h('button.btn.btn-primary', {
@@ -825,7 +825,7 @@ function ldapPage(body, s) {
       h('details',
         h('summary', t('ldap.userFilter')),
         field(t('ldap.userFilter'), bindInput(s, 'ldap.userFilter', { class: 'mono' })),
-        h('div.grid-3', bindInput(s, 'ldap.usernameAttr'), bindInput(s, 'ldap.displayNameAttr'), bindInput(s, 'ldap.emailAttr')),
+        h('div.grid-3', bindInput(s, 'ldap.usernameAttr', { 'aria-label': t('ldap.attrUsername') }), bindInput(s, 'ldap.displayNameAttr', { 'aria-label': t('ldap.attrDisplayName') }), bindInput(s, 'ldap.emailAttr', { 'aria-label': t('ldap.attrEmail') })),
         h('div.hint', t('ldap.attributes')))),
     h('section.panel',
       h('h3', t('ldap.groups')),
@@ -852,7 +852,7 @@ function ssoPage(body, s, { redirectUri }) {
   const syncNote = () => { adIdNote.hidden = !String(s['oidc.adIdClaim'] || '').trim() || !!(s['ldap.enabled'] && s['ldap.bindDn']); };
   adId.addEventListener('input', syncNote);
   syncNote();
-  const copy = h('button.btn-icon', { type: 'button', title: t('ticket.copyLink'), onclick: () => navigator.clipboard?.writeText(redirectUri).then(() => toast(t('ticket.linkCopied'))) }, icon('copy'));
+  const copy = h('button.btn-icon', { type: 'button', title: t('ticket.copyLink'), 'aria-label': t('ticket.copyLink'), onclick: () => copyWithToast(redirectUri, t('ticket.linkCopied')) }, icon('copy'));
   mount(body,
     h('section.panel',
       h('h2', t('admin.sso')),
@@ -1191,8 +1191,8 @@ function diagnosticsPanel() {
   const copy = h('button.btn', {
     type: 'button', hidden: true,
     onclick: async () => {
-      try { await navigator.clipboard.writeText(preview.textContent); toast(t('diag.copied'), 'success'); }
-      catch { toast(t('diag.copyFailed'), 'error'); }
+      if (!(await copyText(preview.textContent))) toast(t('diag.copyFailed'), 'error');
+      else toast(t('diag.copied'), 'success');
     },
   }, icon('copy'), t('diag.copy'));
   const show = h('button.btn', {
@@ -1203,7 +1203,7 @@ function diagnosticsPanel() {
       try {
         preview.textContent = (await api.admin.diagnostics()).text;
         preview.hidden = false;
-        copy.hidden = !navigator.clipboard;
+        copy.hidden = false;
         show.textContent = t('diag.hidePreview');
       } catch (e) { toast(e.message, 'error'); }
       finally { show.disabled = false; }

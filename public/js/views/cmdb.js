@@ -30,9 +30,9 @@ async function list(content, params) {
   const search = h('input.kb-search', { type: 'search', value: q, placeholder: t('ci.searchHint'), 'aria-label': t('ci.search') });
   let timer;
   search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => go({ q: search.value.trim() }), 300); });
-  const kindSel = select([['', t('ci.allKinds')], ...CI_KINDS.map((k) => [k, kindLabel(k)])], kind);
+  const kindSel = select([['', t('ci.allKinds')], ...CI_KINDS.map((k) => [k, kindLabel(k)])], kind, { 'aria-label': t('ci.f.kind') });
   kindSel.addEventListener('change', () => go({ kind: kindSel.value }));
-  const statusSel = select([['', t('ci.notRetired')], ...CI_STATUS.map((s) => [s, t(`ci.status.${s}`)]), ['all', t('ci.allStatus')]], status);
+  const statusSel = select([['', t('ci.notRetired')], ...CI_STATUS.map((s) => [s, t(`ci.status.${s}`)]), ['all', t('ci.allStatus')]], status, { 'aria-label': t('ci.f.status') });
   statusSel.addEventListener('change', () => go({ status: statusSel.value }));
   const { items } = await api.cis({ q, kind, status });
   mount(content,
@@ -115,7 +115,7 @@ function editor(content, item) {
 }
 
 function importDialog() {
-  const ta = h('textarea.mono', { rows: 10, placeholder: 'Name;Typ;Standort;IP-Adresse;Benutzer\nPC-0001;Notebook;Raum 1.12;10.0.10.21;karl' });
+  const ta = h('textarea.mono', { rows: 10, placeholder: t('ci.importPlaceholder') });
   const file = h('input', { type: 'file', accept: '.csv,text/csv,text/plain' });
   file.addEventListener('change', async () => { const f = file.files[0]; if (f) ta.value = await f.text(); });
   const result = h('div');

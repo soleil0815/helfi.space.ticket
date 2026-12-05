@@ -9,7 +9,7 @@
 //   ![Caption|small](/api/kb/images/…)   image (small | medium | full)
 //   [Text](https://… | /browse/IT-1 | /kb/3)       link
 //   @[Name](user:12)             @-mention (comments)
-import { h, icon } from './dom.js';
+import { h, icon, copyText } from './dom.js';
 import { t } from './i18n.js';
 import { state } from './state.js';
 
@@ -286,9 +286,7 @@ function codeBox(text) {
   const btn = h('button.code-copy', { type: 'button', title: label, 'aria-label': label, 'data-code-copy': '' }, icon('copy'));
   let timer = 0;
   btn.addEventListener('click', async () => {
-    let ok = false;
-    try { if (navigator.clipboard?.writeText && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch { /* fallback below */ }
-    if (!ok) ok = copyFallback(text);
+    const ok = await copyText(text);
     const done = ok ? t('code.copied') : t('code.copyFailed');
     btn.classList.toggle('done', ok);
     btn.replaceChildren(icon(ok ? 'check' : 'copy'));
@@ -303,20 +301,6 @@ function codeBox(text) {
   // Screen readers hear "Copied" without the focus moving
   const live = h('span.sr-only', { 'aria-live': 'polite' });
   return h('div.code-box', h('pre', h('code', text)), btn, live);
-}
-
-function copyFallback(text) {
-  const ta = h('textarea', { readonly: '', 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0' });
-  ta.value = text;
-  const focus = document.activeElement;
-  document.body.append(ta);
-  ta.focus({ preventScroll: true });
-  ta.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch { ok = false; }
-  ta.remove();
-  focus?.focus?.({ preventScroll: true });
-  return ok;
 }
 
 /** Text → element (view or, with { edit: true }, content for the editor) */
