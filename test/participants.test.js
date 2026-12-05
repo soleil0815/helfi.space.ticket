@@ -200,7 +200,7 @@ test('Notifications go individually to reporter and participants, never to the a
   const sent = [];
   const events = new EventEmitter();
   const recipients = [{ id: 5, email: 'melder@x.de', displayName: 'Melder' }, { id: 6, email: 'teil@x.de', displayName: 'Teil' }, { id: null, email: 'kontakt@x.de', displayName: 'K' }];
-  const tickets = { events, rawById: () => ({ id: 1 }), customerRecipients: () => recipients };
+  const tickets = { events, rawById: () => ({ id: 1 }), customerRecipients: () => recipients, commentUnchanged: () => true };
   const settings = { get: (k) => (k === 'general.defaultLanguage' ? 'de' : (k === 'general.title' ? 'Helfi.Space' : true)) };
   const users = { byId: () => ({ language: 'de' }) };
   wireNotifications({ tickets, mailer: { enabled: () => true, send: async (m) => { sent.push(m); } }, settings, users });
