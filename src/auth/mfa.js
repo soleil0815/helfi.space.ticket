@@ -80,9 +80,11 @@ export function createMfa({ db, settings, sessions, users, policy, limiter }) {
         return { done: true };
       }
       // An account with a usable passkey confirms the step with it (enrolling an app is refused for it anyway)
-      if (!u.totp_enabled && !passkeyUsable && !canEnrollHere(req)) throw new HttpError(403, 'err.mfaEnrollInternal');
+      const enrollHere = !!canEnrollHere(req);
+      if (!u.totp_enabled && !passkeyUsable && !enrollHere) throw new HttpError(403, 'err.mfaEnrollInternal');
       const id = randomToken(24);
-      pending.set(id, { userId: u.id, method, enroll: !u.totp_enabled, secret: null, attempts: 0, at: Date.now() });
+      // enrollHere: only a step started where enrolling is allowed may add an app (the passkey may be gone meanwhile)
+      pending.set(id, { userId: u.id, method, enroll: !u.totp_enabled, enrollHere, secret: null, attempts: 0, at: Date.now() });
       res.cookie(PENDING_COOKIE, id, cookieOpts());
       return { step: u.totp_enabled ? 'code' : 'enroll' };
     },
@@ -117,6 +119,7 @@ export function createMfa({ db, settings, sessions, users, policy, limiter }) {
       const u = users.byId(p.userId);
       // Has a passkey: that is the second factor – the password alone must never add an app next to it
       if (hasPasskey(u)) throw new HttpError(403, 'err.mfaUsePasskey');
+      if (!p.enrollHere) throw new HttpError(403, 'err.mfaEnrollInternal');
       if (!p.secret) p.secret = generateSecret();
       const uri = otpauthUri(p.secret, u.username, settings.get('general.title') || 'Helfi.Space');
       return { secret: p.secret, uri, qr: await qrDataUrl(uri) };
@@ -137,6 +140,7 @@ export function createMfa({ db, settings, sessions, users, policy, limiter }) {
         throw new HttpError(401, 'err.mfaExpired');
       }
       if (p.enroll && hasPasskey(u)) throw new HttpError(403, 'err.mfaUsePasskey');
+      if (p.enroll && !p.enrollHere) throw new HttpError(403, 'err.mfaEnrollInternal');
       if (p.enroll) {
         const step = p.secret ? verifyTotp(p.secret, code) : null;
         ok = step !== null;
