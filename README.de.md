@@ -882,7 +882,7 @@ docker compose exec helfi helfi-admin reset admin      # neues Kennwort, 2FA aus
 docker compose exec helfi helfi-admin create notfall   # neuen lokalen Admin anlegen
 ```
 
-- `reset` fragt das neue Kennwort verdeckt zweimal ab (mindestens 10 Zeichen). Mit `--generate` erzeugt es ein zufälliges Kennwort und zeigt es einmal an; mit `--keep-2fa` bleibt die Zwei-Faktor-Anmeldung eingerichtet. Ein deaktiviertes Konto wird wieder aktiv, offene „Kennwort vergessen“-Links des Kontos verfallen. Danach unter `/login?local=1` anmelden und die 2FA neu einrichten.
+- `reset` fragt das neue Kennwort verdeckt zweimal ab (mindestens 10 Zeichen). Mit `--generate` erzeugt es ein zufälliges Kennwort und zeigt es einmal an; ohne `--keep-2fa` werden Authenticator-App und Passkeys des Kontos entfernt, mit `--keep-2fa` bleibt die Zwei-Faktor-Anmeldung eingerichtet. Ein deaktiviertes Konto wird wieder aktiv, offene „Kennwort vergessen“-Links des Kontos verfallen. Danach unter `/login?local=1` anmelden und die 2FA neu einrichten.
 - `create` legt einen lokalen Admin an (`--name "Vor Nachname"`, `--email adresse`), etwa wenn der Notfall-Admin gelöscht wurde.
 - Ohne Terminal (Skript, Aufgabenplaner) das Kennwort über die Standardeingabe übergeben: `printf '%s\n' "$PW" | docker compose exec -T helfi helfi-admin reset admin --password-stdin`.
 - Der Befehl wirkt nur auf **lokale** Konten. AD- und SSO-Konten werden dort verwaltet.
