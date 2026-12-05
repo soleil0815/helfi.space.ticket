@@ -968,7 +968,7 @@ docker compose logs helfi # zeigt den Einrichtungscode</code></pre>
 <ul>
   <li><strong>Diese Version überspringen</strong> blendet den Hinweis aus, bis die nächste Version erscheint.</li>
   <li><strong>Feste Version in der <code>.env</code>:</strong> Steht dort z. B. <code>HELFI_VERSION=1.51.1</code>, sagt der Hinweis das dazu. <code>./update.sh</code> trägt die neue Nummer selbst ein; ohne <code>update.sh</code> die Zeile ändern, sonst holt <code>docker compose pull</code> wieder die alte Version.</li>
-  <li><strong>Ein- und ausschalten</strong> unter <em>Administration → System → Neue Versionen</em> (standardmäßig an), z. B. für Installationen ohne Internet. Dort auch <em>Jetzt prüfen</em> und wann zuletzt geprüft wurde. Ist GitHub nicht erreichbar, erscheint nichts – nur das Diagnosepaket nennt die fehlgeschlagene Prüfung.</li>
+  <li><strong>Ein- und ausschalten</strong> unter <em>Administration → System → Neue Versionen</em> (standardmäßig an), z. B. für Installationen ohne Internet. Dort auch <em>Jetzt prüfen</em> und wann zuletzt geprüft wurde. Ist GitHub nicht erreichbar, erscheint oben kein Hinweis – nur dort und im Diagnosepaket steht, dass die letzte Prüfung fehlgeschlagen ist.</li>
   <li><strong>Proxy fürs Internet:</strong> in der <code>.env</code> <code>HTTPS_PROXY=http://proxy.firma.local:3128</code> und <code>NODE_USE_ENV_PROXY=1</code> eintragen.</li>
 </ul>
 
