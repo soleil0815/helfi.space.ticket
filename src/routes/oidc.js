@@ -100,7 +100,9 @@ export async function accountForSso(ctx, info, cfg) {
   if (!u) {
     const role = roleFromGroups(info.groups, cfg);
     // Merged by the trusted name (mergeDomain) into an AD account: the same rule as via the AD identifier
-    const byName = info.trustName ? users.byName(info.username) : null;
+    // (only if the sign-in really lands there: an SSO account of this identity is used first by upsertExternal)
+    const ownSso = info.externalId ? ctx.db.prepare("SELECT 1 FROM users WHERE source='oidc' AND external_id=?").get(info.externalId) : null;
+    const byName = info.trustName && !ownSso ? users.byName(info.username) : null;
     if (byName?.source === 'ldap' && staleAdAdmin(byName, role)) return { error: 'ssoNoAdminGroup' };
     u = users.upsertExternal({ source: 'oidc', ...info, role, access: projectAccessFromGroups(info.groups, cfg), allowCreate: cfg.allowCreate });
   }

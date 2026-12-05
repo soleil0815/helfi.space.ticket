@@ -31,7 +31,7 @@ function jar() {
   return call;
 }
 
-before(async () => { S = await startServer('audit-rv-auth'); });
+before(async () => { S = await startServer('audit-2026-12-rv-auth'); });
 after(() => S?.stop());
 
 test('Passkey-only account from outside: password alone cannot enroll an app even if the passkey is removed while the 2FA step is pending', async () => {
@@ -60,4 +60,20 @@ test('Passkey-only account from outside: password alone cannot enroll an app eve
   } finally {
     S.ctx.settings.set('mfa.internalNetworks', '127.0.0.1, ::1');
   }
+});
+
+test('SSO into an existing separate SSO account is not refused because an AD admin account has the same name', async () => {
+  const { accountForSso } = await import('../src/routes/oidc.js');
+  const { claimsToUser } = await import('../src/auth/oidc.js');
+  S.ctx.users.upsertExternal({ source: 'ldap', username: 'k.sep', displayName: 'K', email: 'k.sep@firma.local', externalId: 'a1'.repeat(16), sid: 'S-1-5-21-1-2-3-6001', role: 'admin' });
+  S.ctx.settings.set('ldap.enabled', true);
+  S.ctx.settings.set('ldap.adminGroup', 'Helfi-Admins');
+  // separate SSO account from before the merge domain was set (untrusted name)
+  const sep = S.ctx.users.upsertExternal({ source: 'oidc', username: 'oidc:k.sep@firma.local', displayName: 'K', email: '', externalId: 'https://idp.firma.local|k1', role: null, allowCreate: true });
+  const cfg = { adminGroup: '', groupsClaim: 'groups', mergeDomain: 'firma.local', allowCreate: true, projectGroups: [] };
+  const info = claimsToUser({ iss: 'https://idp.firma.local', sub: 'k1', name: 'K', preferred_username: 'k.sep@firma.local', groups: ['Staff'] }, cfg);
+  const r = await accountForSso(S.ctx, info, cfg);
+  assert.equal(r.error, undefined, 'sign-in into the separate (non-admin) SSO account refused');
+  assert.equal(r.user.id, sep.id);
+  assert.notEqual(r.user.role, 'admin');
 });
