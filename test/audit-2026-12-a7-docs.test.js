@@ -31,3 +31,29 @@ test('a component set by the AI (auto mode or accepted suggestion) triggers the 
   const notes = S.db.prepare("SELECT COUNT(*) n FROM comments WHERE ticket_id=? AND source='automation'").get(id).n;
   assert.equal(notes, 1, 'the rule ran once after the AI set the component');
 });
+
+// README "Wissensartikel importieren": "Die Datei wird nach dem Import gelöscht, spätestens nach zwei Stunden."
+test('an uploaded Confluence export that is not imported is removed from disk after two hours', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { zipStream } = await import('../src/zip.js');
+  const { paths } = await import('../src/config.js');
+  const chunks = [];
+  const html = '<html><head><title>IT-Wissen : Start</title></head><body><span id="title-text">IT-Wissen : Start</span><div id="main-content">Hallo</div></body></html>';
+  for await (const c of zipStream([{ name: 'IT/index.html', data: Buffer.from(html) }, { name: 'IT/Start_1.html', data: Buffer.from(html) }])) chunks.push(c);
+  const fd = new FormData();
+  fd.append('file', new Blob([Buffer.concat(chunks)], { type: 'application/zip' }), 'IT.zip');
+  const up = await fetch(`${S.base}/api/admin/import/confluence-zip/upload`, { method: 'POST', headers: { 'X-Helfi-Request': '1', cookie: S.admin.cookie() }, body: fd });
+  const body = await up.json();
+  assert.equal(body.ok, true, JSON.stringify(body));
+  const zips = () => fs.readdirSync(path.join(paths.attachments, '.tmp')).filter((f) => f.startsWith('kbzip-'));
+  assert.equal(zips().length, 1);
+  S.ctx.settings.set('session.adminIdleMinutes', 0); // the admin's session must survive the jump
+  const realNow = Date.now;
+  Date.now = () => realNow() + 2 * 3600_000 + 60_000; // two hours later, nobody imported it
+  try {
+    const r = await S.admin('POST', '/api/admin/import/confluence-zip/kb/connect', { connection: { uploadId: body.uploadId } });
+    assert.equal(r.status, 400, 'too old to import');
+    assert.equal(zips().length, 0, 'the export (possibly with internal pages) is gone from disk');
+  } finally { Date.now = realNow; }
+});
