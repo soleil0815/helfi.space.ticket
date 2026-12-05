@@ -53,7 +53,8 @@ function parse(md, level = 0) {
       blocks.push({ type: 'quote', children: parse(inner, level + 1) });
       continue;
     }
-    const hm = /^(#{1,3})\s+(.*)$/.exec(l);
+    // [\s\S]: "." stops at U+2028/U+2029, the line would then match neither here nor in the paragraph loop
+    const hm = /^(#{1,3})\s+([\s\S]*)$/.exec(l);
     if (hm) { blocks.push({ type: 'heading', level: hm[1].length, text: hm[2] }); i++; continue; }
     if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) { blocks.push({ type: 'hr' }); i++; continue; }
     if (/^\s{0,3}>/.test(l)) {
@@ -84,7 +85,8 @@ function parse(md, level = 0) {
       continue;
     }
     const para = [];
-    while (i < lines.length && lines[i].trim() && !RE_FENCE.test(lines[i]) && !/^(#{1,3})\s/.test(lines[i]) && !/^\s{0,3}>/.test(lines[i]) && !(para.length && RE_LIST.test(lines[i]))) para.push(lines[i++]);
+    // The first line always belongs to the paragraph: every round must move on (no endless loop)
+    while (i < lines.length && lines[i].trim() && (!para.length || (!RE_FENCE.test(lines[i]) && !/^(#{1,3})\s/.test(lines[i]) && !/^\s{0,3}>/.test(lines[i]) && !RE_LIST.test(lines[i])))) para.push(lines[i++]);
     blocks.push({ type: 'para', text: para.join('\n') });
   }
   return blocks;
