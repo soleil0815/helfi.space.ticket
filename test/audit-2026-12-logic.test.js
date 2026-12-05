@@ -132,3 +132,28 @@ test('Time rule on resolved tickets does not act again after its 400-day-old mar
   assert.equal(notes(), 1, 'the same phase never acts twice');
   await S.admin('PATCH', `/api/automation/rules/${r.body.rule.id}`, { enabled: false });
 });
+
+test('Time rule "no activity" does not start a new phase with its own note (no note every day)', async () => {
+  const t = await karl('POST', '/api/tickets', { projectId: pid(), title: 'Liegt herum', description: 'PC-0001 startet langsam' });
+  const key = t.body.ticket.key;
+  const id = S.db.prepare("SELECT t.id FROM tickets t JOIN projects p ON p.id=t.project_id WHERE p.key || '-' || t.number=?").get(key).id;
+  S.db.prepare('UPDATE tickets SET updated_at=? WHERE id=?').run(ago(30), id);
+  const r = await S.admin('POST', '/api/automation/rules', {
+    projectId: pid(), enabled: true, name: 'Ohne Aktivität',
+    trigger: { type: 'time', basis: 'activity', status: '', hours: 24 },
+    conditions: { keywords: ['PC-0001'] },
+    actions: [{ type: 'note', text: 'Seit einem Tag keine Aktivität' }],
+  });
+  assert.equal(r.status, 201, JSON.stringify(r.body));
+  const notes = () => S.db.prepare("SELECT COUNT(*) n FROM comments WHERE ticket_id=? AND source='automation'").get(id).n;
+  S.ctx.automation.checkTime();
+  assert.equal(notes(), 1);
+  // two days later, nobody did anything: the rule's own note is no activity
+  S.ctx.automation.checkTime(Date.now() + 2 * 24 * 3600000);
+  assert.equal(notes(), 1, 'the rule must not react to its own note');
+  // real activity by someone starts a new phase
+  await S.admin('POST', `/api/tickets/${key}/comments`, { body: 'Schaue ich mir an', internal: true });
+  S.ctx.automation.checkTime(Date.now() + 2 * 24 * 3600000);
+  assert.equal(notes(), 2);
+  await S.admin('PATCH', `/api/automation/rules/${r.body.rule.id}`, { enabled: false });
+});

@@ -537,6 +537,12 @@ export function createAutomation({ db, tickets, users, settings, mailer = null, 
             // Mark first: even if an action fails, the rule does not repeat every five minutes
             markDone.run(rule.id, c.id, c.since);
             run(rule, row, 'time');
+            // "No activity": the rule's own changes (note, reply …) are no activity – the phase they start
+            // belongs to this rule already, otherwise it would act again after every interval
+            if (tr.basis === 'activity') {
+              const after2 = tickets.rawById(c.id)?.updated_at;
+              if (after2 && after2 !== c.since) markDone.run(rule.id, c.id, after2);
+            }
             n++;
             if (++ran >= TIME_BATCH) { stop = true; break; }
           }
