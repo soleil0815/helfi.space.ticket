@@ -216,9 +216,10 @@ export function wireNotifications({ tickets, mailer, settings, users, survey = n
 
   /** One separate mail per recipient (reporter and request participants) in their language – no
    *  addresses of other parties in the headers. The person who triggered it gets nothing. */
-  async function toCustomers(ticket, actorId, build) {
+  async function toCustomers(ticket, actorId, build, stillValid = null) {
     for (const r of tickets.customerRecipients(ticket.id)) {
       if (actorId && r.id === actorId) continue;
+      if (stillValid && !stillValid()) return; // e.g. the reply was deleted or edited meanwhile
       const lang = recipientLang(r.id);
       const built = build(lang, r.displayName || t(lang, 'mail.greetingFallback'), r);
       if (!built) continue; // builder decided: no mail to this recipient
@@ -245,7 +246,7 @@ export function wireNotifications({ tickets, mailer, settings, users, survey = n
       // Customers: never pictures from internal notes
       const { html, attachments } = commentMail(comment, lang, 'mail.comment.body', vars, (id) => tickets.mailImage(ticket.id, id));
       return { subject: t(lang, 'mail.comment.subject', vars), text: t(lang, 'mail.comment.body', vars), html, attachments };
-    });
+    }, () => tickets.commentUnchanged(comment.id, comment.body));
   }));
 
   // @-mentions: one mail per mentioned person. Customers who get the reply mail anyway get nothing extra.
@@ -254,6 +255,8 @@ export function wireNotifications({ tickets, mailer, settings, users, survey = n
     const customers = !internal && settings.get('notify.reporterOnComment') ? new Set(tickets.customerRecipients(ticket.id).map((r) => r.id)) : new Set();
     for (const id of userIds) {
       if (id === user.id || customers.has(id)) continue;
+      // Deleted or edited meanwhile: no further mails with this text (an edit notifies new mentions itself)
+      if (!tickets.commentUnchanged(comment.id, comment.body)) return;
       const u = users.byId(id);
       if (!u || !u.active || !u.email) continue;
       const agentRecipient = agentOn(u, ticket.projectId);

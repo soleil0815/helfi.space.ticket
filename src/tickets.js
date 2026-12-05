@@ -1059,6 +1059,13 @@ export function createTickets(db, users, { settings = null } = {}) {
     return { ...a, agent, path: path.join(paths.attachments, String(a.ticket_id), a.storage_name) };
   }
 
+  /** Is the comment still as it was mailed (not deleted, text not edited)? Notification mails go out one
+   *  after the other – a reply deleted or corrected meanwhile must not reach the remaining recipients. */
+  function commentUnchanged(commentId, body) {
+    const c = db.prepare('SELECT body, deleted_at FROM comments WHERE id=?').get(Number(commentId) || 0);
+    return !!c && !c.deleted_at && c.body === body;
+  }
+
   // Pictures a notification mail may carry inline: of this ticket, saved (no draft), a picture type,
   // small enough – and not from an internal note unless the mail goes to agents only
   const MAIL_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
@@ -1376,7 +1383,7 @@ export function createTickets(db, users, { settings = null } = {}) {
   return {
     search,
     events, projects, components, list, count, load, detail, addDetailExtra, create, update, addComment, deleteComment, editComment, saveMailHtml, mailHtml, comments,
-    addAttachment, attachmentFile, mailImage, deleteAttachment, discardDraft, purgeDrafts, pendingDrafts, ticketOut, rawById, logActivity, withVia, stats, userRef,
+    addAttachment, attachmentFile, mailImage, commentUnchanged, deleteAttachment, discardDraft, purgeDrafts, pendingDrafts, ticketOut, rawById, logActivity, withVia, stats, userRef,
     applyComponent, resolveAs, descriptionVersion, participants, addParticipant, setReporter, mentionCandidates, unseenMentionTickets, markMentionsSeen, removeParticipant, isParticipant, customerRecipients, moveToProject, queueCounts, openOfType, summary,
   };
 }
