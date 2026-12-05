@@ -53,8 +53,10 @@ export function confluenceExportAdapter(c) {
 
   return {
     kind: 'confluence',
-    // page ids are unique in a Confluence: a newer export of the same space updates the articles
+    // page ids are unique in one Confluence: a newer export of the same space into the same project updates the articles
     sourceId: 'confluence-export',
+    // no address of the installation in the archive: articles are mapped per target project
+    mapPerProject: true,
     host: 'export',
     kb: {
       async info() { open(); return { title: c.name ? `Confluence-Export (${c.name})` : 'Confluence-Export', version: '', user: '' }; },
