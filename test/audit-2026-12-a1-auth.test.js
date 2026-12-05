@@ -78,3 +78,18 @@ test('Passkey-only account signing in with the password from outside can confirm
     S.ctx.settings.set('mfa.internalNetworks', '127.0.0.1, ::1');
   }
 });
+
+test('SSO merged by name (mergeDomain) into an AD admin account without an SSO admin group: the AD-derived admin role is not kept', async () => {
+  const { accountForSso } = await import('../src/routes/oidc.js');
+  const { claimsToUser } = await import('../src/auth/oidc.js');
+  const ad = S.ctx.users.upsertExternal({ source: 'ldap', username: 'm.merge', displayName: 'M', email: 'm.merge@firma.local', externalId: 'f0'.repeat(16), sid: 'S-1-5-21-1-2-3-5001', role: 'admin' });
+  S.ctx.settings.set('ldap.enabled', true);
+  S.ctx.settings.set('ldap.adminGroup', 'Helfi-Admins');
+  const cfg = { adminGroup: '', groupsClaim: 'groups', mergeDomain: 'firma.local', allowCreate: true, projectGroups: [] };
+  const info = claimsToUser({ iss: 'https://idp.firma.local', sub: 'm1', name: 'M', preferred_username: 'm.merge@firma.local', groups: ['Staff'] }, cfg);
+  const r = await accountForSso(S.ctx, info, cfg);
+  if (!r.error) {
+    assert.equal(r.user.id, ad.id, 'merged into the AD account');
+    assert.notEqual(S.db.prepare('SELECT role FROM users WHERE id=?').get(ad.id).role, 'admin', 'stale admin role kept on SSO sign-in');
+  }
+});
