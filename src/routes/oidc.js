@@ -60,7 +60,7 @@ export async function adAccountFor(ctx, adId, { allowCreate = true } = {}) {
  * if configured, else the SSO account. Result: { user } (may be null: no account) or { error }.
  */
 export async function accountForSso(ctx, info, cfg) {
-  const { users } = ctx;
+  const { users, settings } = ctx;
   // Merge via the stable AD identifier (if configured): sign in directly as the AD account –
   // even if a separate SSO account already exists (e.g. from before the setting)
   let u = null;
@@ -85,7 +85,14 @@ export async function accountForSso(ctx, info, cfg) {
         log.warn(`SSO sign-in refused: token without groups claim "${cfg.groupsClaim}" for AD account "${ad.user.username}"${info.groupsOverage ? ' (too many groups: the provider left them out)' : ''} – set up the groups claim at the provider or an AD service account`);
         return { error: info.groupsOverage ? 'ssoGroupsOverage' : 'ssoNoGroups' };
       }
-      u = users.applyGroups(ad.user.id, { role: roleFromGroups(info.groups, cfg), access: projectAccessFromGroups(info.groups, cfg) });
+      const role = roleFromGroups(info.groups, cfg);
+      // No admin group set up for SSO: the token proves no role. An admin role taken from the AD admin group at an
+      // earlier password sign-in must not outlive that membership – refused instead of kept (set the SSO admin group).
+      if (role === null && ad.user.role === 'admin' && !ad.user.role_locked && settings.get('ldap.adminGroup')) {
+        log.warn(`SSO sign-in refused: AD account "${ad.user.username}" is admin through the AD admin group, but no admin group is set up for SSO and AD cannot be asked (no service account)`);
+        return { error: 'ssoNoAdminGroup' };
+      }
+      u = users.applyGroups(ad.user.id, { role, access: projectAccessFromGroups(info.groups, cfg) });
     }
   }
   if (!u) {
