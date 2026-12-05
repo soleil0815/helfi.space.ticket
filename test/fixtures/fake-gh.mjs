@@ -63,12 +63,12 @@ if (args[0] === 'api') {
   const f = fields();
   if (p.startsWith('issues?') && method === 'GET') {
     const label = /labels=([^&]+)/.exec(p)[1];
-    out(st.issues.filter((x) => x.labels.includes(label)).sort((a, b) => b.number - a.number).slice(0, 1));
+    out(st.issues.filter((x) => x.labels.includes(label)).sort((a, b) => b.number - a.number).slice(0, Number((/per_page=(\d+)/.exec(p) || [0, 30])[1])));
   } else if (p === 'labels' && method === 'POST') {
     if (st.labels.includes(f.name)) { save(); process.stderr.write('HTTP 422: already_exists\n'); process.exit(1); }
     st.labels.push(f.name); out({ name: f.name });
   } else if (p === 'issues' && method === 'POST') {
-    const n = { number: st.issues.length + 1, title: f.title, body: f.body, state: 'open', labels: f.labels || [] };
+    const n = { number: st.issues.length + 1, title: f.title, body: f.body, state: 'open', labels: f.labels || [], user: { login: 'github-actions[bot]' } };
     st.issues.push(n); out(n);
   } else if (/^issues\/\d+$/.test(p) && method === 'PATCH') {
     const n = st.issues.find((x) => x.number === Number(p.split('/')[1]));

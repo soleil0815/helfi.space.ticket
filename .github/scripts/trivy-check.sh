@@ -34,6 +34,7 @@ lines="$(jq -r -s -L "$dir" --arg today "$today" --arg mode "$mode" --arg st "$s
   exceptions($exc; $today) as $e
   | state($st) as $s
   | ($e.invalid[] | "WARNEXC\t\(.)"),
+    ($e.far[] | "BLOCKEXC\t\(.)"),
     (findings[] | decide(.; $s; $e; $today; $mode)
      | "\(.sev) \(.id) in \(.pkg) \(.installed) → \(.fixed) (\(.targets | join(", ")))" as $what
      | if .allowed then
@@ -44,10 +45,11 @@ lines="$(jq -r -s -L "$dir" --arg today "$today" --arg mode "$mode" --arg st "$s
        else "BLOCK\t\($what)" end)
 ' "$f")"
 
-n=0; allowed=0
+n=0; allowed=0; far=0
 while IFS="$(printf '\t')" read -r kind msg; do
   case "$kind" in
     WARNEXC) echo "::warning title=vuln-exceptions.tsv::$msg" ;;
+    BLOCKEXC) far=$((far + 1)); echo "::error title=vuln-exceptions.tsv::$msg" ;;
     ALLOW) allowed=$((allowed + 1)); echo "::warning title=Time-limited exception::$msg" ;;
     BLOCK) n=$((n + 1)); echo "::error::$msg" ;;
   esac
@@ -58,6 +60,7 @@ EOF
 fail=0
 [ "$n" = 0 ] || { echo "$n fixable vulnerabilities (HIGH/CRITICAL) without a valid time limit"; fail=1; }
 [ "$s" = 0 ] || { echo "$s secrets found in the image"; fail=1; }
+[ "$far" = 0 ] || { echo "$far lines in .github/vuln-exceptions.tsv are more than 30 days ahead"; fail=1; }
 [ "$allowed" = 0 ] || echo "$allowed fixable vulnerabilities allowed for a limited time (see warnings and the issue \"vuln-grace\")"
 [ "$fail" = 0 ] || exit 1
 [ "$allowed" != 0 ] || echo "No fixable HIGH/CRITICAL vulnerabilities, no secrets."
