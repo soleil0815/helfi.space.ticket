@@ -49,6 +49,18 @@ export function createKbWriter({ db, kb, user, adapter, options, counts, error }
   const assetGet = db.prepare('SELECT token FROM kb_import_assets WHERE source=? AND kind=? AND article_id=? AND external_ref=?');
   const assetSet = db.prepare('INSERT OR REPLACE INTO kb_import_assets(source, kind, article_id, external_ref, token) VALUES(?,?,?,?,?)');
 
+  // Archives (e.g. a Confluence space export) carry no address of their installation: two installations
+  // can use the same space key and page ids. Their articles are mapped per target project, so an export
+  // of another installation never updates articles of another project.
+  const mapSource = (projectId) => (adapter.mapPerProject ? `${source}:p${projectId}` : source);
+  /** Earlier import of this page into the target project (also mapped before the per-project mapping) */
+  function mappedIn(extId, projectId) {
+    const m = mapGet.get(mapSource(projectId), extId);
+    if (m || !adapter.mapPerProject) return m;
+    const legacy = mapGet.get(source, extId);
+    return legacy && db.prepare('SELECT 1 FROM kb_articles WHERE id=? AND project_id=?').get(legacy.article_id, projectId) ? legacy : undefined;
+  }
+
   const byKey = new Map(); // link key / external id → article id (this run)
   const created = []; // { id, parentExtId } – the page tree is set for new articles only
   const touched = new Set(); // article ids whose text may contain placeholders
@@ -148,7 +160,7 @@ export function createKbWriter({ db, kb, user, adapter, options, counts, error }
       const extId = String(it.extId);
       const remember = (id) => { byKey.set(`id:${extId}`, id); for (const k of it.linkKeys || []) byKey.set(k, id); };
       if (it.archived || (it.draft && !options.drafts)) { counts.skipped++; return; }
-      const mapped = mapGet.get(source, extId);
+      const mapped = mappedIn(extId, target.projectId);
       let id = mapped && db.prepare('SELECT 1 FROM kb_articles WHERE id=?').get(mapped.article_id) ? mapped.article_id : null;
       const srcUpdated = iso(it.updated);
       // Revision: the change date, or what the adapter gives instead (e.g. a checksum of the content of an export)
@@ -183,7 +195,7 @@ export function createKbWriter({ db, kb, user, adapter, options, counts, error }
       // pictures belong to the article (stored with article_id already); placeholders are resolved in finish()
       if (PLACEHOLDER_RE.test(body)) touched.add(id);
       PLACEHOLDER_RE.lastIndex = 0;
-      mapSet.run(source, extId, id, revision);
+      mapSet.run(mapSource(target.projectId), extId, id, revision);
       remember(id);
     },
 
@@ -192,7 +204,7 @@ export function createKbWriter({ db, kb, user, adapter, options, counts, error }
       const projectOf = (id) => db.prepare('SELECT project_id FROM kb_articles WHERE id=?').get(id)?.project_id;
       for (const c of created) {
         if (!c.parentExtId) continue;
-        const parent = byKey.get(`id:${c.parentExtId}`) ?? (mapGet.get(source, c.parentExtId)?.article_id ?? null);
+        const parent = byKey.get(`id:${c.parentExtId}`) ?? (mappedIn(c.parentExtId, c.projectId)?.article_id ?? null);
         // subpages share the project of their parent: only within the same target project
         if (parent && parent !== c.id && projectOf(parent) === c.projectId) db.prepare('UPDATE kb_articles SET parent_id=? WHERE id=?').run(parent, c.id);
       }

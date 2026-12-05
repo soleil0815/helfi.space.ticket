@@ -3,7 +3,7 @@ import { rememberTicket } from '../userdata.js';
 import { api } from '../api.js';
 import {
   h, mount, icon, avatar, lozenge, typeIcon, priorityIcon, fmtDate, relTime, fmtSize,
-  richText, toast, modal, dropdown, field, select,
+  richText, toast, modal, dropdown, field, select, copyWithToast,
 } from '../dom.js';
 import { peoplePicker } from '../peoplepicker.js';
 import { diffView, diffLegend } from '../diffview.js';
@@ -334,7 +334,7 @@ export async function renderTicket(content, key) {
         a.action === 'ciLinked' || a.action === 'ciUnlinked' ? h('span.change', a.newValue || a.oldValue) : null,
         a.action === 'approvalRequested' ? h('span.change', a.newValue) : null,
         a.action === 'kbCreated' ? h('span.change', h('a', { href: `/kb/${String(a.newValue).replace('KB-', '')}`, 'data-link': '' }, a.newValue)) : null,
-        a.action === 'approval' ? h('span.change', t(`change.decision.${a.field}`), a.newValue ? ` – „${a.newValue}“` : '') : null,
+        a.action === 'approval' ? h('span.change', t(`change.decision.${a.field}`), a.newValue ? ` – ${t('app.quoted', { text: a.newValue })}` : '') : null,
         a.action === 'sla' ? h('span.change', t(`sla.kind.${a.field}`), ' ', t(`sla.state.${a.newValue}`)) : null,
         (a.action === 'linked' || a.action === 'unlinked') && a.field ? h('span.change', linkLabel(...a.field.split(':')), ' ', a.newValue || a.oldValue) : null,
         a.action === 'classified' ? h('span.change', h('span.new', a.newValue), ` (${componentReason(a)})`) : null,
@@ -570,7 +570,7 @@ export async function renderTicket(content, key) {
     })();
 
     const due = agent
-      ? h('input.input-inline', { type: 'date', value: tk.dueDate || '', onchange: (e) => save({ dueDate: e.target.value || null }) })
+      ? h('input.input-inline', { type: 'date', 'aria-label': t('ticket.dueDate'), value: tk.dueDate || '', onchange: (e) => save({ dueDate: e.target.value || null }) })
       : h('span', tk.dueDate ? fmtDate(tk.dueDate, false) : t('app.none'));
 
     return h('aside.ticket-side',
@@ -579,7 +579,7 @@ export async function renderTicket(content, key) {
         tk.duplicateOf ? h('a.dup-of', { href: `/browse/${tk.duplicateOf}`, 'data-link': '' }, t('resolution.duplicateOf', { key: tk.duplicateOf })) : null,
         h('button.btn-icon', {
           type: 'button', title: t('ticket.copyLink'),
-          onclick: async () => { try { await navigator.clipboard.writeText(location.href); toast(t('ticket.linkCopied')); } catch { /* ignore */ } },
+          'aria-label': t('ticket.copyLink'), onclick: () => copyWithToast(location.href, t('ticket.linkCopied')),
         }, icon('link')),
         agent && (tk.type === 'incident' || tk.major) ? h('button.btn.btn-subtle.small', {
           type: 'button', class: tk.major ? 'major-on' : '', title: t('major.toggleHint'),
@@ -696,7 +696,7 @@ export async function renderTicket(content, key) {
           { group: g('ticket.comments'), label: t('canned.insertHint'), run: () => { focusComment(); setTimeout(() => click('[data-shortcut=template]'), 50); } },
           { group: g('ticket.labels'), label: t('keys.labels'), hint: 'l', run: () => click('[data-shortcut=labels]') },
           { group: g('link.title'), label: t('link.addLink'), run: () => linksEl?.openLinkForm() },
-          { group: g('ticket.details'), label: t('ticket.copyLink'), run: async () => { try { await navigator.clipboard.writeText(location.href); toast(t('ticket.linkCopied')); } catch { /* ignore */ } } },
+          { group: g('ticket.details'), label: t('ticket.copyLink'), run: () => copyWithToast(location.href, t('ticket.linkCopied')) },
         ].filter(Boolean));
       },
     });

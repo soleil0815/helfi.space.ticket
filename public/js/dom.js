@@ -12,7 +12,8 @@ export function h(tag, attrs, ...children) {
   if (attrs && (typeof attrs !== 'object' || attrs instanceof Node || Array.isArray(attrs))) { children.unshift(attrs); attrs = null; }
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v === undefined || v === null || v === false) continue;
-    if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+    if (k === 'onsubmit' && typeof v === 'function' && el.tagName === 'FORM') el.addEventListener('submit', guardSubmit(el, v));
+    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
     else if (k === 'class') el.className = [el.className, v].filter(Boolean).join(' ');
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
     else if (k === 'dataset') Object.assign(el.dataset, v);
@@ -21,6 +22,18 @@ export function h(tag, attrs, ...children) {
   }
   append(el, children);
   return el;
+}
+
+/**
+ * A form is sent once at a time: a second submit (double click, Enter pressed twice) while the
+ * first request still runs is ignored – otherwise a rule, filter or template is created twice.
+ */
+function guardSubmit(form, fn) {
+  return async (e) => {
+    if (form.getAttribute('aria-busy') === 'true') { e.preventDefault(); return undefined; }
+    form.setAttribute('aria-busy', 'true');
+    try { return await fn(e); } finally { form.removeAttribute('aria-busy'); }
+  };
 }
 
 function append(el, children) {
@@ -196,6 +209,31 @@ export function fmtSize(b) {
 }
 
 // ---------- Feedback ----------
+/**
+ * Copy text to the clipboard. Without HTTPS the clipboard API is missing: then the text is selected
+ * and the browser's copy command is used. Returns true if it worked.
+ */
+export async function copyText(text) {
+  try { if (navigator.clipboard?.writeText && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch { /* fallback below */ }
+  const ta = h('textarea', { readonly: '', 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0' });
+  ta.value = text;
+  const focus = document.activeElement;
+  document.body.append(ta);
+  ta.focus({ preventScroll: true });
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  focus?.focus?.({ preventScroll: true });
+  return ok;
+}
+/** copyText with a toast: the success message, or "select the text" if copying is not possible */
+export async function copyWithToast(text, okMessage) {
+  const ok = await copyText(text);
+  toast(ok ? okMessage : t('code.copyFailed'), ok ? 'success' : 'error');
+  return ok;
+}
+
 export function toast(message, kind = 'info') {
   let host = document.getElementById('toasts');
   if (!host) { host = h('div#toasts'); document.body.append(host); }

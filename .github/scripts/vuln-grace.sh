@@ -25,10 +25,12 @@ gh_retry() {
   done
 }
 
-# Newest issue with the label (open or closed) → "<number>" and the state block
+# Newest issue with the label (open or closed) written by this workflow → "<number>" and the state block.
+# Only the workflow's own issue counts: an issue of someone else that got the label (its author can edit the
+# text at any time) must never set first-seen dates.
 fetch() {
-  gh_retry api "repos/$GITHUB_REPOSITORY/issues?state=all&labels=$LABEL&per_page=1&sort=created&direction=desc" \
-    --jq '.[0] // {} | "\(.number // "")\t\(.state // "")\n\(.body // "")"'
+  gh_retry api "repos/$GITHUB_REPOSITORY/issues?state=all&labels=$LABEL&per_page=100&sort=created&direction=desc" \
+    --jq '[.[] | select(.user.login == "github-actions[bot]" and .pull_request == null)][0] // {} | "\(.number // "")\t\(.state // "")\n\(.body // "")"'
 }
 state_of() { # body on stdin → state lines
   awk '/^<!-- vuln-grace-state/{on=1; next} /^-->/{on=0} on && NF' | tr -d '\r'
@@ -63,7 +65,7 @@ old="$(cat "$out")"
 jq -r -s -L "$dir" --arg today "$today" --arg st "$old" '
   include "vuln-grace";
   state($st) as $s | addDays($today; -30) as $drop
-  | (findings | map({ key: "\(.id)\t\(.pkg)", value: { first: ($s["\(.id)\t\(.pkg)"].first // $today), last: $today, sev: .sev, fixed: .fixed } }) | from_entries) as $now
+  | (findings | map({ key: "\(.id)\t\(.pkg)", value: { first: firstSeen($s["\(.id)\t\(.pkg)"].first; .; $today; false), last: $today, sev: .sev, fixed: .fixed } }) | from_entries) as $now
   | ($s | with_entries(select(.value.last >= $drop))) + $now
   | to_entries | sort_by(.key)[] | "\(.key)\t\(.value.first)\t\(.value.last)\t\(.value.sev)\t\(.value.fixed)"
 ' "$@" > "$out.new"

@@ -12,6 +12,19 @@ import { encrypt, decrypt } from './lib/crypto.js';
 
 // Each migration gets a sequential number. NEVER change existing entries,
 // only append new ones.
+/**
+ * SQL (comment c of ticket "tickets"): the public reply came from the agent side – the automation, or a
+ * person who works on the ticket's project (admin, legacy agent, project_agents) and is not its customer
+ * (reporter, participant). Verified agents answering by mail have no author_id: matched by their address.
+ * Same meaning as replyKind 'agent' in tickets.addComment.
+ */
+const AGENT_REPLY_SQL = `(c.source = 'automation' OR EXISTS (
+  SELECT 1 FROM users u
+  WHERE (u.id = c.author_id OR (c.author_id IS NULL AND c.source = 'email' AND c.author_email IS NOT NULL AND u.email IS NOT NULL AND lower(u.email) = lower(c.author_email)))
+    AND (u.role IN ('agent','admin') OR u.id IN (SELECT user_id FROM project_agents WHERE project_id = tickets.project_id))
+    AND u.id IS NOT tickets.reporter_id
+    AND u.id NOT IN (SELECT user_id FROM ticket_participants WHERE ticket_id = tickets.id)))`;
+
 export const MIGRATIONS = [
   {
     id: 1,
@@ -1102,14 +1115,11 @@ export const MIGRATIONS = [
     sql: `
     -- 'customer' | 'agent': author of the latest public reply; NULL = no reply yet
     ALTER TABLE tickets ADD COLUMN last_reply TEXT CHECK (last_reply IN ('customer','agent'));
-    -- Existing tickets: from their latest public reply (replies of the automation and of agents who
-    -- are not the reporter count as agent replies, everything else – also mail – as the customer's)
+    -- Existing tickets: from their latest public reply (replies of the automation and of agents of the
+    -- project – also by mail – who are not its customer count as agent replies, everything else as the customer's)
     UPDATE tickets SET last_reply = (
-      SELECT CASE
-        WHEN c.source = 'automation' THEN 'agent'
-        WHEN u.role IN ('agent','admin') AND c.author_id IS NOT tickets.reporter_id THEN 'agent'
-        ELSE 'customer' END
-      FROM comments c LEFT JOIN users u ON u.id = c.author_id
+      SELECT CASE WHEN ${AGENT_REPLY_SQL} THEN 'agent' ELSE 'customer' END
+      FROM comments c
       WHERE c.ticket_id = tickets.id AND c.internal = 0 AND c.deleted_at IS NULL
       ORDER BY c.created_at DESC, c.id DESC LIMIT 1);
     CREATE INDEX idx_tickets_waiting_for ON tickets(assignee_id, last_reply) WHERE status IN ('open','in_progress');
@@ -1132,6 +1142,21 @@ export const MIGRATIONS = [
     sql: `
     -- Last edit of the text (NULL = never edited); the page shows "edited"
     ALTER TABLE comments ADD COLUMN edited_at TEXT;
+    `,
+  },
+  {
+    id: 59,
+    name: 'Waiting for me: replies of project agents are agent replies',
+    sql: `
+    -- Migration 56 (1.58) counted only admins and legacy agents (role 'agent') as the agent side. Agents
+    -- of a project (role 'user' since migration 42) and verified agents answering by mail were taken for
+    -- the customer: their tickets showed up in "Waiting for me". Only that wrong value is corrected.
+    UPDATE tickets SET last_reply = 'agent'
+    WHERE last_reply = 'customer' AND (
+      SELECT ${AGENT_REPLY_SQL}
+      FROM comments c
+      WHERE c.ticket_id = tickets.id AND c.internal = 0 AND c.deleted_at IS NULL
+      ORDER BY c.created_at DESC, c.id DESC LIMIT 1) = 1;
     `,
   },
 ];

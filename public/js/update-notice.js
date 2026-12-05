@@ -1,7 +1,7 @@
 // "Version X is available" – for admins, in the administration (desktop) and under "Me" (phone app).
 // The server checks GitHub daily (src/update-check.js); here only the notice with the command to update.
 import { api } from '/js/api.js';
-import { h, icon, toast } from '/js/dom.js';
+import { h, icon, toast, copyWithToast } from '/js/dom.js';
 import { t } from '/js/i18n.js';
 import { state } from '/js/state.js';
 
@@ -9,9 +9,7 @@ import { state } from '/js/state.js';
 function command(text) {
   const copy = h('button.update-copy', {
     type: 'button', title: t('update.copy'), 'aria-label': t('update.copy'),
-    onclick: async () => {
-      try { await navigator.clipboard.writeText(text); toast(t('update.copied'), 'success'); } catch { /* no clipboard: the text can be selected */ }
-    },
+    onclick: () => copyWithToast(text, t('update.copied')),
   }, icon('copy'));
   return h('div.update-cmd', h('code', text), copy);
 }

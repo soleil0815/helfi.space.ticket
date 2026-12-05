@@ -126,6 +126,9 @@ cleanup_candidates() {
   for f in .docker-compose.neu.* .docker-compose.hashes.* .env.tmp.* .update-start.* docker-compose.yml.tmp; do
     plain_name "$f" || continue
     if [ ! -f "$f" ] || [ -L "$f" ]; then continue; fi
+    # .env.tmp.<pid> may be the only complete copy of .env (env_set: writing back failed, the user was told
+    # to copy it back) – only offered when it is empty or identical to .env, i.e. really redundant (audit)
+    case "$f" in .env.tmp.*) [ ! -s "$f" ] || cmp -s "./$f" .env || continue ;; esac
     [ -n "$(find "./$f" -maxdepth 0 -type f -mmin +60 2>/dev/null)" ] && printf '%s\n' "$f"
   done
   # 4. docker-compose.yml.neu if it has already been adopted (identical content)

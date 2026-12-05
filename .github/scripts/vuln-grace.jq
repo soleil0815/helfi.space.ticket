@@ -32,20 +32,28 @@ def exceptions($text; $today):
       invalid: [ $rows[]
                | if length < 4 or (.[3] | length) == 0 then "\(.[0] // "?"): needs ID, package, date and a reason"
                  elif (.[2] | isDate | not) then "\(.[0]): date \(.[2]) is not YYYY-MM-DD"
-                 elif .[2] > $max then "\(.[0]): until \(.[2]) is more than 30 days ahead – not accepted"
-                 else empty end ] };
+                 else empty end ],
+      # A line further ahead would become valid by itself later (chained lines = no limit at all): it blocks
+      far: [ $rows[] | select(length >= 4 and ((.[3] | length) > 0) and (.[2] | isDate) and .[2] > $max)
+               | "\(.[0]): until \(.[2]) is more than 30 days ahead – not accepted, remove or shorten the line" ] };
 
 # State text → { "ID\tpkg": {first, last, sev, fixed} }
 def state($text): [ $text | tsv[] | select(length >= 4) | { key: "\(.[0])\t\(.[1])", value: { first: .[2], last: .[3], sev: (.[4] // ""), fixed: (.[5] // "") } } ] | from_entries;
 
 # Decision for one finding $f. $mode: "state" (first seen from $st, unknown = today),
 # "fallback" (state unreadable: first seen = publish date of the vulnerability, else today), "strict" (no grace)
+# First-seen date of finding $f: the stored date only if it is a real past date (the issue text can be edited –
+# a date in the future or garbage never extends the limit); otherwise the publish date of the vulnerability
+# (state unreadable or stored date unusable), else today.
+def firstSeen($known; $f; $today; $fallback):
+  if ($known | isDate) and $known <= $today then $known
+  elif ($fallback or $known != null) and ($f.published | isDate) and $f.published <= $today then $f.published
+  else $today end;
+
 def decide($f; $st; $exc; $today; $mode):
   ($st["\($f.id)\t\($f.pkg)"].first) as $known
   | (if $mode == "strict" then null
-     elif $known then $known
-     elif $mode == "fallback" and ($f.published | isDate) then $f.published
-     else $today end) as $first
+     else firstSeen($known; $f; $today; $mode == "fallback") end) as $first
   | (if $first then addDays($first; graceDays($f.sev)) else null end) as $grace
   | ([ $exc.valid[] | select(.id == $f.id and (.pkg == $f.pkg or .pkg == "*")) ] | max_by(.until)) as $e
   | ([ $grace, $e.until ] | map(select(. != null)) | max) as $until

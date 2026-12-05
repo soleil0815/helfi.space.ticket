@@ -60,7 +60,15 @@ export async function adAccountFor(ctx, adId, { allowCreate = true } = {}) {
  * if configured, else the SSO account. Result: { user } (may be null: no account) or { error }.
  */
 export async function accountForSso(ctx, info, cfg) {
-  const { users } = ctx;
+  const { users, settings } = ctx;
+  // No admin group set up for SSO: the token proves no role. An admin role taken from the AD admin group at an
+  // earlier password sign-in must not outlive that membership – refused instead of kept (set the SSO admin group).
+  const staleAdAdmin = (acc, role) => {
+    if (role !== null || acc.role !== 'admin' || acc.role_locked || !settings.get('ldap.enabled') || !settings.get('ldap.adminGroup')) return false;
+    // (AD switched off: no password sign-in to fall back on and no AD group to re-check – unchanged as before)
+    log.warn(`SSO sign-in refused: AD account "${acc.username}" is admin through the AD admin group, but no admin group is set up for SSO`);
+    return true;
+  };
   // Merge via the stable AD identifier (if configured): sign in directly as the AD account –
   // even if a separate SSO account already exists (e.g. from before the setting)
   let u = null;
@@ -85,11 +93,18 @@ export async function accountForSso(ctx, info, cfg) {
         log.warn(`SSO sign-in refused: token without groups claim "${cfg.groupsClaim}" for AD account "${ad.user.username}"${info.groupsOverage ? ' (too many groups: the provider left them out)' : ''} – set up the groups claim at the provider or an AD service account`);
         return { error: info.groupsOverage ? 'ssoGroupsOverage' : 'ssoNoGroups' };
       }
-      u = users.applyGroups(ad.user.id, { role: roleFromGroups(info.groups, cfg), access: projectAccessFromGroups(info.groups, cfg) });
+      const role = roleFromGroups(info.groups, cfg);
+      if (staleAdAdmin(ad.user, role)) return { error: 'ssoNoAdminGroup' };
+      u = users.applyGroups(ad.user.id, { role, access: projectAccessFromGroups(info.groups, cfg) });
     }
   }
   if (!u) {
     const role = roleFromGroups(info.groups, cfg);
+    // Merged by the trusted name (mergeDomain) into an AD account: the same rule as via the AD identifier
+    // (only if the sign-in really lands there: an SSO account of this identity is used first by upsertExternal)
+    const ownSso = info.externalId ? ctx.db.prepare("SELECT 1 FROM users WHERE source='oidc' AND external_id=?").get(info.externalId) : null;
+    const byName = info.trustName && !ownSso ? users.byName(info.username) : null;
+    if (byName?.source === 'ldap' && staleAdAdmin(byName, role)) return { error: 'ssoNoAdminGroup' };
     u = users.upsertExternal({ source: 'oidc', ...info, role, access: projectAccessFromGroups(info.groups, cfg), allowCreate: cfg.allowCreate });
   }
   return { user: u };

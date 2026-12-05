@@ -87,7 +87,7 @@ async function list(content, params) {
         h('div.kb-tpl-actions',
           h('a.btn.btn-subtle.small', { href: `/kb/new?template=tpl:${x.id}`, 'data-link': '' }, t('kb.tpl.use')),
           h('a.btn.btn-subtle.small', { href: `/kb/templates/${x.id}`, 'data-link': '' }, t('app.edit')),
-          h('button.btn.btn-subtle.small', { type: 'button', onclick: async () => { if (!confirm(t('app.confirmDelete'))) return; await api.kbTemplateDelete(x.id); navigate('/kb?tab=templates', { replace: true }); } }, icon('trash'))))) : h('p.muted', t('kb.tpl.none')));
+          h('button.btn.btn-subtle.small', { type: 'button', title: t('app.delete'), 'aria-label': t('app.delete'), onclick: async () => { if (!confirm(t('app.confirmDelete'))) return; try { await api.kbTemplateDelete(x.id); navigate('/kb?tab=templates', { replace: true }); } catch (e) { toast(e.message, 'error'); } } }, icon('trash'))))) : h('p.muted', t('kb.tpl.none')));
     return;
   }
   if (tab === 'known') {

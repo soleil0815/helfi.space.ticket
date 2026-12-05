@@ -8,16 +8,23 @@ import { log } from './lib/log.js';
 const DEFAULT_URL = 'https://api.github.com/repos/soleil0815/helfi.space.ticket/releases/latest';
 const RELEASES = 'https://github.com/soleil0815/helfi.space.ticket/releases';
 
-/** "1.52.0" / "v1.52.0" → [1, 52, 0]; anything else (dev builds, pre-releases) → null */
+/**
+ * "1.52.0" / "v1.52.0" → [1, 52, 0]; security update "1.52.0-s2" (same program, newer packages; image tag,
+ * package.json version and GitHub release of the security update workflow) → [1, 52, 0, 2];
+ * anything else (dev builds, pre-releases) → null
+ */
 export function parseVersion(v) {
-  const m = /^v?(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(String(v || '').trim());
-  return m ? m.slice(1).map(Number) : null;
+  const m = /^v?(\d{1,4})\.(\d{1,4})\.(\d{1,4})(?:-s([1-9]\d{0,3}))?$/.exec(String(v || '').trim());
+  if (!m) return null;
+  const out = m.slice(1, 4).map(Number);
+  if (m[4]) out.push(Number(m[4]));
+  return out;
 }
 
 export function newer(a, b) {
   const x = parseVersion(a); const y = parseVersion(b);
   if (!x || !y) return false;
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false;
 }
 

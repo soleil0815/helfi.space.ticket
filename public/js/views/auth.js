@@ -1,7 +1,7 @@
 // Login and initial setup
 import { api } from '../api.js';
 import { takeIdleNote } from '../idle.js';
-import { h, mount, field, icon, select, toast } from '../dom.js';
+import { h, mount, field, icon, select, toast, copyWithToast } from '../dom.js';
 import { t, getLang, setLang } from '../i18n.js';
 import { state, navigate, reloadBase, route, resetAccountState } from '../app.js';
 import { brandLogo, brandTitle } from '../brand.js';
@@ -50,7 +50,7 @@ export function recoveryCodesBox(codes) {
     h('p', t('mfa.recoveryIntro')),
     h('ul.recovery-codes', codes.map((c) => h('li.mono', c))),
     h('div.actions',
-      h('button.btn', { type: 'button', onclick: () => navigator.clipboard?.writeText(text).then(() => toast(t('mfa.copied'))) }, icon('copy'), t('mfa.copy')),
+      h('button.btn', { type: 'button', onclick: () => copyWithToast(text, t('mfa.copied')) }, icon('copy'), t('mfa.copy')),
       h('a.btn', { href: URL.createObjectURL(new Blob([`Helfi.Space – ${t('mfa.recoveryTitle')}\n\n${text}\n`], { type: 'text/plain' })), download: 'helfi-wiederherstellungscodes.txt' }, icon('download'), t('mfa.download'))));
 }
 

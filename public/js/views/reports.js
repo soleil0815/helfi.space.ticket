@@ -57,16 +57,16 @@ export async function renderReports(content, params) {
     navigate(`/reports${q.toString() ? '?' + q : ''}`, { replace: true });
   };
 
-  const fromInput = h('input.input-date', { type: 'date', value: range.from, max: range.to, onchange: () => go({ from: fromInput.value, to: toInput.value, project: f.project }) });
-  const toInput = h('input.input-date', { type: 'date', value: range.to, onchange: () => go({ from: fromInput.value, to: toInput.value, project: f.project }) });
+  const fromInput = h('input.input-date', { type: 'date', 'aria-label': t('reports.from'), value: range.from, max: range.to, onchange: () => go({ from: fromInput.value, to: toInput.value, project: f.project }) });
+  const toInput = h('input.input-date', { type: 'date', 'aria-label': t('reports.to'), value: range.to, onchange: () => go({ from: fromInput.value, to: toInput.value, project: f.project }) });
   const filters = h('div.toolbar',
     select([['7', t('reports.last7')], ['30', t('reports.last30')], ['90', t('reports.last90')], ['year', t('reports.thisYear')], ['custom', t('reports.custom')]], preset, {
-      class: 'select-sm',
+      class: 'select-sm', 'aria-label': t('reports.period'),
       onchange: (e) => (e.target.value === 'custom' ? go({ from: range.from, to: range.to, project: f.project }) : go({ period: e.target.value === '30' ? '' : e.target.value, project: f.project })),
     }),
     preset === 'custom' ? h('span.date-range', fromInput, h('span.muted', '–'), toInput) : h('span.muted.small', `${fmtDay(range.from, {})} – ${fmtDay(range.to, {})}`),
     state.agentProjects.length > 1 ? select([['', t('nav.allProjects')], ...state.agentProjects.map((p) => [p.key, p.name])], f.project || '', {
-      class: 'select-sm', onchange: (e) => go({ ...(preset === 'custom' ? { from: range.from, to: range.to } : { period: preset === '30' ? '' : preset }), project: e.target.value }),
+      class: 'select-sm', 'aria-label': t('ticket.project'), onchange: (e) => go({ ...(preset === 'custom' ? { from: range.from, to: range.to } : { period: preset === '30' ? '' : preset }), project: e.target.value }),
     }) : null);
 
   const host = h('div', h('div.loading', t('app.loading')));

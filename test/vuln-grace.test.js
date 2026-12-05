@@ -71,7 +71,7 @@ test('trivy-check.sh: exceptions file extends with a reason, at most 30 days; se
   let r = sh(dir, 'trivy-check.sh', [rep, st]);
   assert.equal(r.status, 1, 'the HIGH one has no valid exception');
   assert.match(r.stdout, /::warning title=Time-limited exception::CRITICAL CVE-C in node .*allowed until 2026-12-20 \(first seen 2026-11-01, grace 7 days; exception: Node 24 image with the fix not out yet\)/);
-  assert.match(r.stdout, /::warning title=vuln-exceptions\.tsv::CVE-H: until 2027-02-01 is more than 30 days ahead – not accepted/);
+  assert.match(r.stdout, /::error title=vuln-exceptions\.tsv::CVE-H: until 2027-02-01 is more than 30 days ahead – not accepted/);
   assert.match(r.stdout, /::error::HIGH CVE-H in busybox/);
 
   // "*" = any package; an expired exception does not count; missing reason is rejected

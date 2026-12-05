@@ -45,11 +45,11 @@ export function slaPage(body, s, { saveBar, saveKeys, bindCheck }) {
   });
   const time = (k) => { const i = h('input', { type: 'time', value: hours[k] }); i.addEventListener('change', () => { hours[k] = i.value; sync(); }); return i; };
   const hoursInput = (p, k) => {
-    const i = h('input.num', { type: 'number', min: 0.25, step: 0.25, value: (targets[p]?.[k] ?? 60) / 60 });
+    const i = h('input.num', { type: 'number', min: 0.25, step: 0.25, 'aria-label': `${t(`priority.${p}`)} – ${t(`sla.kind.${k}`)} (${t('sla.hoursUnit')})`, value: (targets[p]?.[k] ?? 60) / 60 });
     i.addEventListener('input', () => { targets[p] = { ...(targets[p] || {}), [k]: Math.max(1, Math.round(Number(i.value) * 60)) }; sync(); });
     return i;
   };
-  const holidays = h('textarea.mono', { rows: 6, placeholder: '2026-12-24 Heiligabend\n2026-12-25 1. Weihnachtstag' });
+  const holidays = h('textarea.mono', { rows: 6, placeholder: t('sla.holidaysPlaceholder') });
   holidays.value = s['sla.holidays'] || '';
   holidays.addEventListener('input', () => { s['sla.holidays'] = holidays.value; });
   const warn = h('input.num', { type: 'number', min: 10, max: 99, value: s['sla.warnPercent'] });

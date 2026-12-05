@@ -276,7 +276,12 @@ export async function main(argv, io = { stdin: process.stdin, stdout: process.st
       const keep2fa = args.flags.has('keep-2fa');
       db.transaction(() => {
         db.prepare('UPDATE users SET password_hash=?, active=1, approval_pending=0 WHERE id=?').run(hashPassword(password), u.id);
-        if (!keep2fa) db.prepare('UPDATE users SET totp_secret=NULL, totp_enabled=0, totp_last_step=0, recovery_codes=NULL WHERE id=?').run(u.id);
+        if (!keep2fa) {
+          db.prepare('UPDATE users SET totp_secret=NULL, totp_enabled=0, totp_last_step=0, recovery_codes=NULL WHERE id=?').run(u.id);
+          // Passkeys are a second factor too: a lost or stolen one would still sign in, and the 2FA step
+          // refuses to enroll an app next to it (err.mfaUsePasskey) – the admin would stay locked out (audit)
+          db.prepare('DELETE FROM user_passkeys WHERE user_id=?').run(u.id);
+        }
         db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
         // Pending "forgot password" links must not outlive the emergency reset (audit; as selfservice.js does)
         db.prepare("DELETE FROM account_tokens WHERE kind='reset' AND user_id=?").run(u.id);

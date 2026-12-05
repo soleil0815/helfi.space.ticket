@@ -72,6 +72,8 @@ body.m a:hover { text-decoration: none; }
 .m-topbar.is-root { padding-left: max(var(--m-pad), var(--safe-l)); }
 .m-title { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
 .m-topbar.is-root .m-title { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.2px; }
+/* A long root title ("Hello Maximilian, how can we help?") may take two lines instead of being cut off */
+.m-topbar.is-root .m-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; margin: 4px 0; }
 .m-actions { display: flex; align-items: center; gap: 2px; }
 .m-iconbtn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;

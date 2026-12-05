@@ -9,7 +9,7 @@
 //   ![Caption|small](/api/kb/images/…)   image (small | medium | full)
 //   [Text](https://… | /browse/IT-1 | /kb/3)       link
 //   @[Name](user:12)             @-mention (comments)
-import { h, icon } from './dom.js';
+import { h, icon, copyText } from './dom.js';
 import { t } from './i18n.js';
 import { state } from './state.js';
 
@@ -186,8 +186,9 @@ const INLINE = [
   { re: /(?=(`+))\1([\s\S]*?[^`])\1(?!`)/y, make: (m) => h('code', m[2].replace(/^ (.*) $/, '$1')) },
   // @-mention: a name tag (in the editor an atomic element that is saved as the token again)
   { re: /@\[([^\]\n]{1,120})\]\(user:(\d{1,10})\)/y, make: (m, o) => mentionEl(m[1], Number(m[2]), o) },
-  { re: /!\[([^\]\n]*)\]\(([^)\s]+)\)/y, make: (m) => (safeImg(m[2]) ? h('img', { src: m[2], alt: m[1].split('|')[0], loading: 'lazy' }) : document.createTextNode(m[0])) },
-  { re: /\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)/y, make: (m, o) => { const href = safeHref(m[2]); if (!href) return inline(m[1], o); const a = h('a', linkAttrs(href, o)); a.append(inline(m[1], { ...o, noAuto: true })); return a; } },
+  // Image and link: bounded lengths – unbounded, every "[" of a long text was searched to its end (quadratic)
+  { re: /!\[([^\]\n]{0,1000})\]\(([^)\s]{1,2000})\)/y, make: (m) => (safeImg(m[2]) ? h('img', { src: m[2], alt: m[1].split('|')[0], loading: 'lazy' }) : document.createTextNode(m[0])) },
+  { re: /\[((?:\\.|[^\]\\]){1,1000})\]\(([^)\s]{1,2000})\)/y, make: (m, o) => { const href = safeHref(m[2]); if (!href) return inline(m[1], o); const a = h('a', linkAttrs(href, o)); a.append(inline(m[1], { ...o, noAuto: true })); return a; } },
   { re: /\*\*((?:\\.|[^*\\]|\*(?!\*))+?)\*\*/y, make: (m, o) => wrap('strong', m[1], o) },
   { re: /\+\+((?:\\.|[^+\\]|\+(?!\+))+?)\+\+/y, make: (m, o) => wrap('u', m[1], o) },
   { re: /~~((?:\\.|[^~\\]|~(?!~))+?)~~/y, make: (m, o) => wrap('s', m[1], o) },
@@ -285,9 +286,7 @@ function codeBox(text) {
   const btn = h('button.code-copy', { type: 'button', title: label, 'aria-label': label, 'data-code-copy': '' }, icon('copy'));
   let timer = 0;
   btn.addEventListener('click', async () => {
-    let ok = false;
-    try { if (navigator.clipboard?.writeText && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch { /* fallback below */ }
-    if (!ok) ok = copyFallback(text);
+    const ok = await copyText(text);
     const done = ok ? t('code.copied') : t('code.copyFailed');
     btn.classList.toggle('done', ok);
     btn.replaceChildren(icon(ok ? 'check' : 'copy'));
@@ -302,20 +301,6 @@ function codeBox(text) {
   // Screen readers hear "Copied" without the focus moving
   const live = h('span.sr-only', { 'aria-live': 'polite' });
   return h('div.code-box', h('pre', h('code', text)), btn, live);
-}
-
-function copyFallback(text) {
-  const ta = h('textarea', { readonly: '', 'aria-hidden': 'true', style: 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0' });
-  ta.value = text;
-  const focus = document.activeElement;
-  document.body.append(ta);
-  ta.focus({ preventScroll: true });
-  ta.select();
-  let ok = false;
-  try { ok = document.execCommand('copy'); } catch { ok = false; }
-  ta.remove();
-  focus?.focus?.({ preventScroll: true });
-  return ok;
 }
 
 /** Text → element (view or, with { edit: true }, content for the editor) */

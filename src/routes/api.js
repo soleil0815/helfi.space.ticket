@@ -194,7 +194,7 @@ export function createApi(ctx) {
       if (!local.active && local.approval_pending) throw new HttpError(403, 'err.approvalPending');
       // Disabled: same response as for a wrong password (otherwise it would reveal that it is correct)
       if (!local.active) { limiter.fail(req.ip, username); throw new HttpError(401, 'err.invalidLogin'); }
-      const r1 = mfa.afterPrimary(req, res, local, 'local');
+      const r1 = mfa.afterPrimary(req, res, local, 'local', { passkeyUsable: ctx.passkeys.usableFor(users.rawById(local.id)) });
       if (r1.done) limiter.success(req.ip, username);
       return res.json(r1.done ? { user: publicUser(local) } : { mfa: r1.step, ...passkeyOffer(local) });
     }
@@ -224,7 +224,7 @@ export function createApi(ctx) {
       }
       const u = users.upsertExternal({ source: 'ldap', username: info.username, displayName: info.displayName, email: info.email, externalId: info.externalId, sid: info.sid, role, access: projectAccessFromGroups(info.groups, cfg) });
       if (!u.active) { limiter.fail(req.ip, username); throw new HttpError(401, 'err.invalidLogin'); }
-      const r2 = mfa.afterPrimary(req, res, u, 'ldap');
+      const r2 = mfa.afterPrimary(req, res, u, 'ldap', { passkeyUsable: ctx.passkeys.usableFor(users.rawById(u.id)) });
       if (r2.done) limiter.success(req.ip, username);
       return res.json(r2.done ? { user: publicUser(u) } : { mfa: r2.step, ...passkeyOffer(u) });
     }
@@ -1420,7 +1420,8 @@ export function createApi(ctx) {
       return confluenceAdapter({ type: c.type === 'server' ? 'server' : 'cloud', baseUrl: baseUrlOf(c), email: str(c.email, 254).trim(), token: str(c.token, 2000).trim(), username: str(c.username, 254).trim(), password: str(c.password, 1024), ...tlsConn(c) });
     }
     if (source === 'confluence-zip') {
-      if (!kbZip || kbZip.id !== str(c.uploadId, 64) || Date.now() - kbZip.at > 2 * 3600_000 || !fs.existsSync(kbZip.file)) throw new HttpError(400, 'err.importFileGone');
+      if (kbZip && Date.now() - kbZip.at > ZIP_TTL && !ctx.importer.running()) dropKbZip(); // too old: gone from disk, not only unusable
+      if (!kbZip || kbZip.id !== str(c.uploadId, 64) || Date.now() - kbZip.at > ZIP_TTL || !fs.existsSync(kbZip.file)) throw new HttpError(400, 'err.importFileGone');
       return confluenceExportAdapter({ file: kbZip.file, name: kbZip.name });
     }
     if (source === 'csv') {
@@ -1437,6 +1438,7 @@ export function createApi(ctx) {
   // Confluence space export (ZIP, HTML export): on disk in the staging folder, the latest one only, two hours,
   // removed after the import (or when the next one comes)
   let kbZip = null;
+  const ZIP_TTL = 2 * 3600_000;
   const dropKbZip = () => { if (kbZip) fs.rmSync(kbZip.file, { force: true }); kbZip = null; };
   const maxZipMb = () => { const n = Number(process.env.HELFI_IMPORT_MAX_ZIP_MB); return Number.isFinite(n) && n > 0 ? Math.min(n, 65536) : 2048; };
   // a few uploads per minute are plenty (each one is a large file on disk)
@@ -1456,6 +1458,13 @@ export function createApi(ctx) {
       dropKbZip();
       const name = Buffer.from(req.file.originalname || 'export.zip', 'latin1').toString('utf8').slice(0, 200);
       kbZip = { id: crypto.randomBytes(12).toString('hex'), file, name, at: Date.now() };
+      // Not imported within two hours: removed from disk (it may hold internal pages); not while an import runs
+      const mine = kbZip;
+      setTimeout(function expire() {
+        if (kbZip !== mine) return;
+        if (ctx.importer.running()) { setTimeout(expire, 60_000).unref?.(); return; }
+        dropKbZip();
+      }, ZIP_TTL).unref?.();
       // check right away that it is a readable ZIP with a space in it
       const a = confluenceExportAdapter({ file, name });
       a.kb.spaces().then((spaces) => {

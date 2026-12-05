@@ -26,7 +26,7 @@ export async function renderBoard(content, params) {
   const qInput = h('input.input-search', { type: 'search', placeholder: t('filter.search'), oninput: (e) => { filter.q = e.target.value.toLowerCase(); draw(); } });
   const assigneeAvatars = h('div.avatar-filter');
   const typeSel = select([['', t('filter.allTypes')], ...['incident', 'request', 'task', 'question'].map((x) => [x, t(`type.${x}`)])], '', {
-    class: 'select-sm', onchange: (e) => { filter.type = e.target.value; draw(); },
+    class: 'select-sm', 'aria-label': t('ticket.type'), onchange: (e) => { filter.type = e.target.value; draw(); },
   });
   const mineBtn = h('button.btn.btn-subtle', { type: 'button', onclick: () => { filter.mine = !filter.mine; mineBtn.classList.toggle('active', filter.mine); draw(); } }, t('board.onlyMine'));
   const toolbar = h('div.toolbar', h('div.toolbar-search', icon('search'), qInput), assigneeAvatars, typeSel, mineBtn);

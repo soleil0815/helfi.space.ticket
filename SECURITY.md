@@ -44,7 +44,7 @@ Du bekommst innerhalb weniger Tage eine Antwort. Korrekturen erscheinen als neue
 
 ## Unterstützte Versionen
 
-Korrekturen gibt es nur für das **neueste Release**. Das Update geht schnell: `./update.sh` oder die Container-Verwaltung (siehe README).
+Korrekturen gibt es nur für das **neueste Release** – einschließlich seiner Sicherheitsupdates (`<Version>-s<n>`, dasselbe Programm mit neueren Paketen), die einmal im Monat am Patchday (zweiter Dienstag) erscheinen. Das Update geht schnell: `./update.sh` oder die Container-Verwaltung (siehe README).
 
 ## Releases prüfen
 
