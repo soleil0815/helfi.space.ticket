@@ -144,6 +144,15 @@ export class Anonymizer {
   }
 }
 
+/**
+ * Import messages name what was being imported: ticket keys, article titles and file names of the source
+ * system ("Import: Kündigung Muster: Anhang „Abmahnung.pdf“ zu groß"). That is content – the package only
+ * says that such a message was logged.
+ */
+export function hideContent(line) {
+  return String(line).replace(/^(\S+ (?:WARN |ERROR|INFO |DEBUG) Import: ).*$/, '$1[message of the import, hidden]');
+}
+
 /** One settings value for the package */
 export function describeSetting(key, value) {
   const def = DEFAULTS[key];
@@ -301,7 +310,7 @@ export function createDiagnostics(ctx) {
 
   function logFileLines() {
     const read = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean); } catch { return []; } };
-    return [...read(`${paths.logFile}.1`), ...read(paths.logFile)].slice(-FILE_LINES);
+    return [...read(`${paths.logFile}.1`), ...read(paths.logFile)].slice(-FILE_LINES).map(hideContent);
   }
 
   /** Error overview: same message (without time and numbers) counted */
@@ -340,7 +349,7 @@ export function createDiagnostics(ctx) {
     out.push('## Services', '', table(a.value(services())));
     for (const [title, fn] of sections) out.push(`## ${title}`, '', table(a.value(safe(fn))));
     const fileLines = logFileLines();
-    const recentLines = recentLogLines().slice(-LOG_LINES);
+    const recentLines = recentLogLines().slice(-LOG_LINES).map(hideContent);
     out.push('## Error overview', '', '_Warnings and errors of the saved log (also from earlier runs), most frequent first._', '');
     const summary = errorSummary([...fileLines, ...recentLines.filter((l) => !fileLines.includes(l))]);
     out.push(summary.length ? summary.map(([k, n]) => `- ${n}× ${a.text(k)}`).join('\n') + '\n' : '_(none)_\n');
