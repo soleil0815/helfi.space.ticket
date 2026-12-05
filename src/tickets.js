@@ -291,6 +291,9 @@ export function createTickets(db, users, { settings = null } = {}) {
       else db.prepare("UPDATE tickets SET component_id=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").run(component.id, row.id);
       logActivity(row.id, userId, 'classified', kind, detail, component.name);
     })();
+    // Automation rules "component changes" (not for sorting existing tickets afterwards – that would fire
+    // rules on old tickets in bulk). A separate event: 'componentChanged' means "changed by an agent" for AI stats.
+    if (!backfill) events.emit('componentApplied', { ticketId: row.id, actor: userId ? users.byId(userId) : null });
     return ticketOut(rawById(row.id));
   }
 

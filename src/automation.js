@@ -486,6 +486,8 @@ export function createAutomation({ db, tickets, users, settings, mailer = null, 
   }));
   tickets.events.on('priorityChanged', later(({ ticketId, actor: by }) => handle({ type: 'fieldChanged', field: 'priority' }, ticketId, by)));
   tickets.events.on('componentChanged', later(({ ticketId, actor: by }) => handle({ type: 'fieldChanged', field: 'component' }, ticketId, by)));
+  // Component set by the AI (automatic mode or an accepted suggestion) or a keyword/sender rule afterwards
+  tickets.events.on('componentApplied', later(({ ticketId, actor: by }) => handle({ type: 'fieldChanged', field: 'component' }, ticketId, by)));
   tickets.events.on('slaLevel', later(({ ticketId, level }) => handle({ type: 'sla', level }, ticketId, null)));
 
   // ---------- Time rules ----------
