@@ -497,17 +497,26 @@ export function createAutomation({ db, tickets, users, settings, mailer = null, 
     if (basis === 'activity') return 't.updated_at';
     return "COALESCE((SELECT MAX(a.created_at) FROM activity a WHERE a.ticket_id=t.id AND a.action='changed' AND a.field='status'), t.created_at)";
   }
-  function timeCandidates(rule, tr, nowMs, limit) {
+  /**
+   * Tickets past the rule's hours, oldest phase first. after: { since, id } of the last row of the previous
+   * page; doneFor: a rule id – phases this rule already handled are left out (they must not fill the page).
+   */
+  function timeCandidates(rule, tr, nowMs, limit, { after = null, doneFor = null } = {}) {
     const cutoff = new Date(nowMs - tr.hours * 3600 * 1000).toISOString();
     const where = ['p.archived=0'];
     const args = [];
     if (rule.project_id) { where.push('t.project_id=?'); args.push(rule.project_id); }
     if (tr.status) { where.push('t.status=?'); args.push(tr.status); } else where.push("t.status<>'done'");
-    return db.prepare(`SELECT * FROM (SELECT t.id, ${sinceSql(tr.basis)} since FROM tickets t JOIN projects p ON p.id=t.project_id WHERE ${where.join(' AND ')})
-      WHERE since<=? ORDER BY since LIMIT ?`).all(...args, cutoff, limit);
+    const outer = ['since<=?'];
+    const outerArgs = [cutoff];
+    if (after) { outer.push('(since>? OR (since=? AND id>?))'); outerArgs.push(after.since, after.since, after.id); }
+    if (doneFor) { outer.push('NOT EXISTS (SELECT 1 FROM automation_done d WHERE d.rule_id=? AND d.ticket_id=c.id AND d.phase=c.since)'); outerArgs.push(doneFor); }
+    return db.prepare(`SELECT * FROM (SELECT t.id, ${sinceSql(tr.basis)} since FROM tickets t JOIN projects p ON p.id=t.project_id WHERE ${where.join(' AND ')}) c
+      WHERE ${outer.join(' AND ')} ORDER BY since, id LIMIT ?`).all(...args, ...outerArgs, limit);
   }
   const markDone = db.prepare('INSERT OR IGNORE INTO automation_done(rule_id,ticket_id,phase) VALUES(?,?,?)');
   const isDone = db.prepare('SELECT 1 FROM automation_done WHERE rule_id=? AND ticket_id=? AND phase=?');
+  const TIME_SCAN = 20000; // tickets looked at per time rule and check (conditions are checked here, not in SQL)
   function checkTime(nowMs = Date.now()) {
     let n = 0;
     const rules = db.prepare("SELECT * FROM automation_rules WHERE enabled=1 AND json_extract(trigger,'$.type')='time' ORDER BY project_id IS NOT NULL, position, id").all();
@@ -515,21 +524,31 @@ export function createAutomation({ db, tickets, users, settings, mailer = null, 
       try {
         const tr = parseJson(rule.trigger, {});
         const cond = parseJson(rule.conditions, {});
-        // Candidates beyond the batch come in the next check
-        for (const c of timeCandidates(rule, tr, nowMs, TIME_BATCH * 5)) {
-          if (isDone.get(rule.id, c.id, c.since)) continue;
-          const row = tickets.rawById(c.id);
-          if (!row || !conditionsMatch(cond, row)) continue;
-          if (!db.prepare('SELECT enabled FROM automation_rules WHERE id=?').get(rule.id)?.enabled) break;
-          // Mark first: even if an action fails, the rule does not repeat every five minutes
-          markDone.run(rule.id, c.id, c.since);
-          run(rule, row, 'time');
-          if (++n % TIME_BATCH === 0) break;
+        // Page through all candidates: tickets that do not fit the conditions must not hide newer ones
+        // that do. At most TIME_BATCH runs per rule and check – the rest comes in the next check.
+        let ran = 0; let scanned = 0; let after = null; let stop = false;
+        while (!stop && scanned < TIME_SCAN) {
+          const page = timeCandidates(rule, tr, nowMs, TIME_BATCH * 5, { after, doneFor: rule.id });
+          for (const c of page) {
+            after = c;
+            const row = tickets.rawById(c.id);
+            if (!row || !conditionsMatch(cond, row)) continue;
+            if (!db.prepare('SELECT enabled FROM automation_rules WHERE id=?').get(rule.id)?.enabled) { stop = true; break; }
+            // Mark first: even if an action fails, the rule does not repeat every five minutes
+            markDone.run(rule.id, c.id, c.since);
+            run(rule, row, 'time');
+            n++;
+            if (++ran >= TIME_BATCH) { stop = true; break; }
+          }
+          scanned += page.length;
+          if (page.length < TIME_BATCH * 5) break;
         }
       } catch (e) { log.warn('Automation time rule failed', { rule: rule.id, error: e.message }); }
     }
-    // Phases that ended long ago are no longer needed
-    db.prepare("DELETE FROM automation_done WHERE created_at<strftime('%Y-%m-%dT%H:%M:%fZ','now','-400 days')").run();
+    // Phases that ended long ago are no longer needed – only marks followed by a newer phase of the same
+    // rule and ticket: the latest mark may still be the current phase (e.g. "created", or "done" for years)
+    db.prepare(`DELETE FROM automation_done WHERE created_at<strftime('%Y-%m-%dT%H:%M:%fZ','now','-400 days')
+      AND EXISTS (SELECT 1 FROM automation_done n WHERE n.rule_id=automation_done.rule_id AND n.ticket_id=automation_done.ticket_id AND n.phase>automation_done.phase)`).run();
     return n;
   }
   let timer = null;
