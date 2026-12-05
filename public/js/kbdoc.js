@@ -186,8 +186,9 @@ const INLINE = [
   { re: /(?=(`+))\1([\s\S]*?[^`])\1(?!`)/y, make: (m) => h('code', m[2].replace(/^ (.*) $/, '$1')) },
   // @-mention: a name tag (in the editor an atomic element that is saved as the token again)
   { re: /@\[([^\]\n]{1,120})\]\(user:(\d{1,10})\)/y, make: (m, o) => mentionEl(m[1], Number(m[2]), o) },
-  { re: /!\[([^\]\n]*)\]\(([^)\s]+)\)/y, make: (m) => (safeImg(m[2]) ? h('img', { src: m[2], alt: m[1].split('|')[0], loading: 'lazy' }) : document.createTextNode(m[0])) },
-  { re: /\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)/y, make: (m, o) => { const href = safeHref(m[2]); if (!href) return inline(m[1], o); const a = h('a', linkAttrs(href, o)); a.append(inline(m[1], { ...o, noAuto: true })); return a; } },
+  // Image and link: bounded lengths – unbounded, every "[" of a long text was searched to its end (quadratic)
+  { re: /!\[([^\]\n]{0,1000})\]\(([^)\s]{1,2000})\)/y, make: (m) => (safeImg(m[2]) ? h('img', { src: m[2], alt: m[1].split('|')[0], loading: 'lazy' }) : document.createTextNode(m[0])) },
+  { re: /\[((?:\\.|[^\]\\]){1,1000})\]\(([^)\s]{1,2000})\)/y, make: (m, o) => { const href = safeHref(m[2]); if (!href) return inline(m[1], o); const a = h('a', linkAttrs(href, o)); a.append(inline(m[1], { ...o, noAuto: true })); return a; } },
   { re: /\*\*((?:\\.|[^*\\]|\*(?!\*))+?)\*\*/y, make: (m, o) => wrap('strong', m[1], o) },
   { re: /\+\+((?:\\.|[^+\\]|\+(?!\+))+?)\+\+/y, make: (m, o) => wrap('u', m[1], o) },
   { re: /~~((?:\\.|[^~\\]|~(?!~))+?)~~/y, make: (m, o) => wrap('s', m[1], o) },
