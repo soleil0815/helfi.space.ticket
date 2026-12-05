@@ -194,7 +194,7 @@ export function createApi(ctx) {
       if (!local.active && local.approval_pending) throw new HttpError(403, 'err.approvalPending');
       // Disabled: same response as for a wrong password (otherwise it would reveal that it is correct)
       if (!local.active) { limiter.fail(req.ip, username); throw new HttpError(401, 'err.invalidLogin'); }
-      const r1 = mfa.afterPrimary(req, res, local, 'local');
+      const r1 = mfa.afterPrimary(req, res, local, 'local', { passkeyUsable: ctx.passkeys.usableFor(users.rawById(local.id)) });
       if (r1.done) limiter.success(req.ip, username);
       return res.json(r1.done ? { user: publicUser(local) } : { mfa: r1.step, ...passkeyOffer(local) });
     }
@@ -224,7 +224,7 @@ export function createApi(ctx) {
       }
       const u = users.upsertExternal({ source: 'ldap', username: info.username, displayName: info.displayName, email: info.email, externalId: info.externalId, sid: info.sid, role, access: projectAccessFromGroups(info.groups, cfg) });
       if (!u.active) { limiter.fail(req.ip, username); throw new HttpError(401, 'err.invalidLogin'); }
-      const r2 = mfa.afterPrimary(req, res, u, 'ldap');
+      const r2 = mfa.afterPrimary(req, res, u, 'ldap', { passkeyUsable: ctx.passkeys.usableFor(users.rawById(u.id)) });
       if (r2.done) limiter.success(req.ip, username);
       return res.json(r2.done ? { user: publicUser(u) } : { mfa: r2.step, ...passkeyOffer(u) });
     }

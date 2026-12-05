@@ -72,14 +72,15 @@ export function createMfa({ db, settings, sessions, users, policy, limiter }) {
      *  { step: 'code' | 'enroll' }    → second step required (cookie set)
      * Throws err.mfaEnrollInternal if 2FA is required but not enrolled and enrollment from here is not allowed.
      */
-    afterPrimary(req, res, u, method, { trustedSecondFactor = false } = {}) {
+    afterPrimary(req, res, u, method, { trustedSecondFactor = false, passkeyUsable = false } = {}) {
       cleanup();
       const required = policy.mfaRequired(req, u);
       if (!required || trustedSecondFactor) {
         sessions.create(res, u.id, req.ip, method, { mfa: required || trustedSecondFactor });
         return { done: true };
       }
-      if (!u.totp_enabled && !canEnrollHere(req)) throw new HttpError(403, 'err.mfaEnrollInternal');
+      // An account with a usable passkey confirms the step with it (enrolling an app is refused for it anyway)
+      if (!u.totp_enabled && !passkeyUsable && !canEnrollHere(req)) throw new HttpError(403, 'err.mfaEnrollInternal');
       const id = randomToken(24);
       pending.set(id, { userId: u.id, method, enroll: !u.totp_enabled, secret: null, attempts: 0, at: Date.now() });
       res.cookie(PENDING_COOKIE, id, cookieOpts());
