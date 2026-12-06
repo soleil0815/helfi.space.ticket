@@ -1,7 +1,7 @@
 # Helfi.Space – container image
 # Built by GitHub Actions for linux/amd64 and linux/arm64 (ghcr.io/soleil0815/helfi.space.ticket)
 
-# Base image pinned by digest (reproducible); Dependabot proposes new digests
+# Base image pinned by digest (reproducible); the security update on patch day builds with the newest digest
 FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS deps
 WORKDIR /app
 # Build tools only in case better-sqlite3 finds no prebuilt binary

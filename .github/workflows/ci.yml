@@ -13,7 +13,7 @@
 #   Build provenance (actions/attest-build-provenance) is signed for the image digest and the offline
 #   images before anything is published – check with: gh attestation verify oci://ghcr.io/… --owner soleil0815
 #   Publishing happens in the environment "release" (branch main only). Only one release runs at a time.
-# Actions are pinned to commit SHAs (Dependabot keeps them current).
+# Actions are pinned to commit SHAs (raised deliberately, e.g. in the code audit – no automatic update PRs).
 name: CI
 
 on:

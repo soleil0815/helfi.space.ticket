@@ -29,7 +29,7 @@ body="$(printf '%s\n' \
   "The daily scan found **$n fixable HIGH/CRITICAL vulnerabilities** in \`ghcr.io/$GITHUB_REPOSITORY:latest\`." \
   "" \
   "They are fixed upstream (Alpine/Node packages or npm dependencies) – a new build picks them up." \
-  "**To do:** nothing – the security update on patch day (second Tuesday of the month) picks them up. Urgent: start it now (Actions → Security update → Run workflow → main). If a fix needs a new dependency version: merge the Dependabot PRs and publish a release (Actions → CI → Run workflow)." \
+  "**To do:** nothing – the security update on patch day (second Tuesday of the month) picks them up. Urgent: start it now (Actions → Security update → Run workflow → main). If a fix needs a new dependency version: raise it in a pull request and publish a release (Actions → CI → Run workflow)." \
   "" \
   "| Severity | ID | Package | Installed | Fixed in |" \
   "|---|---|---|---|---|" \
