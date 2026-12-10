@@ -1,8 +1,10 @@
 # Daily check of the PUBLISHED image (latest): are there fixable HIGH/CRITICAL vulnerabilities
 # that a new build would fix (new Alpine/Node packages, updated dependencies)?
-# If so, an issue is opened (or updated). It changes nothing itself: the security update on patch day (second
-# Tuesday of the month, security-update.yml) brings the fix – for an urgent fix start it by hand
-# (Actions → Security update → Run workflow). Same rule as in all programs.
+# If so, an issue is opened (or updated), and the job start-security-update starts the security update
+# (security-update.yml) right away – owner's decision 2026-12-10: a fix is published as soon as it is there, not on
+# the next patch day (second Tuesday). If the fix is not available yet (e.g. not in Alpine, or an npm fix younger
+# than 7 days), the security update finds nothing changed and publishes nothing; the next daily scan starts it again.
+# The scan job itself only reads and writes the issue; only the small start job may start a workflow.
 # The issue is closed automatically once the published image is clean again.
 name: Image scan
 
@@ -25,6 +27,8 @@ jobs:
   scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      fixable: ${{ steps.fixable.outputs.fixable }}
     permissions:
       contents: read
       packages: read
@@ -44,6 +48,11 @@ jobs:
         run: sh .github/scripts/trivy-scan.sh "$IMAGE:latest" trivy-amd64.json
       - name: Scan latest (arm64)
         run: sh .github/scripts/trivy-scan.sh "$IMAGE:latest" trivy-arm64.json linux/arm64
+      - name: Fixable findings? (the reports only hold fixable HIGH/CRITICAL – --ignore-unfixed)
+        id: fixable
+        run: |
+          n=$(jq -s '[.[] | .Results[]? | .Vulnerabilities[]?] | length' trivy-amd64.json trivy-arm64.json)
+          if [ "$n" -gt 0 ]; then echo "fixable=true" >> "$GITHUB_OUTPUT"; else echo "fixable=false" >> "$GITHUB_OUTPUT"; fi
       - name: Open, update or close the issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -54,3 +63,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: sh .github/scripts/vuln-grace.sh update vuln-state.tsv trivy-amd64.json trivy-arm64.json
+
+  # A fixable finding in the published image: start the security update now (owner's decision 2026-12-10). Own job
+  # with only actions: write – no checkout, no scanner; only the scheduled scan on main does it (by hand: report only).
+  start-security-update:
+    needs: scan
+    if: needs.scan.outputs.fixable == 'true' && github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start Actions → Security update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/security-update.yml/dispatches" -f ref=main
+          echo "::notice title=Security update::latest has a fixable vulnerability – the security update was started (Actions → Security update)."

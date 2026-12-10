@@ -4,6 +4,9 @@
 #   Catalytix, AssetLotse, Pocket Knife, SAMAUDIT and SAMonboarding. The schedule starts every Tuesday,
 #   .github/scripts/patchday.sh only lets the second one through (a cron line cannot say "second Tuesday").
 #   By hand at any time (urgent fix): Actions → Security update → Run workflow (branch main).
+#   Also started by the daily image scan (image-scan.yml, job start-security-update) as soon as the published latest
+#   has a fixable HIGH/CRITICAL vulnerability – owner's decision 2026-12-10: a fix is published when it is there,
+#   not a month later. Nothing changed (fix not available yet) → nothing happens; the next daily scan tries again.
 # What: the code of the highest release (tag v<version> on main with a published GitHub release – never unreleased
 #   commits, a reserved tag of a failed release or a tag from another branch), with
 #   - the newest base image of the same Node line (e.g. node:24-alpine, new digest – never a new Node version),

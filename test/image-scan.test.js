@@ -68,6 +68,33 @@ test('Scan workflow: daily, only reads the repo, writes issues, pinned actions',
   assert.match(yml, /trivy-scan\.sh "\$IMAGE:latest" trivy-arm64\.json linux\/arm64/);
 });
 
+test('Scan workflow: a fixable finding starts the security update (owner 2026-12-10), from its own small job', () => {
+  const yml = fs.readFileSync(path.join(root, '.github/workflows/image-scan.yml'), 'utf8');
+  const i = yml.indexOf('\n  start-security-update:\n');
+  assert.ok(i > 0, 'job start-security-update');
+  const scan = yml.slice(yml.indexOf('\n  scan:\n'), i);
+  const start = yml.slice(i);
+  assert.match(scan, /fixable: \$\{\{ steps\.fixable\.outputs\.fixable \}\}/);
+  assert.match(scan, /jq -s '\[\.\[\] \| \.Results\[\]\? \| \.Vulnerabilities\[\]\?\] \| length' trivy-amd64\.json trivy-arm64\.json/);
+  assert.doesNotMatch(scan, /\n {6}actions: write/, 'the scanner cannot start workflows');
+  assert.match(start, /if: needs\.scan\.outputs\.fixable == 'true' && github\.event_name == 'schedule' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(start, /permissions:\n {6}actions: write\n {4}steps:/, 'only actions: write');
+  assert.match(start, /actions\/workflows\/security-update\.yml\/dispatches" -f ref=main/);
+  assert.doesNotMatch(start, /checkout|trivy|docker/, 'no foreign code or data in the job that can start workflows');
+});
+
+test('Scan workflow: the fixable check counts both reports (jq)', { skip: !hasJq && 'jq missing' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'helfi-fix-'));
+  const count = (a, b) => {
+    fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify(a));
+    fs.writeFileSync(path.join(dir, 'b.json'), JSON.stringify(b));
+    return execFileSync('jq', ['-s', '[.[] | .Results[]? | .Vulnerabilities[]?] | length', path.join(dir, 'a.json'), path.join(dir, 'b.json')], { encoding: 'utf8' }).trim();
+  };
+  assert.equal(count(report(), { Results: [] }), '0');
+  assert.equal(count(report(), report(vuln('CVE-9', 'musl'))), '1');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('Dockerfile: yarn removed, node_modules pruned and the driver checked', () => {
   const df = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
   assert.match(df, /\/opt\/yarn-v\* \/usr\/local\/bin\/yarn \/usr\/local\/bin\/yarnpkg/);

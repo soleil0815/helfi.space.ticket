@@ -19,7 +19,7 @@ You will get an answer within a few days. Fixes are released as a new version; t
 
 ## Supported versions
 
-Only the **latest release** receives fixes – including its security updates (`<version>-s<n>`, same program with newer packages), published once a month on patch day (the second Tuesday). Updating is quick: `./update.sh` or your container manager (see README).
+Only the **latest release** receives fixes – including its security updates (`<version>-s<n>`, same program with newer packages), published once a month on patch day (the second Tuesday) and as soon as a fixable HIGH/CRITICAL vulnerability is found in the published image. Updating is quick: `./update.sh` or your container manager (see README).
 
 ## Verifying releases
 
@@ -44,7 +44,7 @@ Du bekommst innerhalb weniger Tage eine Antwort. Korrekturen erscheinen als neue
 
 ## Unterstützte Versionen
 
-Korrekturen gibt es nur für das **neueste Release** – einschließlich seiner Sicherheitsupdates (`<Version>-s<n>`, dasselbe Programm mit neueren Paketen), die einmal im Monat am Patchday (zweiter Dienstag) erscheinen. Das Update geht schnell: `./update.sh` oder die Container-Verwaltung (siehe README).
+Korrekturen gibt es nur für das **neueste Release** – einschließlich seiner Sicherheitsupdates (`<Version>-s<n>`, dasselbe Programm mit neueren Paketen), die einmal im Monat am Patchday (zweiter Dienstag) erscheinen und sobald im veröffentlichten Image eine behebbare Lücke der Stufe HIGH/CRITICAL gefunden wird. Das Update geht schnell: `./update.sh` oder die Container-Verwaltung (siehe README).
 
 ## Releases prüfen
 
