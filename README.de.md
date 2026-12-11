@@ -39,6 +39,32 @@ Ein schlankes Ticketsystem für IT-Abteilungen und Institute, auf Deutsch und En
 
 **Handbuch (PDF):** [Deutsch](docs/Handbuch.pdf) · [English](docs/Manual.en.pdf) – für Benutzer, Bearbeiter und Administratoren.
 
+## Wie groß darf es werden?
+
+Helfi.Space ist nicht nur etwas für ein kleines Team. Alle Daten liegen in einer SQLite-Datei – kein eigener Datenbankserver, den man einrichten, pflegen und aktualisieren muss – und eine Sicherung ist eine Kopie dieser Datei. Ein Ticketsystem liest viel mehr, als es schreibt, und genau das kann SQLite sehr gut.
+
+Gemessen mit dem Lasttest in diesem Repository: 100.000 Tickets mit 300.000 Antworten in fünf Projekten, auf einem kleinen Rechner mit **2 CPU-Kernen und 8 GB RAM**:
+
+| Ein Klick, sonst arbeitet niemand | Median | langsamste 5 % |
+|---|---|---|
+| Ticket öffnen, Antwort schreiben | 4 ms | 7 ms |
+| Warteschlange eines Projekts, meine offenen Tickets, Zähler in der Seitenleiste | 4–7 ms | 23 ms |
+| Volltextsuche | 0,1–0,15 s | 0,17 s |
+
+| Bearbeiter gleichzeitig (jeder klickt im Schnitt alle 10 s) | Median | langsamste 5 % |
+|---|---|---|
+| 50 | 7 ms | 0,17 s |
+| 100 | 6 ms | 0,18 s |
+| 200 | 4 ms | 0,13 s |
+| 400 | 5 ms | 0,37 s |
+
+Bei 400 Bearbeitern stauen sich die Suchen (die langsamsten 5 % der Suchen brauchen 1,6 s); alles andere bleibt unter 0,04 s. Klicken alle Bearbeiter ohne jede Pause, beantwortet dieser Rechner rund 80 Anfragen pro Sekunde.
+
+- **Suche in eigenen Threads:** Der Volltextindex liegt in einer eigenen Datei `search.sqlite` neben `helfi.sqlite`. Ein Hilfsthread hält ihn aktuell, ein zweiter beantwortet die Suchen – so hält keins von beiden die übrigen Anfragen auf. Der Index wird aus den Tickets abgeleitet: Er gehört nicht in die Sicherungen und wird bei Bedarf von selbst im Hintergrund neu aufgebaut (fehlt er oder wurde eine Sicherung zurückgespielt) – 100.000 Tickets in unter einer Minute. Bis er fertig ist, findet eine Suche weniger.
+- **Grenzen:** Helfi.Space läuft auf einem Server, nicht als Cluster. Fällt der Server aus, steht Helfi.Space, bis er wieder läuft oder die Sicherung zurückgespielt ist – also den Ordner `data/` oder die ganze VM sichern (z. B. mit Proxmox). Der Ordner `data/` muss auf einer lokalen Platte liegen, nicht auf einer Netzwerkfreigabe (NFS/SMB): SQLite braucht zuverlässiges Sperren von Dateien.
+- **Hardware:** Ein schnellerer Prozessor hilft mehr als mehr Kerne. Es sollte genug RAM da sein, dass Datenbank und Index im Cache bleiben (bei 100.000 Tickets zusammen etwa 1,1 GB).
+- **Selbst messen:** `npm ci && node scripts/loadtest.mjs --tickets=20000` in einer Kopie des Repositorys – am besten auf einem Testrechner, der Test nutzt den ganzen Prozessor. Er baut in einem temporären Ordner eine Wegwerf-Instanz mit erzeugten Tickets auf und fasst nie eine echte Installation an; die Optionen (Zahl der Tickets, Bearbeiter, Pause zwischen den Klicks) stehen oben im Skript.
+
 ---
 
 ## Installation
@@ -859,6 +885,7 @@ Die Datei hat eine Versionsnummer (`HELFI_COMPOSE_VERSION`). Braucht eine neue P
 - **Herunterladen:** Jede Sicherung lässt sich dort mit ⤓ als ZIP-Datei herunterladen, *Sichern und herunterladen* macht beides in einem Schritt. Die ZIP enthält die Datenbank (`helfi.sqlite`, gepackt deutlich kleiner) und eine `INFO.txt` mit der Anleitung zum Wiederherstellen. Die Anmeldesitzungen sind darin entfernt (sonst ließe sich mit der Datei jede angemeldete Sitzung übernehmen) – nach dem Zurückspielen melden sich alle neu an; für die Dauer des Downloads liegt kurz eine bereinigte Kopie im Sicherungsordner (reicht der freie Platz dafür nicht, lehnt Helfi.Space den Download mit Hinweis ab, statt das Laufwerk zu füllen). Auch auf dem Server speichert Helfi.Space Sitzungen nur als Hash, Sicherungen enthalten also keine verwendbaren Anmeldungen. Sicherungen über 4 GB werden als ZIP64 geliefert. Anhänge und `secret.key` sind mit Absicht nicht dabei: Mit dem Schlüssel ließen sich die gespeicherten Kennwörter entschlüsseln. Auf derselben Installation reicht die ZIP zum Zurückspielen; für eine neue Installation braucht es zusätzlich `secret.key` vom Docker-Host. Nur für Admins, jeder Download steht im Protokoll.
 - **Mitsichern:** den ganzen Ordner `data/`, einschließlich `secret.key`. Ohne diese Datei lassen sich gespeicherte Kennwörter (Dienstkonto, Postfach, SSO) und 2FA-Schlüssel nicht mehr entschlüsseln. Helfi.Space startet dann nicht und meldet das im Protokoll. Alternativ `HELFI_SECRET` (mindestens 16 Zeichen) in der `.env` setzen, aber gleich bei der Einrichtung: Ein späterer Wechsel zwischen `secret.key` und `HELFI_SECRET` macht gespeicherte Daten unlesbar.
 - Die Sicherungen in `data/backups/` enthalten nur die Datenbank. Anhänge (`data/attachments/`) und `secret.key` liegen daneben. Deshalb immer den ganzen Ordner `data/` auf ein anderes Laufwerk sichern.
+- **Suchindex:** `data/search.sqlite` wird nicht gesichert – er ist aus den Tickets abgeleitet. Nach dem Zurückspielen einer Sicherung (oder wenn die Datei fehlt) merkt Helfi.Space das beim Start und baut ihn im Hintergrund neu auf ([Wie groß darf es werden?](#wie-groß-darf-es-werden)).
 - **Aufbewahrung:** *Administration → System → Sicherungen aufbewahren* (Standard 10, 1–100). Die Zahl gilt je Art: täglich, von Hand, vor Versionswechsel, vor Projekt-Löschen und vor Import. Ältere werden gelöscht, mindestens die neueste jeder Art bleibt immer. Bei den täglichen Sicherungen entspricht die Zahl den Tagen, die sie zurückreichen (10 = 10 Tage); im Ordner können insgesamt bis zu fünfmal so viele Dateien liegen. Aufgeräumt wird beim Speichern, beim Start und nach jeder Sicherung. `HELFI_BACKUP_KEEP_DAYS` gilt nicht mehr.
 
 ## Ausgesperrt? (Notfallzugang)

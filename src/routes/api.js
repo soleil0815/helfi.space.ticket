@@ -719,8 +719,10 @@ export function createApi(ctx) {
   });
   r.get('/summary', requireRole('agent'), (req, res) => res.json(tickets.summary(req.user, req.query.project ? str(req.query.project, 20) : null)));
 
-  r.get('/tickets', (req, res) => {
+  r.get('/tickets', async (req, res) => {
     const q = req.query;
+    // A full-text search runs in the helper thread first – the server keeps answering others meanwhile
+    if (q.q) await tickets.prepareSearch(req.user, String(q.q));
     // Pages: ?page=N&pageSize=M (max 500) → { tickets, total, page, pageSize }; without page as before (limit)
     const paged = q.page !== undefined;
     const pageSize = Math.min(500, Math.max(1, int(q.pageSize) || 100));

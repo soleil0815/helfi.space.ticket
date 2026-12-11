@@ -1159,6 +1159,32 @@ export const MIGRATIONS = [
       ORDER BY c.created_at DESC, c.id DESC LIMIT 1) = 1;
     `,
   },
+  {
+    id: 60,
+    name: 'Indexes for queues and counters with many tickets',
+    sql: `
+    -- Measured with 100,000 tickets (scripts/loadtest.mjs): queues and counters walked through every
+    -- ticket of a project to find the few open ones. Open tickets per project and per assignee, done
+    -- tickets by resolution date and all tickets per project by date now each have their own index.
+    CREATE INDEX IF NOT EXISTS idx_tickets_open ON tickets(project_id, updated_at) WHERE status <> 'done';
+    CREATE INDEX IF NOT EXISTS idx_tickets_open_assignee ON tickets(assignee_id, updated_at) WHERE status <> 'done';
+    CREATE INDEX IF NOT EXISTS idx_tickets_done ON tickets(project_id, resolved_at) WHERE status = 'done';
+    CREATE INDEX IF NOT EXISTS idx_tickets_project_updated ON tickets(project_id, updated_at);
+    CREATE INDEX IF NOT EXISTS idx_tickets_project_created ON tickets(project_id, created_at);
+    `,
+  },
+  {
+    id: 61,
+    name: 'Full-text index in its own file (search.sqlite)',
+    sql: `
+    -- The search index moves to search.sqlite next to this file (src/search-index.js): kept current
+    -- by a helper thread, so its occasional reorganizing no longer holds up the server. It is built
+    -- there anew in the background at the next start. search_dirty and its triggers stay here.
+    DROP TABLE IF EXISTS ticket_fts;
+    -- The freed pages stay in the file until it is compacted once (compactAfterIndexMove below)
+    INSERT OR REPLACE INTO meta(key, value) VALUES ('vacuum_due', '1');
+    `,
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].id;
@@ -1546,5 +1572,48 @@ export async function openDatabase(file = paths.db, { appVersion = config.versio
     }
   }
   setMeta(db, 'app_version', appVersion);
+  compactAfterIndexMove(db, file);
+  optimizeDatabase(db, { initial: true });
   return db;
+}
+
+/**
+ * Once after the search index moved to its own file (migration 61): compact the database, so the file
+ * and every backup lose the space of the old index (often more than half). VACUUM writes a full copy
+ * first – only if there is clearly enough free space; otherwise it is tried again at the next start.
+ */
+function compactAfterIndexMove(db, file) {
+  if (getMeta(db, 'vacuum_due') !== '1') return;
+  try {
+    const free = db.pragma('freelist_count', { simple: true }) * db.pragma('page_size', { simple: true });
+    const size = fs.statSync(file).size;
+    let room = Infinity;
+    try { const st = fs.statfsSync(path.dirname(file)); room = st.bavail * st.bsize; } catch { /* unknown: try */ }
+    if (free > 1024 * 1024 && room < size * 1.2) {
+      log.warn(`Not enough free disk space to compact the database (needs about ${Math.round(size * 1.2 / 2 ** 20)} MB) – tried again at the next start`);
+      return;
+    }
+    if (free > 1024 * 1024) {
+      const t0 = Date.now();
+      db.exec('VACUUM');
+      log.info(`Database compacted after moving the search index: ${Math.round(size / 2 ** 20)} → ${Math.round(fs.statSync(file).size / 2 ** 20)} MB in ${Date.now() - t0} ms`);
+    }
+    db.prepare("DELETE FROM meta WHERE key='vacuum_due'").run();
+  } catch (e) {
+    log.warn('Database could not be compacted – tried again at the next start', { error: e.message });
+  }
+}
+
+/**
+ * Keep SQLite's statistics current, so it picks the fitting index for queues and search (otherwise
+ * it guesses and may read far more tickets than needed). At startup with the limit SQLite recommends
+ * for this (quick even with large databases), then once a day (server.js). Never breaks anything:
+ * a failure only means the old statistics stay.
+ */
+export function optimizeDatabase(db, { initial = false } = {}) {
+  try {
+    db.pragma(initial ? 'optimize = 0x10002' : 'optimize');
+  } catch (e) {
+    log.warn('Database statistics could not be updated', { error: e.message });
+  }
 }

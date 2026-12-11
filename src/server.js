@@ -1,7 +1,7 @@
 // Entry point: open the database, start background tasks, HTTP server.
 import fs from 'node:fs';
 import { config, paths } from './config.js';
-import { openDatabase, backupDatabase, pruneBackups, packPendingBackups, DatabaseTooNewError, verifyKey, WrongKeyError } from './db.js';
+import { openDatabase, optimizeDatabase, backupDatabase, pruneBackups, packPendingBackups, DatabaseTooNewError, verifyKey, WrongKeyError } from './db.js';
 import { initMasterKey } from './lib/crypto.js';
 import { createApp } from './app.js';
 import * as ldap from './auth/ldap.js';
@@ -54,6 +54,7 @@ async function main() {
       // Unsent uploads (pasted images, files for a reply) that nobody claimed within a day
       const drafts = ctx.tickets.purgeDrafts();
       if (drafts) log.info(`Removed ${drafts} unsent attachment draft(s)`);
+      optimizeDatabase(db);
       await backupDatabase(db, 'taeglich');
       pruneBackups(ctx.settings.get('backup.keep'));
     } catch (e) { log.error('Daily backup failed', { error: e.message }); }
@@ -70,7 +71,7 @@ async function main() {
   const shutdown = (sig) => {
     log.info(`${sig} received, shutting down ...`);
     ctx.poller.stop();
-    server.close(() => { db.close(); process.exit(0); });
+    server.close(() => { ctx.tickets.search.close(); db.close(); process.exit(0); });
     setTimeout(() => process.exit(0), 5000).unref();
   };
   process.on('SIGTERM', () => shutdown('SIGTERM'));

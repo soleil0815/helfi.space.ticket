@@ -56,13 +56,13 @@ export function createAiDuplicates({ db, tickets, ai }) {
   const keyOf = (r) => `${r.project_key}-${r.number}`;
 
   /** Similar open tickets of the last weeks in the same project (full-text search, no AI) */
-  function candidates(row) {
+  async function candidates(row) {
     const words = significantWords([{ title: row.title, text: row.description }]);
     if (!words.length) return [];
     const since = new Date(Date.now() - CANDIDATE_DAYS * 86400000).toISOString();
     const out = [];
     // Project, open and date window filtered in the search itself, before its limit
-    const ids = tickets.search.similar(words, { limit: 40, projectId: row.project_id, openOnly: true, createdFrom: since, createdTo: row.created_at });
+    const ids = await tickets.search.similar(words, { limit: 40, projectId: row.project_id, openOnly: true, createdFrom: since, createdTo: row.created_at }, { wait: true });
     for (const id of ids) {
       if (id === row.id) continue;
       const c = tickets.rawById(id);
@@ -76,7 +76,7 @@ export function createAiDuplicates({ db, tickets, ai }) {
   async function check(ticketId) {
     const row = tickets.rawById(ticketId);
     if (!row || row.status === 'done' || !on()) return null;
-    const list = candidates(row);
+    const list = await candidates(row);
     if (!list.length) return null; // nothing similar: no AI call at all
     const cfg = ai.config();
     const answer = await ai.timed('duplicates', keyOf(row), cfg, () => ai.chat(duplicateMessages({ key: keyOf(row), title: row.title, description: row.description }, list), { maxTokens: 300, cfg }));
