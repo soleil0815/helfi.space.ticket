@@ -56,6 +56,7 @@ export function createTickets(db, users, { settings = null } = {}) {
   // Full-text search: catch up the index at startup (after an update once for all tickets)
   const search = createSearch(db);
   try {
+    // With the helper threads the index is built in the background (nothing to do here)
     const t0 = Date.now(); const n = search.flush();
     if (n > 100) log.info(`Search index built: ${n} tickets in ${Date.now() - t0} ms`);
   } catch (e) { log.warn('Search index could not be built', { error: e.message }); }
@@ -333,6 +334,29 @@ export function createTickets(db, users, { settings = null } = {}) {
     return agentFor(user, row) || isCustomer(user, row) || (!!user && !!approverStmt.get(row.id, user.id));
   }
 
+  /**
+   * Have the full-text searches a list with this search text needs done in the helper thread first
+   * (same choice as listFilter below), so the server stays free for other requests meanwhile.
+   * Afterwards count() and list() only pick up the results. Never fails.
+   */
+  async function prepareSearch(user, text) {
+    const q = String(text || '').trim().slice(0, 300);
+    if (!q || /^([A-Za-z][A-Za-z0-9]{1,9})-(\d+)$/.test(q)) return;
+    if (isAgent(user) && agentProjects(user) !== null) {
+      await search.prefetch(q, { internal: true });
+      if (ownElsewhere(user)) await search.prefetch(q, { internal: false });
+    } else {
+      await search.prefetch(q, { internal: isAgent(user) });
+    }
+  }
+
+  /** Does an agent of some projects have own requests (reporter, participant, approver) outside them? */
+  function ownElsewhere(user) {
+    const ps = projectScopeSql(user);
+    return db.prepare(`SELECT 1 FROM tickets t WHERE NOT (${ps.sql}) AND (t.reporter_id=? OR t.id IN (SELECT ticket_id FROM ticket_participants WHERE user_id=?)
+      OR t.id IN (SELECT ticket_id FROM approvals WHERE approver_id=?)) LIMIT 1`).get(...ps.args, user.id, user.id, user.id);
+  }
+
   /** WHERE clause of the ticket list (also used to count saved filters) */
   function listFilter(user, f, { ids } = {}) {
     const where = [];
@@ -391,9 +415,12 @@ export function createTickets(db, users, { settings = null } = {}) {
       const km = /^([A-Za-z][A-Za-z0-9]{1,9})-(\d+)$/.exec(q);
       if (km) { where.push('(p.key=? AND t.number=?)'); args.push(km[1].toUpperCase(), Number(km[2])); }
       else if (isAgent(user) && scope !== null) {
-        // Internal notes only count for tickets of their own projects – elsewhere they are a user
+        // Internal notes only count for tickets of their own projects – elsewhere they are a user.
+        // The public search for elsewhere only when they have requests there at all (rare – it would
+        // run the full-text search a second time for nothing).
         const inner = search.find(q, { internal: true });
-        const outer = search.find(q, { internal: false });
+        const elsewhere = !!ownElsewhere(user);
+        const outer = elsewhere ? search.find(q, { internal: false }) : null;
         if (inner || outer) {
           const ps = projectScopeSql(user);
           const ids = [...new Set([...(inner?.ids || []), ...(outer?.ids || [])])];
@@ -435,11 +462,18 @@ export function createTickets(db, users, { settings = null } = {}) {
     // Search: default "best matches first" (order from the index), otherwise as selected
     const relevance = hits && (!f.sort || f.sort === 'relevance');
     const order = sorts[f.sort] || sorts.updated;
-    let rows = db.prepare(`${SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ${relevance ? '' : `ORDER BY ${order} LIMIT ${limit} OFFSET ${off}`}`).all(...args);
+    let rows;
     if (relevance) {
+      // Best matches first: only the ids of all matches (cheap), ordered like the index, then the
+      // full rows of the shown page only – not up to 5,000 tickets with every detail
       const pos = new Map(hits.ids.map((id, i) => [id, i]));
-      rows = rows.sort((a, b) => pos.get(a.id) - pos.get(b.id));
-      if (limit > 0) rows = rows.slice(off, off + limit);
+      const ids = db.prepare(`SELECT t.id FROM tickets t JOIN projects p ON p.id=t.project_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`)
+        .all(...args).map((r) => r.id).sort((a, b) => pos.get(a) - pos.get(b));
+      const page = limit > 0 ? ids.slice(off, off + limit) : ids;
+      rows = page.length ? db.prepare(`${SELECT} WHERE t.id IN (SELECT value FROM json_each(?))`).all(JSON.stringify(page)) : [];
+      rows.sort((a, b) => pos.get(a.id) - pos.get(b.id));
+    } else {
+      rows = db.prepare(`${SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY ${order} LIMIT ${limit} OFFSET ${off}`).all(...args);
     }
     const out = rows.map((r) => ticketOut(r, agentFor(user, r), user.id));
     if (hits) {
@@ -1322,18 +1356,22 @@ export function createTickets(db, users, { settings = null } = {}) {
     let p = projectKey ? (projects.get(projectKey) || { id: 0 }) : null;
     if (p && !agentOn(user, p.id)) p = { id: 0 };
     const ps = projectScopeSql(user);
-    const r = db.prepare(`SELECT
-        SUM(t.status<>'done') open,
-        SUM(t.status<>'done' AND t.assignee_id=?) mine,
+    // Three small queries instead of one over every ticket: the open ones come from their own index
+    // (idx_tickets_open), the total from the project index, "done in the last 7 days" from idx_tickets_done.
+    const from = `FROM tickets t JOIN projects pr ON pr.id=t.project_id WHERE pr.archived=0 AND ${ps.sql} ${p ? 'AND t.project_id=?' : ''}`;
+    const a = [...ps.args, ...(p ? [p.id] : [])];
+    const open = db.prepare(`SELECT
+        COUNT(*) open,
+        SUM(t.assignee_id=?) mine,
         SUM(t.status IN ('open','in_progress') AND t.assignee_id=? AND t.last_reply='customer') waitingMe,
-        SUM(t.status<>'done' AND t.assignee_id IS NULL) unassigned,
+        SUM(t.assignee_id IS NULL) unassigned,
         SUM(t.status='waiting') waiting,
-        SUM(t.status='done' AND t.resolved_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-7 days')) recent,
-        COUNT(*) total,
-        SUM(t.status<>'done' AND t.type='request') requests,
-        SUM(t.status<>'done' AND t.type='incident') incidents
-      FROM tickets t JOIN projects pr ON pr.id=t.project_id
-      WHERE pr.archived=0 AND ${ps.sql} ${p ? 'AND t.project_id=?' : ''}`).get(user.id, user.id, ...ps.args, ...(p ? [p.id] : []));
+        SUM(t.type='request') requests,
+        SUM(t.type='incident') incidents
+      ${from} AND t.status<>'done'`).get(user.id, user.id, ...a);
+    const recent = db.prepare(`SELECT COUNT(*) n ${from} AND t.status='done' AND t.resolved_at >= strftime('%Y-%m-%dT%H:%M:%fZ','now','-7 days')`).get(...a).n;
+    const total = db.prepare(`SELECT COUNT(*) n ${from}`).get(...a).n;
+    const r = { ...open, recent, total };
     return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v || 0]));
   }
 
@@ -1385,6 +1423,7 @@ export function createTickets(db, users, { settings = null } = {}) {
 
   return {
     search,
+    prepareSearch,
     events, projects, components, list, count, load, detail, addDetailExtra, create, update, addComment, deleteComment, editComment, saveMailHtml, mailHtml, comments,
     addAttachment, attachmentFile, mailImage, commentUnchanged, deleteAttachment, discardDraft, purgeDrafts, pendingDrafts, ticketOut, rawById, logActivity, withVia, stats, userRef,
     applyComponent, resolveAs, descriptionVersion, participants, addParticipant, setReporter, mentionCandidates, unseenMentionTickets, markMentionsSeen, removeParticipant, isParticipant, customerRecipients, moveToProject, queueCounts, openOfType, summary,

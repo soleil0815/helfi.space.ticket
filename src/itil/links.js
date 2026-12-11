@@ -130,7 +130,7 @@ export function createLinks(db, tickets) {
    * tickets with the same striking words in title/description ("similar"). keys = the ticket(s) to
    * link (one ticket or a multi-select); they and tickets already linked to a single one are left out.
    */
-  function suggest(user, keys) {
+  async function suggest(user, keys) {
     const rows = [];
     for (const k of keys.slice(0, 50)) {
       try { const r = tickets.load(user, k); if (agentOn(user, r.project_id)) rows.push(r); } catch { /* unknown/invisible: ignore */ }
@@ -148,7 +148,7 @@ export function createLinks(db, tickets) {
       .map((r) => tickets.rawById(r.id)).filter(Boolean).map(brief);
     const shown = new Set(causes.map((c) => c.key));
     const words = significantWords(rows.map((r) => ({ title: r.title, text: r.description })));
-    const similar = tickets.search.similar(words, { limit: 40 })
+    const similar = (await tickets.search.similar(words, { limit: 40 }))
       .filter((id) => !exclude.has(id))
       .map((id) => tickets.rawById(id)).filter((r) => r && mine(r)).map(brief)
       .filter((t) => !shown.has(t.key)).slice(0, 8);

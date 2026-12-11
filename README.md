@@ -39,6 +39,32 @@ A lightweight ticket system for IT departments and institutes, in German and Eng
 
 **Manual (PDF):** [English](docs/Manual.en.pdf) · [Deutsch](docs/Handbuch.pdf) – for users, agents and administrators.
 
+## How big can it get?
+
+Helfi.Space is not only for a small team. All data sits in one SQLite file – no separate database server to set up, maintain and update – and a backup is a copy of that file. A ticket system reads far more than it writes, and that is exactly what SQLite does very well.
+
+Measured with the load test in this repository: 100,000 tickets with 300,000 replies in five projects, on a small machine with **2 CPU cores and 8 GB RAM**:
+
+| One click, nobody else working | median | slowest 5 % |
+|---|---|---|
+| Open a ticket, write a reply | 4 ms | 7 ms |
+| Queue of a project, my open tickets, counters in the sidebar | 4–7 ms | 23 ms |
+| Full-text search | 0.1–0.15 s | 0.17 s |
+
+| Agents working at the same time (each clicks every 10 s on average) | median | slowest 5 % |
+|---|---|---|
+| 50 | 7 ms | 0.17 s |
+| 100 | 6 ms | 0.18 s |
+| 200 | 4 ms | 0.13 s |
+| 400 | 5 ms | 0.37 s |
+
+With 400 agents the searches start to queue up (the slowest 5 % of searches take 1.6 s); everything else stays under 0.04 s. With every agent clicking without any pause, this machine answers about 80 requests per second.
+
+- **Search in its own threads:** the full-text index lives in its own file `search.sqlite` next to `helfi.sqlite`. A helper thread keeps it current, another one answers searches – so neither holds up the other requests. The index is derived from the tickets: it is not part of the backups and is rebuilt in the background by itself when needed (missing, or after a backup was restored) – 100,000 tickets in under a minute. Until it is ready, a search finds less.
+- **Limits:** Helfi.Space runs on one server, not as a cluster. If the server fails, Helfi.Space stands still until it runs again or the backup is restored – back up the `data/` folder or the whole VM (e.g. with Proxmox). The `data/` folder must be on a local disk, not on a network share (NFS/SMB): SQLite needs reliable file locking.
+- **Hardware:** a faster CPU helps more than more cores. There should be enough RAM for the database and the index to stay in the cache (with 100,000 tickets about 1.1 GB together).
+- **Measure yourself:** `npm ci && node scripts/loadtest.mjs --tickets=20000` in a copy of the repository – best on a test machine, as the test uses the whole CPU. It builds a throwaway instance with generated tickets in a temporary folder and never touches a real installation; the options (number of tickets, agents, pause between clicks) are listed at the top of the script.
+
 ---
 
 ## Installation
@@ -859,6 +885,7 @@ The file has a version number (`HELFI_COMPOSE_VERSION`). If a new program versio
 - **Download:** every backup there can be downloaded as a ZIP file with ⤓, *Back up and download* does both in one step. The ZIP contains the database (`helfi.sqlite`, much smaller when packed) and an `INFO.txt` with restore instructions. Sign-in sessions are removed from it (otherwise the file would let anyone take over every signed-in session) – after restoring, everyone signs in again; during the download a cleaned copy briefly sits in the backup folder (if there is not enough free space for it, Helfi.Space refuses the download with a message instead of filling the disk). On the server, too, Helfi.Space stores sessions only as a hash, so backups contain no usable sign-ins. Backups over 4 GB are delivered as ZIP64. Attachments and `secret.key` are left out on purpose: the key would decrypt the stored passwords. On the same installation the ZIP is enough to restore; a new installation also needs `secret.key` from the Docker host. Admins only, every download is logged.
 - **Back up as well:** the whole `data/` folder, including `secret.key`. Without this file, stored passwords (service account, mailbox, SSO) and 2FA keys can no longer be decrypted. Helfi.Space then does not start and says so in the log. Alternatively set `HELFI_SECRET` (at least 16 characters) in `.env`, but right at setup: switching between `secret.key` and `HELFI_SECRET` later makes stored data unreadable.
 - The backups in `data/backups/` only contain the database. Attachments (`data/attachments/`) and `secret.key` live next to it. So always back up the whole `data/` folder to another drive.
+- **Search index:** `data/search.sqlite` is not backed up – it is derived from the tickets. After restoring a backup (or if the file is missing) Helfi.Space notices this at startup and rebuilds it in the background ([How big can it get?](#how-big-can-it-get)).
 - **Retention:** *Administration → System → Backups to keep* (default 10, 1–100). The number applies per kind: daily, manual, before version change, before project deletion and before import. Older ones are deleted, at least the newest of each kind always stays. For daily backups the number equals the days they reach back (10 = 10 days); in total the folder can hold up to five times as many files. Cleanup runs when saving, at startup and after every backup. `HELFI_BACKUP_KEEP_DAYS` is no longer used.
 
 ## Locked out? (emergency access)
