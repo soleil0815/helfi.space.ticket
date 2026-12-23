@@ -155,6 +155,35 @@ test('vuln-grace.sh: issue keeps first-seen dates across runs, closes when nothi
   assert.doesNotMatch(ghState(dir).issues[0].body, /CVE-C/);
 });
 
+test('vuln-grace.sh: fixed on the same day → issue closed at once (security update after the daily scan, 2026-12-22)', { skip }, () => {
+  const dir = tmp();
+  const bad = report(dir, 'bad.json', [vuln('CVE-H', 'busybox', 'HIGH'), vuln('CVE-H', 'ssl_client', 'HIGH')]);
+  sh(dir, 'vuln-grace.sh', ['update', 'state.tsv', bad]);
+  assert.equal(ghState(dir).issues[0].state, 'open');
+  // one of two fixed: stays open, only the fixed one is marked
+  sh(dir, 'vuln-grace.sh', ['update', 'state.tsv', report(dir, 'part.json', [vuln('CVE-H', 'ssl_client', 'HIGH')])]);
+  assert.equal(ghState(dir).issues[0].state, 'open');
+  assert.match(ghState(dir).issues[0].body, /\| busybox \|.*\| not seen since 2026-11-26 \|/);
+  assert.match(ghState(dir).issues[0].body, /\| ssl_client \|.*\| allowed \|/);
+  const r = sh(dir, 'vuln-grace.sh', ['update', 'state.tsv', report(dir, 'clean.json', [])]);
+  assert.match(r.stdout, /Issue #1 is now closed/);
+  assert.match(r.stdout, /\(0 current findings\)/);
+  assert.equal(ghState(dir).issues[0].state, 'closed');
+  assert.match(fs.readFileSync(path.join(dir, 'state.tsv'), 'utf8'), /^CVE-H\tbusybox\t2026-11-26\t/m, 'first-seen date stays');
+});
+
+test('Workflows: after publishing latest the image-scan issue is updated or closed, without failing the release', () => {
+  for (const [name, cond] of [['ci.yml', "steps.v.outputs.latest == 'true'"], ['security-update.yml', "steps.diff.outputs.changed == 'true' && steps.pub.outputs.latest == 'true'"]]) {
+    const yml = fs.readFileSync(path.join(root, '.github/workflows', name), 'utf8');
+    const i = yml.indexOf('- name: Update or close the issue of the image scan');
+    assert.ok(i > yml.indexOf('sh .github/scripts/gh-release.sh'), `${name}: last step, after the release`);
+    const step = yml.slice(i);
+    assert.ok(step.includes(`if: ${cond}\n`), `${name}: only if latest was moved`);
+    assert.match(step, /continue-on-error: true/);
+    assert.match(step, /scan-issue\.sh trivy-amd64\.json trivy-arm64\.json/);
+  }
+});
+
 test('vuln-grace.sh: GitHub errors never stop the release', { skip }, () => {
   const dir = tmp();
   let r = sh(dir, 'vuln-grace.sh', ['read', 'state.tsv'], { FAKE_GH_FAIL: 'issues?state=all:9' });

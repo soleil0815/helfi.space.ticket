@@ -32,6 +32,10 @@
     "qrcode": "^1.5.4",
     "sanitize-html": "^2.18.2"
   },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/soleil0815/helfi.space.ticket"

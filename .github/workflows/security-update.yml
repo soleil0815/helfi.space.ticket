@@ -216,7 +216,7 @@ jobs:
       packages: write
       id-token: write      # sign the build provenance (public repository)
       attestations: write
-      issues: write        # first-seen dates of the time-limited exceptions (issue "vuln-grace")
+      issues: write        # issues "vuln-grace" (first-seen dates) and "image-scan" (close when clean)
     env:
       V: ${{ needs.prepare.outputs.version }}
       TAG: ${{ needs.prepare.outputs.tag }}
@@ -388,3 +388,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LATEST: ${{ steps.pub.outputs.latest }}
         run: sh .github/scripts/gh-release.sh "v$TAG" "v$TAG (security update)" "$SHA" "$LATEST" release-notes.md release/*
+      # The new latest is published: close the issue "image-scan" right away (or update it if something is left) –
+      # not only with the next daily scan. Never fails the release; the daily scan catches up.
+      - name: Update or close the issue of the image scan
+        if: steps.diff.outputs.changed == 'true' && steps.pub.outputs.latest == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: sh .github/scripts/scan-issue.sh trivy-amd64.json trivy-arm64.json
