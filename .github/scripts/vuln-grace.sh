@@ -71,20 +71,24 @@ jq -r -s -L "$dir" --arg today "$today" --arg st "$old" '
 ' "$@" > "$out.new"
 mv "$out.new" "$out"
 
+# Findings of THESE reports (["ID\tpkg", …]). Not "last seen today": after a security update on the same day the
+# image is clean, although the scan in the morning still saw the finding.
+cur="$(jq -c -s -L "$dir" 'include "vuln-grace"; findings | map("\(.id)\t\(.pkg)")' "$@")"
+
 # Issue text: table for people + state block for the scripts
-table="$(jq -r -n -L "$dir" --arg today "$today" --rawfile st "$out" --arg exc "$exc_text" '
+table="$(jq -r -n -L "$dir" --arg today "$today" --rawfile st "$out" --arg exc "$exc_text" --argjson cur "$cur" '
   include "vuln-grace";
   exceptions($exc; $today) as $e
   | state($st) | to_entries[]
-  | (.key | split("\t")) as [$id, $pkg]
+  | .key as $k
+  | ($k | split("\t")) as [$id, $pkg]
   | decide({ id: $id, pkg: $pkg, sev: .value.sev, published: "" } ; { (.key): .value }; $e; $today; "state") as $d
   | "| \(.value.sev) | \($id) | \($pkg) | \(.value.fixed) | \(.value.first) | \($d.until) | "
-    + (if .value.last != $today then "not seen since \(.value.last)"
+    + (if ($cur | index($k)) == null then "not seen since \(.value.last)"
        elif $d.allowed then "allowed\(if $d.exception then " – exception: \($d.exception.reason)" else "" end)"
        else "**blocks releases**" end) + " |"
 ')"
-active="$(jq -r -n --arg today "$today" --rawfile st "$out" '
-  [ $st | split("\n")[] | select(length > 0) | split("\t") | select(.[3] == $today) ] | length')"
+active="$(printf '%s' "$cur" | jq length)"
 
 if [ ! -s "$out" ] && [ -z "$num" ]; then
   echo "No fixable HIGH/CRITICAL vulnerabilities – no exceptions needed."

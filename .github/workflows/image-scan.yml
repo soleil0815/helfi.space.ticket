@@ -5,7 +5,8 @@
 # the next patch day (second Tuesday). If the fix is not available yet (e.g. not in Alpine, or an npm fix younger
 # than 7 days), the security update finds nothing changed and publishes nothing; the next daily scan starts it again.
 # The scan job itself only reads and writes the issue; only the small start job may start a workflow.
-# The issue is closed automatically once the published image is clean again.
+# The issue is closed automatically once the published image is clean again – by the security update or release that
+# fixed it, at the latest by the next daily scan.
 name: Image scan
 
 on:
