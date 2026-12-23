@@ -1,5 +1,6 @@
 #!/bin/sh
-# Turns the Trivy reports of the published image into one issue:
+# Turns the Trivy reports of the published image into one issue (daily scan, and right after a release or
+# security update has published a new latest):
 # findings → open it (or update the open one), no findings → close an open one.
 # Usage: sh scan-issue.sh <report> [<report> …]   (needs GH_TOKEN, GITHUB_REPOSITORY)
 set -eu
