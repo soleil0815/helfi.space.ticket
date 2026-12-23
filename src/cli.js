@@ -17,7 +17,7 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import Database from 'better-sqlite3';
 import { paths } from './config.js';
-import { SCHEMA_VERSION } from './db.js';
+import { SCHEMA_VERSION, writeLockFirst } from './db.js';
 import { hashPassword, initMasterKey } from './lib/crypto.js';
 import { createSettings } from './settings.js';
 import { createMailer } from './mail/smtp.js';
@@ -191,7 +191,7 @@ async function obtainPassword(io, L, flags) {
 
 function openDb(file) {
   if (!fs.existsSync(file)) return null;
-  const db = new Database(file, { fileMustExist: true });
+  const db = writeLockFirst(new Database(file, { fileMustExist: true }));
   db.pragma('busy_timeout = 5000');
   db.pragma('foreign_keys = ON');
   return db;
