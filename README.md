@@ -129,7 +129,7 @@ helfi.firma.local {
 | **Email** | Incoming (fetching, inbox project, sender rules, mail loop protection), outgoing (sending, notifications) |
 | **Sign-in & security** | Active Directory, single sign-on, two-factor & sessions, registration |
 | **Appearance** | Name, language & design (incl. sign-in page) |
-| **System** | AI, import, system (info, backups, emergency access) |
+| **System** | AI, import, privacy (record of processing activities), system (info, backups, emergency access) |
 
 Old addresses from bookmarks (`/admin/general`, `/admin/security`, `/admin/mail`) lead to the new place.
 
@@ -925,6 +925,17 @@ An anonymous text file about the state of the installation to pass on with quest
 - **Log:** the last 1000 lines since the start and the saved warnings/errors from `data/logs/helfi.log` (at most 2 × 1 MB, survives restarts).
 - **Anonymous:** names, user names, email and IP addresses, host names, domains and AD paths become placeholders (`<person-3>`, `<ip-5 private>`, `<host-1>` …), always the same within one package. Free-text settings only as "set"/"empty", passwords and keys only whether set. Ticket contents, subjects, comments and attachments are never included.
 - **Stays current:** new settings appear automatically, new features register their state via `ctx.diagnostics.register()`. A test fills every free-text setting with a test value and checks that none of them appears in the package.
+
+## Privacy: record of processing activities
+
+*Administration → Privacy* creates the document required by Art. 30 GDPR for the ticket system – to print, sign and present in an audit.
+
+- **Provided by Helfi.Space:** stored data with storage periods, connected systems (AD, SSO, email, AI, check for new versions) and protective measures – always matching the current settings. Weak points are stated too, e.g. missing HTTPS or an AI model on someone else's server.
+- **Added by you:** controller, management, data protection officer, purposes, legal basis, erasure periods with reasons, service providers, your own measures. There are general suggestions for purposes, legal basis and erasure periods. They are not legal advice and should be checked.
+- **Tickets are never deleted:** the document says so openly; the reason (evidence of the work done, traceability after incidents) is entered as a suggestion.
+- **Keep version:** freezes the state with number, date, person and checksum. Kept versions cannot be changed or deleted. The signed copy (PDF, JPEG, PNG, at most 20 MB) is stored with it as a scan.
+- **Notice about changes:** if an important setting or detail differs from the last version, the page says what has changed and that a new version is due.
+- **Backup:** the versions are in the database, the scans in `data/privacy/` – so back up the whole `data/` folder as always.
 
 ## Security
 

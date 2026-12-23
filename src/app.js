@@ -29,6 +29,7 @@ import { createMfa } from './auth/mfa.js';
 import { createPasskeys, relyingParty } from './auth/passkeys.js';
 import { createDiagnostics } from './diagnostics.js';
 import { createUpdateCheck } from './update-check.js';
+import { createPrivacy } from './privacy.js';
 import { createUsers } from './users.js';
 import { createTickets } from './tickets.js';
 import { createMailer, wireNotifications } from './mail/smtp.js';
@@ -136,6 +137,9 @@ export function createApp(db) {
   // Diagnosis package (Administration → System); parts of the program add sections via register()
   ctx.diagnostics = createDiagnostics(ctx);
   ctx.updates = createUpdateCheck({ settings: ctx.settings });
+  // Privacy record (Administration → Privacy)
+  ctx.privacy = createPrivacy(ctx);
+  ctx.diagnostics.register('Privacy record', () => ({ versions: db.prepare('SELECT COUNT(*) n FROM privacy_versions').get().n, 'changed since the last one': ctx.privacy.changes().join(', ') || 'nothing' }));
   ctx.diagnostics.register('Update check', () => ctx.updates.diagnostics());
   // Automation: how many rules, which are switched off by the emergency brake (names only, no texts)
   ctx.diagnostics.register('Automation', () => {

@@ -129,7 +129,7 @@ helfi.firma.local {
 | **E-Mail** | Posteingang (Abruf, Eingangsprojekt, Absender-Regeln, Schutz vor Mail-Schleifen), Postausgang (Versand, Benachrichtigungen) |
 | **Anmeldung & Sicherheit** | Active Directory, Single Sign-on, Zwei-Faktor & Sitzungen, Registrierung |
 | **Erscheinungsbild** | Name, Sprache & Design (inkl. Anmeldeseite) |
-| **System** | KI, Import, System (Info, Sicherungen, Notfallzugang) |
+| **System** | KI, Import, Datenschutz (Verzeichnis von Verarbeitungstätigkeiten), System (Info, Sicherungen, Notfallzugang) |
 
 Alte Adressen aus Lesezeichen (`/admin/general`, `/admin/security`, `/admin/mail`) führen an die neue Stelle.
 
@@ -925,6 +925,17 @@ Eine anonyme Textdatei über den Zustand der Installation zum Weitergeben bei Fr
 - **Log:** letzte 1000 Zeilen seit dem Start und die gespeicherten Warnungen/Fehler aus `data/logs/helfi.log` (höchstens 2 × 1 MB, übersteht Neustarts).
 - **Anonym:** Namen, Benutzernamen, E-Mail- und IP-Adressen, Hostnamen, Domains und AD-Pfade werden zu Platzhaltern (`<person-3>`, `<ip-5 private>`, `<host-1>` …), innerhalb eines Pakets immer gleich. Freitext-Einstellungen nur als „gesetzt“/„leer“, Kennwörter und Schlüssel nur, ob gesetzt. Ticket-Inhalte, Betreffs, Kommentare und Anhänge sind nie dabei.
 - **Bleibt aktuell:** Neue Einstellungen erscheinen automatisch, neue Funktionen melden ihren Zustand über `ctx.diagnostics.register()` an. Ein Test füllt jede Freitext-Einstellung mit einem Testwert und prüft, dass keiner davon im Paket auftaucht.
+
+## Datenschutz: Verzeichnis von Verarbeitungstätigkeiten
+
+*Administration → Datenschutz* erstellt das Dokument nach Art. 30 DSGVO für das Ticketsystem – zum Ausdrucken, Unterschreiben und Vorlegen bei einer Prüfung.
+
+- **Kommt aus Helfi.Space:** gespeicherte Daten mit Speicherdauer, angebundene Systeme (AD, SSO, E-Mail, KI, Suche nach neuen Versionen) und Schutzmaßnahmen – immer passend zu den aktuellen Einstellungen. Auch Schwachstellen stehen drin, z. B. fehlendes HTTPS oder ein KI-Modell auf einem fremden Server.
+- **Ergänzt ihr selbst:** Verantwortlicher, Leitung, datenschutzbeauftragte Person, Zwecke, Rechtsgrundlage, Löschfristen mit Begründung, Dienstleister, eigene Maßnahmen. Für Zwecke, Rechtsgrundlage und Löschfristen gibt es allgemeine Textvorschläge. Sie sind keine Rechtsberatung und sollten geprüft werden.
+- **Tickets werden nie gelöscht:** Das Dokument sagt das offen; die Begründung (Nachweis der Vorgänge, Nachvollziehbarkeit bei Vorfällen) ist als Vorschlag eingetragen.
+- **Fassung festhalten:** friert den Stand mit Nummer, Datum, Person und Prüfsumme ein. Festgehaltene Fassungen lassen sich nicht ändern oder löschen. Die unterschriebene Kopie (PDF, JPEG, PNG, höchstens 20 MB) wird als Scan dazugelegt.
+- **Hinweis bei Änderungen:** Weicht eine wichtige Einstellung oder eine Angabe von der letzten Fassung ab, steht auf der Seite, was sich geändert hat und dass eine neue Fassung fällig ist.
+- **Sicherung:** Die Fassungen stehen in der Datenbank, die Scans in `data/privacy/` – also wie immer den ganzen Ordner `data/` sichern.
 
 ## Sicherheit
 

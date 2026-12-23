@@ -46,7 +46,7 @@ test('Groups in the column; /admin opens the projects', { skip }, async () => {
     ['/admin/mail-in', '/admin/mail-out'],
     ['/admin/ldap', '/admin/sso', '/admin/mfa', '/admin/registration'],
     ['/admin/appearance'],
-    ['/admin/ai', '/admin/import', '/admin/system'],
+    ['/admin/ai', '/admin/import', '/admin/privacy', '/admin/system'],
   ]);
   assert.deepEqual(errors, []);
 });

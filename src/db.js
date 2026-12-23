@@ -1185,6 +1185,39 @@ export const MIGRATIONS = [
     INSERT OR REPLACE INTO meta(key, value) VALUES ('vacuum_due', '1');
     `,
   },
+  {
+    id: 62,
+    name: 'Privacy record (record of processing activities, Art. 30 GDPR)',
+    skipIf: (db) => db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='privacy_versions'").get(),
+    sql: `
+    -- Details the organisation adds (one row, JSON); names as text, so a version never changes later
+    CREATE TABLE privacy_form (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      form TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT NOT NULL
+    );
+    -- Kept versions: the finished document (doc), the settings it was built from (facts) and a checksum
+    CREATE TABLE privacy_versions (
+      id INTEGER PRIMARY KEY,
+      number INTEGER NOT NULL UNIQUE,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+      created_by TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      lang TEXT NOT NULL,
+      doc TEXT NOT NULL,
+      facts TEXT NOT NULL,
+      form_hash TEXT NOT NULL,
+      sha256 TEXT NOT NULL,
+      scan_file TEXT, scan_name TEXT, scan_mime TEXT, scan_size INTEGER, scan_at TEXT, scan_by TEXT
+    );
+    -- Evidence for audits: only the signed copy may be added or removed, everything else is final
+    CREATE TRIGGER privacy_versions_final BEFORE UPDATE OF number, created_at, created_by, note, lang, doc, facts, form_hash, sha256 ON privacy_versions
+      BEGIN SELECT RAISE(ABORT, 'kept privacy versions cannot be changed'); END;
+    CREATE TRIGGER privacy_versions_keep BEFORE DELETE ON privacy_versions
+      BEGIN SELECT RAISE(ABORT, 'kept privacy versions cannot be deleted'); END;
+    `,
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].id;
