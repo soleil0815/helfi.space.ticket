@@ -1527,6 +1527,19 @@ export function deleteBackup(name, dir = paths.backups) {
 }
 
 /**
+ * Transactions take the write lock right at the start (BEGIN IMMEDIATE). With SQLite's default a
+ * transaction that reads first and then writes fails at once with "database is locked" if another
+ * connection wrote in between (the index thread of the search, helfi-admin) – busy_timeout does not
+ * help there. Taking the lock first, it simply waits for the few milliseconds the other one needs.
+ * Nested transactions stay savepoints of the outer one.
+ */
+export function writeLockFirst(db) {
+  const transaction = db.transaction.bind(db);
+  db.transaction = (fn) => transaction(fn).immediate;
+  return db;
+}
+
+/**
  * Opens the database, backs up before a version change and runs migrations.
  * Aborts with a clear message if the database comes from a newer version.
  */
@@ -1537,6 +1550,7 @@ export async function openDatabase(file = paths.db, { appVersion = config.versio
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');
+  writeLockFirst(db);
 
   const dbSchema = Number(getMeta(db, 'schema_version') || 0);
   const dbApp = getMeta(db, 'app_version');

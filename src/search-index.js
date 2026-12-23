@@ -109,7 +109,7 @@ export function createIndexer(db, ix) {
       const next = Number(getMeta(db, 'search_seq') || 0) + 1;
       setMeta(db, 'search_seq', next);
       return { ids: take.all().map((r) => r.ticket_id), seq: next };
-    })();
+    }).immediate(); // reads, then writes: take the write lock first (see writeLockFirst, db.js)
     // A change made from here on marks the ticket again (trigger) – it comes in the next batch
     ix.transaction(() => {
       for (const id of ids) reindex(id);
