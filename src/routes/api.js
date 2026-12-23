@@ -7,6 +7,7 @@ import multer from 'multer';
 import { isHexColor, saveLogo, removeLogo } from '../brand.js';
 import { viewerDocument } from '../mail/html.js';
 import { createItilRoutes } from './itil.js';
+import { createPrivacyRoutes } from './privacy.js';
 import { zammadAdapter } from '../import/zammad.js';
 import { confluenceAdapter } from '../import/confluence.js';
 import { confluenceExportAdapter } from '../import/confluence-export.js';
@@ -1074,6 +1075,7 @@ export function createApi(ctx) {
   // ---------- Administration ----------
   const admin = express.Router();
   admin.use(requireRole('admin'));
+  admin.use('/privacy', createPrivacyRoutes(ctx));
 
   // Own internet connection: currently resolved addresses (for checking in the UI)
   admin.get('/mfa/network', wrap(async (req, res) => res.json({

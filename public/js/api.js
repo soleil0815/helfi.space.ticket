@@ -210,6 +210,14 @@ export const api = {
   removeParticipant: (key, userId) => request('DELETE', `/api/tickets/${encodeURIComponent(key)}/participants/${userId}`),
 
   admin: {
+    // Privacy record (Art. 30 GDPR)
+    privacy: () => request('GET', '/api/admin/privacy'),
+    savePrivacy: (form) => request('PUT', '/api/admin/privacy/form', { form }),
+    privacyDocument: () => request('GET', '/api/admin/privacy/document'),
+    keepPrivacy: (note) => request('POST', '/api/admin/privacy/versions', { note }),
+    privacyVersion: (id) => request('GET', `/api/admin/privacy/versions/${encodeURIComponent(id)}`),
+    addPrivacyScan: (id, file) => { const fd = new FormData(); fd.append('file', file, file.name || 'scan.pdf'); return request('POST', `/api/admin/privacy/versions/${id}/scan`, fd); },
+    removePrivacyScan: (id) => request('DELETE', `/api/admin/privacy/versions/${id}/scan`),
     settings: () => request('GET', '/api/admin/settings'),
     saveSettings: (settings) => request('PUT', '/api/admin/settings', { settings }),
     mfaNetwork: () => request('GET', '/api/admin/mfa/network'),

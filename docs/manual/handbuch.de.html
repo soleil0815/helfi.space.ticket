@@ -694,7 +694,7 @@ docker compose logs helfi # zeigt den Einrichtungscode</code></pre>
   <tr><td><strong>E-Mail</strong></td><td>Posteingang (Abruf, Eingangsprojekt, Absender-Regeln, Schutz vor Mail-Schleifen), Postausgang (Versand, Benachrichtigungen)</td></tr>
   <tr><td><strong>Anmeldung &amp; Sicherheit</strong></td><td>Active Directory, Single Sign-on, Zwei-Faktor &amp; Sitzungen, Registrierung</td></tr>
   <tr><td><strong>Erscheinungsbild</strong></td><td>Name, Sprache &amp; Design (mit Anmeldeseite)</td></tr>
-  <tr><td><strong>System</strong></td><td>KI, Import, System (Info, Sicherungen, Notfallzugang)</td></tr>
+  <tr><td><strong>System</strong></td><td>KI, Import, Datenschutz (Verzeichnis von Verarbeitungstätigkeiten), System (Info, Sicherungen, Notfallzugang)</td></tr>
 </table>
 <figure><img src="img/de/admin-overview.jpg" alt=""><figcaption>Administration mit den Gruppen links, hier Tickets → Allgemein</figcaption></figure>
 <p>Alte Adressen aus Lesezeichen (<code>/admin/general</code>, <code>/admin/security</code>, <code>/admin/mail</code>) führen an die neue Stelle.</p>
@@ -1059,6 +1059,24 @@ docker compose exec helfi helfi-admin create notfall   # neuen lokalen Admin anl
   <li>HTML-Mails werden bereinigt und in einem abgeschotteten Rahmen ohne Skripte angezeigt.</li>
   <li>Der Container läuft ohne root-Rechte, mit schreibgeschütztem Programmteil, ohne zusätzliche Linux-Rechte und mit <code>no-new-privileges</code>.</li>
   <li>Tickets werden nie gelöscht; jede Änderung steht im Verlauf.</li>
+</ul>
+
+<h3 id="datenschutz">Datenschutz: Verzeichnis von Verarbeitungstätigkeiten</h3>
+<p>Wer personenbezogene Daten verarbeitet, muss das in der Regel in einem Verzeichnis beschreiben (Art. 30 DSGVO). Unter <em>Administration → Datenschutz</em> erstellt Helfi.Space dieses Dokument für das Ticketsystem. Was das Programm selbst weiß, steht schon drin und richtet sich nach deinen Einstellungen: gespeicherte Daten, Speicherdauer, angebundene Systeme und Schutzmaßnahmen.</p>
+<figure><img src="img/de/admin-privacy.jpg" alt=""><figcaption>Datenschutz: Stand, Angaben deines Hauses und Fassungen</figcaption></figure>
+<ol>
+  <li><strong>Angaben ergänzen und speichern:</strong> Pflicht sind Verantwortlicher, Zwecke, Rechtsgrundlage und Löschfristen (mit * markiert). Für die letzten drei gibt es allgemeine Vorschläge. Sie sind keine Rechtsberatung; lass sie von eurer datenschutzbeauftragten Person prüfen.</li>
+  <li><strong>Ansehen:</strong> <em>Ansehen und drucken</em> zeigt den Entwurf so, wie er aufs Papier kommt.</li>
+  <li><strong>Fassung festhalten:</strong> friert den Stand mit Nummer, Datum, Namen und Prüfsumme ein.</li>
+  <li><strong>Drucken und unterschreiben lassen:</strong> Am Ende stehen Unterschriftsfelder für die Leitung und die datenschutzbeauftragte Person. Im Druckdialog lässt sich das Dokument auch als PDF speichern.</li>
+  <li><strong>Scan hochladen:</strong> Die unterschriebene Kopie (PDF, JPEG oder PNG, höchstens 20 MB) liegt danach bei der Fassung.</li>
+</ol>
+<figure class="medium"><img src="img/de/privacy-document.jpg" alt=""><figcaption>Das fertige Dokument (Anfang)</figcaption></figure>
+<ul>
+  <li><strong>Für eine Prüfung:</strong> Festgehaltene Fassungen lassen sich nicht mehr ändern oder löschen. So kannst du zeigen, was wann galt.</li>
+  <li><strong>Neue Fassung fällig:</strong> Schaltest du zum Beispiel die KI ein oder änderst deine Angaben, steht auf der Seite, was sich seit der letzten Fassung geändert hat.</li>
+  <li><strong>Tickets werden nie gelöscht.</strong> Das steht offen im Dokument, die Begründung ist vorgeschlagen: Nachweis der bearbeiteten Vorgänge und Nachvollziehbarkeit bei Vorfällen. Ob das für euer Haus reicht, entscheidet ihr mit eurer datenschutzbeauftragten Person.</li>
+  <li>Die Scans liegen in <code>data/privacy/</code> und gehören zur Sicherung des Ordners <code>data/</code>.</li>
 </ul>
 
 <h2 id="lizenz">Lizenz und Quellcode</h2>

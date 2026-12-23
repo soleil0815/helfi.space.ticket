@@ -915,3 +915,23 @@ scene('create-participants', ['create-participants', 'm-new-participants'], asyn
     await shot.phones('m-new-participants', [a, b]);
   });
 });
+
+// ---------- Privacy record: page with form and versions, printable document ----------
+scene('privacy', ['admin-privacy', 'privacy-document'], async (S) => {
+  const { page, go, shot, step, T } = S;
+  await step('admin-privacy', async () => {
+    const p = await page('admin', { height: 1300 });
+    const api = (method, url, data) => p.request.fetch(`${new URL(p.url()).origin}/api/admin/privacy${url}`, { method, headers: { 'X-Helfi-Request': '1' }, data });
+    await go(p, '/admin/privacy');
+    const { form } = await (await api('GET', '')).json();
+    await api('PUT', '/form', { form: { ...form, legalBasis: form.legalBasis.split('\n')[0], controller: T('Musterinstitut\nMusterweg 1, 01234 Musterstadt', 'Example Institute\n1 Example Way, Exampletown'), head: 'Dr. Petra Beispiel', dpo: T('Max Mustermann, datenschutz@firma.local', 'Max Mustermann, privacy@firma.local'), owner: T('IT-Abteilung', 'IT department') } });
+    await api('POST', '/versions', { note: T('Erstfassung', 'First version') });
+    await go(p, '/admin/privacy');
+    await p.waitForSelector('[data-priv-state="current"]');
+    await shot.full(p, 'admin-privacy');
+    await p.click('[data-priv-version="1"] .row-actions a');
+    await p.waitForSelector('.privacy-doc');
+    await p.evaluate(() => { document.querySelector('.topbar').style.display = 'none'; }); // sticky, would cover the title
+    await shot.el(p, 'privacy-document', '.privacy-doc', { pad: 16, maxHeight: 1200 });
+  });
+});

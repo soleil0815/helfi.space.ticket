@@ -694,7 +694,7 @@ docker compose logs helfi # shows the setup code</code></pre>
   <tr><td><strong>Email</strong></td><td>Incoming (fetching, inbox project, sender rules, mail loop protection), outgoing (sending, notifications)</td></tr>
   <tr><td><strong>Sign-in &amp; security</strong></td><td>Active Directory, single sign-on, two-factor &amp; sessions, registration</td></tr>
   <tr><td><strong>Appearance</strong></td><td>Name, language &amp; design (with sign-in page)</td></tr>
-  <tr><td><strong>System</strong></td><td>AI, import, system (info, backups, emergency access)</td></tr>
+  <tr><td><strong>System</strong></td><td>AI, import, privacy (record of processing activities), system (info, backups, emergency access)</td></tr>
 </table>
 <figure><img src="img/en/admin-overview.jpg" alt=""><figcaption>Administration with the groups on the left, here Tickets → General</figcaption></figure>
 <p>Old addresses from bookmarks (<code>/admin/general</code>, <code>/admin/security</code>, <code>/admin/mail</code>) lead to the new place.</p>
@@ -1059,6 +1059,24 @@ docker compose exec helfi helfi-admin create notfall   # create a new local admi
   <li>HTML emails are cleaned and shown in an isolated frame without scripts.</li>
   <li>The container runs without root rights, with a read-only program part, without additional Linux capabilities and with <code>no-new-privileges</code>.</li>
   <li>Tickets are never deleted; every change is recorded in the history.</li>
+</ul>
+
+<h3 id="privacy">Privacy: record of processing activities</h3>
+<p>Anyone who processes personal data usually has to describe this in a record (Art. 30 GDPR). Under <em>Administration → Privacy</em>, Helfi.Space creates this document for the ticket system. What the program knows itself is already filled in and follows your settings: stored data, storage periods, connected systems and protective measures.</p>
+<figure><img src="img/en/admin-privacy.jpg" alt=""><figcaption>Privacy: state, details of your organisation and versions</figcaption></figure>
+<ol>
+  <li><strong>Add and save the details:</strong> controller, purposes, legal basis and erasure periods are required (marked with *). There are general suggestions for the last three. They are not legal advice; have your data protection officer check them.</li>
+  <li><strong>View:</strong> <em>View and print</em> shows the draft the way it will look on paper.</li>
+  <li><strong>Keep version:</strong> freezes the state with number, date, name and checksum.</li>
+  <li><strong>Print and have it signed:</strong> at the end there are signature fields for the management and the data protection officer. In the print dialog the document can also be saved as a PDF.</li>
+  <li><strong>Upload the scan:</strong> the signed copy (PDF, JPEG or PNG, at most 20 MB) is then stored with the version.</li>
+</ol>
+<figure class="medium"><img src="img/en/privacy-document.jpg" alt=""><figcaption>The finished document (beginning)</figcaption></figure>
+<ul>
+  <li><strong>For an audit:</strong> kept versions can no longer be changed or deleted. You can show what applied when.</li>
+  <li><strong>New version due:</strong> if you switch on the AI, for example, or change your details, the page says what has changed since the last version.</li>
+  <li><strong>Tickets are never deleted.</strong> The document says so openly, and a reason is suggested: evidence of the work done and traceability after incidents. Whether that is enough for your organisation is for you to decide with your data protection officer.</li>
+  <li>The scans are in <code>data/privacy/</code> and belong to the backup of the <code>data/</code> folder.</li>
 </ul>
 
 <h2 id="license">License and source code</h2>

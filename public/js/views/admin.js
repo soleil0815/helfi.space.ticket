@@ -11,6 +11,7 @@ import { templatesPanel } from './canned.js';
 import { loginIntro, loginUserLabel } from './auth.js';
 import { logoUrl, refreshBrandAssets } from '../brand.js';
 import { slaPage } from './sla.js';
+import { privacyPage, privacyPrint } from './privacy.js';
 import { changeAdminPage } from './change.js';
 import { catalogAdminPage } from './catalog.js';
 import { componentsAdminPage } from './components.js';
@@ -24,7 +25,7 @@ const GROUPS = [
   ['admin.group.mail', [['mail-in', 'admin.mailIn', 'inbox'], ['mail-out', 'admin.mailOut', 'mail']]],
   ['admin.group.login', [['ldap', 'admin.ldap', 'server'], ['sso', 'admin.sso', 'key'], ['mfa', 'admin.mfa', 'lock'], ['registration', 'admin.registration', 'user']]],
   ['admin.group.look', [['appearance', 'admin.appearance', 'sparkle']]],
-  ['admin.group.system', [['ai', 'admin.ai', 'sparkle'], ['import', 'admin.import', 'download'], ['system', 'admin.system', 'info']]],
+  ['admin.group.system', [['ai', 'admin.ai', 'sparkle'], ['import', 'admin.import', 'download'], ['privacy', 'admin.privacy', 'lock'], ['system', 'admin.system', 'info']]],
 ];
 const SECTIONS = GROUPS.flatMap(([, list]) => list);
 // Addresses up to 1.43 (bookmarks, links in older mails and manuals) lead to the new place
@@ -33,6 +34,9 @@ const MOVED = { general: 'appearance', security: 'mfa', mail: 'mail-in' };
 export async function renderAdmin(content, section) {
   if (MOVED[section]) { navigate(`/admin/${MOVED[section]}${location.search}${location.hash}`, { replace: true }); return; }
   if (!SECTIONS.some(([id]) => id === section)) section = 'projects';
+  // Print view of the privacy record: the document alone, without the columns of the administration
+  const printId = section === 'privacy' && new URLSearchParams(location.search).get('view');
+  if (printId) return privacyPrint(content, printId);
   const body = h('div.admin-body', h('div.loading', t('app.loading')));
   // Smartphone: select list with the same groups instead of the column
   const mobileNav = h('select.admin-nav-select', { 'aria-label': t('admin.section'), onchange: (e) => navigate(`/admin/${e.target.value}`) },
@@ -53,6 +57,7 @@ export async function renderAdmin(content, section) {
   if (section === 'users') return usersPage(body);
   if (section === 'system') return systemPage(body);
   if (section === 'import') return importPage(body);
+  if (section === 'privacy') return privacyPage(body);
   if (section === 'templates') return mount(body, templatesPanel({ shared: true }));
   if (section === 'catalog') return catalogAdminPage(body);
   if (section === 'automation') return automationAdminPage(body);

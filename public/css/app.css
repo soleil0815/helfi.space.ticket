@@ -1118,6 +1118,30 @@ a.kb-file-name:hover { text-decoration: underline; }
   .breadcrumbs a { color: inherit; }
 }
 
+/* Privacy record: form and printable document */
+.privacy-form textarea { width: 100%; }
+.privacy-doc { max-width: 860px; line-height: 1.5; }
+.privacy-doc h1 { font-size: 26px; margin: 0; }
+.privacy-doc h2 { font-size: 17px; margin: 24px 0 8px; }
+.privacy-sub { margin: 2px 0 12px; color: var(--text-subtle); }
+.privacy-meta { color: var(--text-subtle); font-size: 13px; }
+.privacy-sum { margin-top: 20px; overflow-wrap: anywhere; }
+.privacy-missing { color: var(--red); font-weight: 600; }
+.privacy-doc table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 14px; }
+.privacy-doc th, .privacy-doc td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.privacy-doc tbody th { font-weight: 600; width: 24%; }
+.privacy-doc thead th { background: var(--bg-sunken); }
+.privacy-sign-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+.privacy-line { border-bottom: 1px solid var(--text-subtle); height: 46px; display: flex; align-items: flex-end; padding-bottom: 2px; font-size: 12px; color: var(--text-subtle); }
+@media print {
+  .privacy-doc { max-width: none; font-size: 10.5pt; color: #000; }
+  .privacy-doc table { font-size: 9.5pt; }
+  .privacy-doc h2 { break-after: avoid; }
+  .privacy-doc tr, .privacy-sign { break-inside: avoid; }
+  .privacy-doc, .privacy-doc * { color: #000 !important; border-color: #888 !important; }
+  .privacy-doc thead th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* Templates */
 .kb-tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 1100px; }
 .kb-tpl-pick { display: flex; gap: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 14px; color: var(--text); background: var(--surface); min-height: 84px; }
