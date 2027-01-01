@@ -71,18 +71,18 @@ test('Suggest mode: only when no rule matched; accept sets component and lead', 
   const ruled = (await karl('POST', '/api/tickets', { title: 'FortiClient -> Drucker' })).body.ticket;
   await idle();
   assert.equal(calls.length, 0, 'keyword rule decided – no AI call');
-  assert.equal((await anna('GET', `/api/tickets/${ruled.key}`)).body.ticket.component.name, 'VPN');
+  assert.equal((await anna('GET', `/api/tickets/${ruled.key}`)).body.ticket.components[0].name, 'VPN');
 
   const tk = (await karl('POST', '/api/tickets', { title: 'Homeoffice geht nicht -> VPN' })).body.ticket;
   await idle();
   assert.equal(calls.length, 1);
   let full = (await anna('GET', `/api/tickets/${tk.key}`)).body.ticket;
-  assert.equal(full.component, null, 'suggest mode does not set anything');
+  assert.deepEqual(full.components, [], 'suggest mode does not set anything');
   assert.deepEqual([full.componentSuggestion.name, full.componentSuggestion.reason], ['VPN', 'Fernzugriff erwähnt']);
   assert.equal((await karl('GET', `/api/tickets/${tk.key}`)).body.ticket.componentSuggestion, undefined, 'users see no suggestion');
   assert.equal((await karl('POST', `/api/tickets/${tk.key}/component-suggestion/accept`)).status, 403);
   const r = await anna('POST', `/api/tickets/${tk.key}/component-suggestion/accept`);
-  assert.equal(r.body.ticket.component.name, 'VPN');
+  assert.equal(r.body.ticket.components[0].name, 'VPN');
   assert.equal(r.body.ticket.assignee, null, 'accepting assigns nobody');
   full = (await anna('GET', `/api/tickets/${tk.key}`)).body.ticket;
   assert.equal(full.componentSuggestion, undefined);
@@ -110,7 +110,7 @@ test('Auto mode: set directly, marked as by AI; a later change counts as correct
   const tk = (await karl('POST', '/api/tickets', { title: 'Zugang von zuhause -> VPN' })).body.ticket;
   await idle();
   let full = (await anna('GET', `/api/tickets/${tk.key}`)).body.ticket;
-  assert.equal(full.component.name, 'VPN');
+  assert.equal(full.components[0].name, 'VPN');
   assert.equal(full.assignee, null, 'auto mode assigns nobody');
   const cl = full.activity.find((a) => a.action === 'classified');
   assert.deepEqual([cl.field, cl.oldValue, cl.user], ['ai', 'test-model', null]);
@@ -126,7 +126,7 @@ test('Auto mode: set directly, marked as by AI; a later change counts as correct
   await idle();
   reply = null;
   full = (await anna('GET', `/api/tickets/${x.key}`)).body.ticket;
-  assert.equal(full.component, null);
+  assert.deepEqual(full.components, []);
   await admin('PUT', '/api/admin/settings', { settings: { 'ai.classifyMode': 'suggest' } });
 });
 

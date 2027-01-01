@@ -210,7 +210,7 @@ function componentTable(data, showProject) {
   const n = nf();
   return h('section.panel',
     h('h2', t('rep.components')),
-    h('p.muted.small', t('rep.componentsHint', { days: data.range.days })),
+    h('p.muted.small', t('rep.componentsHint', { days: data.range.days }), data.severalComponents ? ` ${t('rep.componentsSeveral', { n: n.format(data.severalComponents) })}` : ''),
     h('div.table-wrap', h('table.data.report-table',
       h('thead', h('tr', h('th', t('ticket.component')), h('th.num', t('rep.total')), h('th.num', t('rep.open')), h('th.num', { title: t('rep.rejectedHint') }, t('rep.rejected')), h('th.num', t('rep.avgResolve')))),
       h('tbody', rows.map((r) => h('tr',

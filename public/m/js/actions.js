@@ -64,6 +64,28 @@ export function openChoiceSheet({ title, options, current, onPick, search = fals
   return sheet;
 }
 
+/**
+ * Several from a list: tapping toggles, "Save" hands over all chosen values (swiping away changes nothing).
+ * options: [{ value, label, sub }]
+ */
+export function openMultiSheet({ title, options, chosen = [], onDone }) {
+  const picked = new Set(chosen);
+  let after = null;
+  const list = h('div.m-choices', { role: 'listbox', 'aria-label': title, 'aria-multiselectable': 'true' }, options.length ? options.map((o) => {
+    const check = h('span.m-choice-check', { 'aria-hidden': 'true' }, icon('check'));
+    const el = h('button.m-choice-row', { type: 'button', role: 'option', 'data-value': String(o.value), onclick: () => { if (!picked.delete(o.value)) picked.add(o.value); mark(); } },
+      h('span.m-choice-text', h('span.m-choice-label', o.label), o.sub ? h('span.m-choice-sub', o.sub) : null), check);
+    const mark = () => { const on = picked.has(o.value); el.classList.toggle('active', on); el.setAttribute('aria-selected', String(on)); check.style.visibility = on ? '' : 'hidden'; };
+    mark();
+    return el;
+  }) : [h('p.m-sheet-empty', t('app.none'))]);
+  const sheet = openSheet({
+    title, className: 'm-sheet-choices', content: [list], onClose: () => after?.(),
+    footer: [h('button.m-btn.m-btn-primary.m-btn-block', { type: 'button', 'data-apply': '', onclick: () => { after = () => onDone([...picked]); sheet.close(); } }, t('app.save'))],
+  });
+  return sheet;
+}
+
 // ---------- Status ----------
 /** save(patch, optimistic) applies a field change; resolved(text) after resolving */
 export function openStatusSheet(tk, { save, onResolved }) {

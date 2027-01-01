@@ -10,7 +10,7 @@ const STATUSES = ['open', 'in_progress', 'waiting', 'done'];
 const PRIORITIES = ['highest', 'high', 'medium', 'low'];
 const TYPES = ['incident', 'request', 'task', 'question', 'problem', 'change'];
 const TRIGGERS = ['created', 'statusChanged', 'customerReplied', 'agentReplied', 'fieldChanged', 'time', 'sla'];
-const ACTIONS = ['reply', 'note', 'notify', 'setStatus', 'setPriority', 'setComponent', 'assign'];
+const ACTIONS = ['reply', 'note', 'notify', 'setStatus', 'setPriority', 'addComponent', 'setComponent', 'assign'];
 const ROLES = ['lead', 'deputy', 'assignee', 'componentLead'];
 const CHANNELS = ['email', 'web'];
 
@@ -64,7 +64,7 @@ function describeConditions(c, opts) {
 function describeAction(a, opts) {
   if (a.type === 'setStatus') return `${t('auto.act.setStatus')}: ${t(`status.${a.status}`)}`;
   if (a.type === 'setPriority') return `${t('auto.act.setPriority')}: ${t(`priority.${a.priority}`)}`;
-  if (a.type === 'setComponent') return `${t('auto.act.setComponent')}: ${opts.components?.find((x) => x.id === a.componentId)?.name || `#${a.componentId}`}`;
+  if (a.type === 'setComponent' || a.type === 'addComponent') return `${t(`auto.act.${a.type}`)}: ${opts.components?.find((x) => x.id === a.componentId)?.name || `#${a.componentId}`}`;
   if (a.type === 'assign') return `${t('auto.act.assign')}: ${opts.people?.find((x) => x.id === a.userId)?.displayName || `#${a.userId}`}`;
   if (a.type === 'notify') {
     const who = [...(a.roles || []).map((r) => t(`auto.role.${r}`)), ...(a.userIds || []).map((id) => opts.people?.find((x) => x.id === id)?.displayName || `#${id}`)];
@@ -208,7 +208,7 @@ async function automationPage(body, base) {
     const actionRows = [];
     const peopleChecks = (chosen) => opts.people.map((p) => ({ id: p.id, box: h('input', { type: 'checkbox', value: p.id, checked: (chosen || []).includes(p.id) }), name: p.displayName }));
     function actionRow(a) {
-      const typeSel = select(ACTIONS.filter((x) => pid || !['setComponent', 'assign'].includes(x)).map((x) => [x, t(`auto.act.${x}`)]), a.type, { 'aria-label': t('auto.actionType'), 'data-auto-action-type': '' });
+      const typeSel = select(ACTIONS.filter((x) => pid || !['setComponent', 'addComponent', 'assign'].includes(x)).map((x) => [x, t(`auto.act.${x}`)]), a.type, { 'aria-label': t('auto.actionType'), 'data-auto-action-type': '' });
       const parts = h('div.auto-action-fields');
       const row = { a: { ...a }, el: null, read: null };
       const draw = () => {
@@ -225,9 +225,9 @@ async function automationPage(body, base) {
           const p = select(PRIORITIES.map((x) => [x, t(`priority.${x}`)]), row.a.priority || 'high');
           mount(parts, field(t('ticket.priority'), p));
           row.read = () => ({ type: ty, priority: p.value });
-        } else if (ty === 'setComponent') {
+        } else if (ty === 'setComponent' || ty === 'addComponent') {
           const p = select(opts.components.map((x) => [x.id, x.name]), row.a.componentId || '');
-          mount(parts, opts.components.length ? field(t('ticket.component'), p) : h('p.muted', t('auto.noComponents')));
+          mount(parts, opts.components.length ? field(t('ticket.component'), p, t(`auto.hint.${ty}`)) : h('p.muted', t('auto.noComponents')));
           row.read = () => ({ type: ty, componentId: Number(p.value) || null });
         } else if (ty === 'assign') {
           const p = select([['', '—'], ...opts.people.map((x) => [x.id, x.displayName])], row.a.userId || '');

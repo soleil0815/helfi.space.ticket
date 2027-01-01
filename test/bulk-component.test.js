@@ -34,7 +34,7 @@ test('API: set and remove the component of several tickets; wrong project fails 
   const r = await anna('POST', '/api/tickets/bulk', { keys: [a, b], changes: { componentId: vpn.id } });
   assert.deepEqual(r.body.ok.sort(), [a, b].sort());
   const ta = await get(a);
-  assert.equal(ta.component.id, vpn.id);
+  assert.equal(ta.components[0].id, vpn.id);
   assert.equal(ta.assignee, null, 'nobody assigned – like a manual change');
   assert.ok(ta.activity.some((x) => x.action === 'changed' && x.field === 'component' && x.newValue === 'VPN'));
   const o = await mk('Server down', ops.id);
@@ -42,9 +42,9 @@ test('API: set and remove the component of several tickets; wrong project fails 
   assert.deepEqual(r2.body.ok, [a]);
   assert.equal(r2.body.failed[0].key, o, 'component of another project');
   assert.equal((await anna('POST', '/api/tickets/bulk', { keys: [a, b], changes: { componentId: null } })).status, 200);
-  assert.equal((await get(b)).component, null);
+  assert.deepEqual((await get(b)).components, []);
   assert.equal((await karl('POST', '/api/tickets/bulk', { keys: [a], changes: { componentId: vpn.id } })).status, 403);
-  assert.equal((await get(o)).component, null);
+  assert.deepEqual((await get(o)).components, []);
   void opsComp;
 });
 
@@ -62,7 +62,17 @@ test('List: component menu for a selection from one project, disabled across pro
   await p.locator('.bulk-bar [data-bulk=component]').click();
   await p.getByRole('menuitem', { name: 'Drucker' }).click();
   await p.locator('.toast', { hasText: '2' }).first().waitFor();
-  for (const k of keys) assert.equal((await get(k)).component.id, printer.id);
+  for (const k of keys) assert.equal((await get(k)).components[0].id, printer.id);
+  // add a second one – the first stays; then remove the first from both
+  await S.admin('PATCH', `/api/tickets/${keys[0]}`, { addComponentIds: [vpn.id] });
+  await p.goto(`${S.base}/issues?q=streift`);
+  for (const k of keys) await p.locator('tr', { hasText: k }).locator('input[type=checkbox]').check();
+  await p.locator('.bulk-bar [data-bulk=component]').click();
+  await p.locator('.menu-head', { hasText: 'Entfernen' }).waitFor();
+  await p.getByRole('menuitem', { name: 'Drucker' }).last().click();
+  await p.locator('.toast', { hasText: '2' }).first().waitFor();
+  assert.deepEqual((await get(keys[0])).components.map((x) => x.name), ['VPN']);
+  assert.deepEqual((await get(keys[1])).components, []);
   // across projects: disabled
   await p.goto(`${S.base}/issues`);
   await p.locator('tr', { hasText: keys[0] }).locator('input[type=checkbox]').check();

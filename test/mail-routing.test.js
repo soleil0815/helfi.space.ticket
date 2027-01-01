@@ -49,20 +49,22 @@ before(async () => {
 });
 after(async () => { await S?.stop(); fake.close(); });
 
+const comp = (id) => S.ctx.tickets.components.idsOf(id);
+
 test('A mail goes to the project of the matching component – with component, assigned to nobody', async () => {
   const t = await mail('Heizung in Raum 12 kalt', 'Der Heizkörper bleibt kalt.');
   assert.equal(t.project_key, 'HM');
-  assert.equal(t.component_id, heating.id);
+  assert.deepEqual(comp(t.id), [heating.id]);
   assert.equal(t.assignee_id, null, 'never assigned automatically – the project\'s agents take it');
   const p = await mail('Drucker im 2. OG', 'Toner leer');
   assert.equal(p.project_key, 'IT');
-  assert.equal(p.component_id, printer.id);
+  assert.deepEqual(comp(p.id), [printer.id]);
 });
 
 test('Nothing matches: the inbox project, without component; the inbox shows in the project list', async () => {
   const t = await mail('Frage zu meinem Vertrag');
   assert.equal(t.project_key, 'IT');
-  assert.equal(t.component_id, null);
+  assert.deepEqual(comp(t.id), []);
   const list = (await S.admin('GET', '/api/projects')).body.projects;
   assert.equal(list.find((p) => p.key === 'IT').inbox, true);
   assert.equal(list.find((p) => p.key === 'HM').inbox, false);
@@ -100,7 +102,7 @@ test('AI: a mail in the inbox picks from the components of all projects and move
     const acc = await ita('POST', `/api/tickets/IT-${t.number}/component-suggestion/accept`);
     assert.equal(acc.status, 200);
     assert.equal(acc.body.ticket.projectKey, 'HM');
-    assert.equal(acc.body.ticket.component.id, heating.id);
+    assert.equal(acc.body.ticket.components[0].id, heating.id);
     assert.equal(acc.body.ticket.assignee, null);
     // auto mode: moves right away
     await S.admin('PUT', '/api/admin/settings', { settings: { 'ai.classifyMode': 'auto' } });
@@ -108,7 +110,7 @@ test('AI: a mail in the inbox picks from the components of all projects and move
     await idle();
     const moved = S.db.prepare('SELECT t.*, p.key project_key FROM tickets t JOIN projects p ON p.id=t.project_id WHERE t.id=?').get(u.id);
     assert.equal(moved.project_key, 'HM');
-    assert.equal(moved.component_id, heating.id);
+    assert.deepEqual(comp(moved.id), [heating.id]);
     // tickets created in a project by hand: only that project's components (no moving)
     const web = (await ita('POST', '/api/tickets', { title: 'Raum zu kalt', description: '#hm', projectId: it.id })).body.ticket;
     await idle();

@@ -53,11 +53,14 @@ export function parseClassification(answer, components) {
   return { component: hit || null, reason };
 }
 
+const NO_COMPONENT = 'NOT EXISTS (SELECT 1 FROM ticket_components tc WHERE tc.ticket_id=t.id)';
+
 export function createAiClassifier({ db, settings, tickets, ai }) {
   const mode = () => (CLASSIFY_MODES.includes(settings.get('ai.classifyMode')) ? settings.get('ai.classifyMode') : 'suggest');
   const on = () => ai.features().classify;
   // AI on the internet (cloud model or public address): the confirm dialog then says so clearly
   const aiRemote = () => { const c = ai.config?.(); return !!c && looksRemote(c.baseUrl, c.model); };
+  const hasComponent = (ticketId) => tickets.components.idsOf(ticketId).length > 0;
   let queue = Promise.resolve();
   let waiting = 0;
 
@@ -78,7 +81,7 @@ export function createAiClassifier({ db, settings, tickets, ai }) {
   async function classify(ticketId, { backfill = false, modeOverride = null } = {}) {
     const save = { run: (...a) => saveStmt.run(...a, backfill ? 1 : 0) };
     const row = tickets.rawById(ticketId);
-    if (!row || row.component_id || !on()) return null; // set meanwhile (by hand) or switched off
+    if (!row || hasComponent(row.id) || !on()) return null; // set meanwhile (by hand) or switched off
     // Inbox: components of all projects (named "Project / Component")
     const all = inboxMode(row, backfill);
     let comps = all ? tickets.components.activeAll() : tickets.components.active(row.project_id);
@@ -90,7 +93,7 @@ export function createAiClassifier({ db, settings, tickets, ai }) {
     // The ticket may have got a component – or been moved to another project by hand – while the
     // model was thinking: the answer no longer applies (it would undo the move)
     const now = tickets.rawById(ticketId);
-    if (!now || now.component_id || now.project_id !== row.project_id) return null;
+    if (!now || hasComponent(now.id) || now.project_id !== row.project_id) return null;
     if (!component) { save.run(ticketId, null, '', reason, cfg.model, 'none'); return { state: 'none' }; }
     if ((modeOverride || mode()) === 'auto') {
       save.run(ticketId, component.id, component.name, reason, cfg.model, 'auto');
@@ -103,7 +106,7 @@ export function createAiClassifier({ db, settings, tickets, ai }) {
 
   /** Put a ticket in the queue (no-op if switched off, already has a component or the queue is full) */
   function enqueue(ticket) {
-    if (!ticket || ticket.component || !on()) return null;
+    if (!ticket || ticket.components.length || !on()) return null;
     if (waiting >= MAX_QUEUE) { log.warn('AI component detection: queue full, ticket skipped', { ticket: ticket.key }); return null; }
     waiting++;
     const job = queue.then(() => classify(ticket.id)).catch((e) => {
@@ -117,16 +120,16 @@ export function createAiClassifier({ db, settings, tickets, ai }) {
   tickets.events.on('created', ({ ticket }) => { enqueue(ticket); });
 
   // A component changed by an agent: decides a pending suggestion, corrects an automatic one
-  tickets.events.on('componentChanged', ({ ticketId, componentId, userId }) => {
+  tickets.events.on('componentChanged', ({ ticketId, componentIds, userId }) => {
     const s = db.prepare('SELECT * FROM component_suggestions WHERE ticket_id=?').get(ticketId);
     if (!s) return;
-    if (s.state === 'pending') decide(ticketId, componentId && componentId === s.component_id ? 'accepted' : 'corrected', userId);
-    else if (s.state === 'auto' && componentId !== s.component_id) decide(ticketId, 'corrected', userId);
+    if (s.state === 'pending') decide(ticketId, componentIds.includes(s.component_id) ? 'accepted' : 'corrected', userId);
+    else if (s.state === 'auto' && !componentIds.includes(s.component_id)) decide(ticketId, 'corrected', userId);
   });
 
   // Agents see an open suggestion in the ticket (only while the ticket has no component)
   tickets.addDetailExtra((user, row) => {
-    if (!agentOn(user, row.project_id) || row.component_id) return {};
+    if (!agentOn(user, row.project_id) || hasComponent(row.id)) return {};
     const s = db.prepare("SELECT * FROM component_suggestions WHERE ticket_id=? AND state='pending' AND component_id IS NOT NULL").get(row.id);
     // A suggestion of another project (left from before a move) is not offered outside the inbox
     if (s && tickets.components.activeById(s.component_id)?.projectId !== row.project_id && !inboxMode(row, !!s.backfill)) return {};
@@ -138,7 +141,7 @@ export function createAiClassifier({ db, settings, tickets, ai }) {
     if (!isAgent(user)) throw notFound();
     if (!agentOn(user, row.project_id)) throw notFound();
     const s = db.prepare("SELECT * FROM component_suggestions WHERE ticket_id=? AND state='pending'").get(row.id);
-    if (!s || !s.component_id || row.component_id) throw new HttpError(409, 'err.noSuggestion');
+    if (!s || !s.component_id || hasComponent(row.id)) throw new HttpError(409, 'err.noSuggestion');
     return { row, s };
   }
 
@@ -192,7 +195,7 @@ export function createAiClassifier({ db, settings, tickets, ai }) {
     // The suggestion state comes along so already asked tickets are skipped without a second pass.
     const rows = db.prepare(`SELECT t.id, t.title, t.description, COALESCE(NULLIF(t.reporter_email,''), u.email, '') sender, s.state
       FROM tickets t LEFT JOIN users u ON u.id=t.reporter_id LEFT JOIN component_suggestions s ON s.ticket_id=t.id
-      WHERE t.project_id=? AND t.component_id IS NULL ${includeDone ? '' : "AND t.status<>'done'"} ORDER BY t.id DESC`);
+      WHERE t.project_id=? AND ${NO_COMPONENT} ${includeDone ? '' : "AND t.status<>'done'"} ORDER BY t.id DESC`);
     for (const row of rows.iterate(projectId)) {
       plan.total++;
       const m = matchComponent(comps, { title: row.title, description: row.description, sender: row.sender });
@@ -248,7 +251,7 @@ export function createAiClassifier({ db, settings, tickets, ai }) {
     // 1. rules – synchronous, exact; in one transaction (each ticket in its own savepoint), so that
     // thousands of rule matches are written at once instead of one disk sync per ticket
     const applyOne = db.transaction((id, match) => {
-      if (tickets.rawById(id)?.component_id) return false;
+      if (hasComponent(id)) return false;
       tickets.applyComponent(id, match.component.id, { kind: match.kind, detail: reasonDetail(match), backfill: true });
       return true;
     });
@@ -295,7 +298,7 @@ export function createAiClassifier({ db, settings, tickets, ai }) {
     const ps = user ? projectScopeSql(user) : { sql: '1', args: [] };
     const rows = db.prepare(`SELECT s.ticket_id, s.component_id, s.component_name, s.reason, s.model, s.created_at, s.backfill
       FROM component_suggestions s JOIN tickets t ON t.id=s.ticket_id
-      WHERE s.state='pending' AND s.component_id IS NOT NULL AND t.component_id IS NULL AND ${ps.sql} ${projectId ? 'AND t.project_id=?' : ''}
+      WHERE s.state='pending' AND s.component_id IS NOT NULL AND ${NO_COMPONENT} AND ${ps.sql} ${projectId ? 'AND t.project_id=?' : ''}
       ORDER BY t.id DESC LIMIT 500`).all(...ps.args, ...(projectId ? [int(projectId) || 0] : []));
     return rows.map((r) => {
       const t = tickets.rawById(r.ticket_id);

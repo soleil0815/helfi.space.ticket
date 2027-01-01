@@ -212,15 +212,16 @@ export function createTickets(db, users, { settings = null } = {}) {
 
   // ---------- Tickets ----------
   const SELECT = `SELECT t.*, p.key project_key, p.name project_name,
-      a.display_name a_name, a.username a_username, a.email a_email, cmp.name c_name,
+      a.display_name a_name, a.username a_username, a.email a_email,
+      (SELECT json_group_array(json_object('id', x.id, 'name', x.name)) FROM (SELECT c.id, c.name FROM ticket_components tc JOIN components c ON c.id=tc.component_id
+        WHERE tc.ticket_id=t.id ORDER BY c.position, c.id) x) components,
       r.display_name r_name, r.username r_username, r.email r_email,
       (SELECT COUNT(*) FROM comments c WHERE c.ticket_id=t.id) comment_count,
       (SELECT COUNT(*) FROM comments c WHERE c.ticket_id=t.id AND c.internal=0) public_comment_count,
       (SELECT dp.key || '-' || d.number FROM tickets d JOIN projects dp ON dp.id=d.project_id WHERE d.id=t.duplicate_of) d_key
     FROM tickets t JOIN projects p ON p.id=t.project_id
     LEFT JOIN users a ON a.id=t.assignee_id
-    LEFT JOIN users r ON r.id=t.reporter_id
-    LEFT JOIN components cmp ON cmp.id=t.component_id`;
+    LEFT JOIN users r ON r.id=t.reporter_id`;
 
   /** agent=false: view of reporter/participant/approver; viewerId = who is viewing (own details visible) */
   function ticketOut(t, agent = true, viewerId = null) {
@@ -242,8 +243,8 @@ export function createTickets(db, users, { settings = null } = {}) {
       impact: t.impact || null,
       urgency: t.urgency || null,
       major: !!t.major,
-      // Component: internal assignment aid, agents only
-      component: agent && t.component_id ? { id: t.component_id, name: t.c_name } : null,
+      // Components: internal assignment aid, agents only (a user's view stays empty)
+      components: agent ? JSON.parse(t.components) : [],
       dueDate: t.due_date,
       source: t.source,
       rank: t.rank,
@@ -262,7 +263,7 @@ export function createTickets(db, users, { settings = null } = {}) {
 
 
   /**
-   * Set the component from outside the normal update (AI): history entry "classified" with the
+   * Give a ticket a component from outside the normal update (AI): history entry "classified" with the
    * source. Nobody is assigned (the component's person is for information only).
    * userId: who accepted a suggestion (null = automatic). Returns the ticket (agent view).
    */
@@ -288,8 +289,8 @@ export function createTickets(db, users, { settings = null } = {}) {
       // Only the component and the history entry – nobody is ever assigned automatically (the
       // component's person is shown for information; the project's agents take tickets themselves).
       // Sorting existing tickets afterwards: the "updated" time stays (lists keep their order).
-      if (backfill) db.prepare('UPDATE tickets SET component_id=? WHERE id=?').run(component.id, row.id);
-      else db.prepare("UPDATE tickets SET component_id=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").run(component.id, row.id);
+      components.setFor(row.id, [...new Set([...components.idsOf(row.id), component.id])]);
+      if (!backfill) db.prepare("UPDATE tickets SET updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").run(row.id);
       logActivity(row.id, userId, 'classified', kind, detail, component.name);
     })();
     // Automation rules "component changes" (not for sorting existing tickets afterwards – that would fire
@@ -403,8 +404,8 @@ export function createTickets(db, users, { settings = null } = {}) {
     // Components are only shown to agents (ticketOut): no filter for users, it would reveal them
     const comp = isAgent(user) ? f.component : null;
     if (comp && scope !== null) { const ps = projectScopeSql(user); where.push(ps.sql); args.push(...ps.args); }
-    if (comp === 'none') where.push('t.component_id IS NULL');
-    else if (comp) { where.push('t.component_id=?'); args.push(int(comp) || 0); }
+    if (comp === 'none') where.push('NOT EXISTS (SELECT 1 FROM ticket_components tc WHERE tc.ticket_id=t.id)');
+    else if (comp) { where.push('t.id IN (SELECT ticket_id FROM ticket_components WHERE component_id=?)'); args.push(int(comp) || 0); }
     if (f.label) { where.push("(','||t.labels||',') LIKE ?"); args.push(`%,${String(f.label).toLowerCase()},%`); }
     if (f.overdue === '1' || f.overdue === 1 || f.overdue === true) where.push("t.status<>'done' AND t.due_date IS NOT NULL AND t.due_date < date('now')");
     const rd = int(f.resolvedDays);
@@ -530,21 +531,20 @@ export function createTickets(db, users, { settings = null } = {}) {
     const joining = [...new Set(picked.map((p) => p.id))].filter((pid) => pid !== reporter).map((pid) => users.byId(pid));
     if (joining.some((u) => !u || !u.active)) throw new HttpError(400, 'err.participantInvalid');
     const id = db.transaction(() => {
-      // Component: chosen by an agent, otherwise by the rules (sender pattern, keywords)
-      let component = null;
+      // Components: chosen by an agent, otherwise the best one by the rules (sender pattern, keywords)
+      let componentIds = (agent && components.wanted(data, project.id)) || [];
       let match = null;
-      if (agent && data.componentId) component = components.forProject(project.id, data.componentId);
-      else {
+      if (!componentIds.length) {
         const sender = reporterEmail || (reporterId !== undefined ? (reporterId ? users.byId(reporterId)?.email : null) : user?.email) || '';
         match = matchComponent(components.active(project.id), { title, description: str(data.description, 100000), sender });
-        if (match) component = match.component;
+        if (match) componentIds = [match.component.id];
       }
       // Assigned only by hand (an agent who picks someone) – never automatically
       const assigneeId = agent && int(data.assigneeId) && isAssignable(int(data.assigneeId), project.id) ? int(data.assigneeId) : null;
       const number = db.prepare('UPDATE projects SET next_number=next_number+1 WHERE id=? RETURNING next_number-1 n').get(project.id).n;
       const minRank = db.prepare("SELECT COALESCE(MIN(rank),0) r FROM tickets WHERE project_id=? AND status='open'").get(project.id).r;
-      const info = db.prepare(`INSERT INTO tickets(project_id,number,title,description,type,status,priority,reporter_id,reporter_email,reporter_name,assignee_id,labels,due_date,source,rank,component_id)
-        VALUES(?,?,?,?,?,'open',?,?,?,?,?,?,?,?,?,?)`).run(
+      const info = db.prepare(`INSERT INTO tickets(project_id,number,title,description,type,status,priority,reporter_id,reporter_email,reporter_name,assignee_id,labels,due_date,source,rank)
+        VALUES(?,?,?,?,?,'open',?,?,?,?,?,?,?,?,?)`).run(
         project.id, number, title, str(data.description, 100000),
         TYPES.includes(data.type) && (agent || !AGENT_TYPES.includes(data.type)) ? data.type : 'request',
         PRIORITIES.includes(data.priority) ? data.priority : 'medium',
@@ -553,8 +553,9 @@ export function createTickets(db, users, { settings = null } = {}) {
         assigneeId,
         normalizeLabels(data.labels),
         agent ? isoDate(data.dueDate) : null,
-        source, minRank - 1, component ? component.id : null,
+        source, minRank - 1,
       );
+      components.setFor(info.lastInsertRowid, componentIds);
       logActivity(info.lastInsertRowid, user ? user.id : null, 'created');
       if (onBehalf) logActivity(info.lastInsertRowid, user.id, 'createdFor', null, null, users.byId(reporterId)?.display_name || '');
       for (const u of joining) {
@@ -562,7 +563,7 @@ export function createTickets(db, users, { settings = null } = {}) {
         logActivity(info.lastInsertRowid, user ? user.id : null, 'participantAdded', null, null, u.display_name);
       }
       // History: which rule decided (kind = keywords/sender, detail = words or pattern)
-      if (match) logActivity(info.lastInsertRowid, null, 'classified', match.kind, reasonDetail(match), component.name);
+      if (match) logActivity(info.lastInsertRowid, null, 'classified', match.kind, reasonDetail(match), match.component.name);
       return info.lastInsertRowid;
     })();
     const t = ticketOut(rawById(id));
@@ -640,12 +641,11 @@ export function createTickets(db, users, { settings = null } = {}) {
     }
     // Project change: new number in the target project
     if (target && target.id !== row.project_id) changes.project_id = { field: 'project', old: row.project_key, new: target.key, target };
-    if (data.componentId !== undefined && agent) {
-      // Component of the (new) project; empty = none. After a project change the old one is cleared anyway.
-      const pid = changes.project_id ? changes.project_id.target.id : row.project_id;
-      const cid = data.componentId ? components.forProject(pid, data.componentId).id : null;
-      if (changes.project_id) { if (cid) changes.component_id = { field: 'component', old: null, new: cid }; }
-      else set('component', 'component_id', cid);
+    if (agent) {
+      // Components of the (new) project; a project change clears the old ones first (moveToProject)
+      const current = changes.project_id ? [] : components.idsOf(row.id);
+      const ids = components.wanted(data, changes.project_id ? changes.project_id.target.id : row.project_id, current);
+      if (ids && (ids.length !== current.length || ids.some((x) => !current.includes(x)))) changes.components = { field: 'component', old: current, new: ids };
     }
 
     const rankChanged = agent && typeof data.rank === 'number' && Number.isFinite(data.rank) && Math.abs(data.rank) < 1e12 && data.rank !== row.rank;
@@ -654,9 +654,13 @@ export function createTickets(db, users, { settings = null } = {}) {
     db.transaction(() => {
       for (const [col, c] of Object.entries(changes)) {
         if (col === 'project_id') { moveToProject(row, c.target, user.id); continue; }
+        if (col === 'components') {
+          logActivity(row.id, user.id, 'changed', c.field, components.namesOf(c.old), components.namesOf(c.new));
+          components.setFor(row.id, c.new);
+          continue;
+        }
         db.prepare(`UPDATE tickets SET ${col}=? WHERE id=?`).run(c.new, row.id);
-        const show = (v) => (col === 'assignee_id' ? (v ? users.byId(v)?.display_name : null)
-          : col === 'component_id' ? (v ? db.prepare('SELECT name FROM components WHERE id=?').get(v)?.name : null) : v);
+        const show = (v) => (col === 'assignee_id' ? (v ? users.byId(v)?.display_name : null) : v);
         // Description: keep old and new version in the history (record of changes);
         // the texts are only delivered on request (descriptionVersion), not with every ticket
         if (col === 'description') logActivity(row.id, user.id, 'changed', 'description', c.old ?? '', c.new ?? '');
@@ -687,7 +691,7 @@ export function createTickets(db, users, { settings = null } = {}) {
     // Always emit (e.g. satisfaction survey); quiet only suppresses the separate "Resolved" mail
     if (changes.status && changes.status.new === 'done') emitLater('resolved', { ticket: t, user, quiet: !!opts.quietResolved, resolution: opts.resolution || 'done' });
     if (changes.priority) events.emit('priorityChanged', { ticketId: row.id, actor: user });
-    if (changes.component_id) events.emit('componentChanged', { ticketId: row.id, componentId: changes.component_id.new, userId: user.id, actor: user });
+    if (changes.components) events.emit('componentChanged', { ticketId: row.id, componentIds: changes.components.new, userId: user.id, actor: user });
     if (changes.status) emitLater('statusChanged', { ticketId: row.id, from: changes.status.old, to: changes.status.new, actor: user });
     return result;
   }
@@ -799,10 +803,14 @@ export function createTickets(db, users, { settings = null } = {}) {
   function moveToProject(row, target, userId) {
     if (row.project_id === target.id) return;
     const number = db.prepare('UPDATE projects SET next_number=next_number+1 WHERE id=? RETURNING next_number-1 n').get(target.id).n;
-    db.prepare("UPDATE tickets SET project_id=?, number=?, component_id=NULL, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").run(target.id, number, row.id);
+    db.prepare("UPDATE tickets SET project_id=?, number=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").run(target.id, number, row.id);
     logActivity(row.id, userId, 'changed', 'project', `${row.project_key}-${row.number}`, `${target.key}-${number}`);
     // Components belong to a project: the old one does not apply in the target project
-    if (row.component_id) logActivity(row.id, userId, 'changed', 'component', row.c_name, null);
+    const old = components.idsOf(row.id);
+    if (old.length) {
+      logActivity(row.id, userId, 'changed', 'component', components.namesOf(old), null);
+      components.setFor(row.id, []);
+    }
     // The assignee must work on the new project (current value: the caller may have changed it already)
     releaseUnassignable(db, { ticketId: row.id, actorId: userId });
     // Open AI hints of the old project no longer apply: a component suggestion of another project

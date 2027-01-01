@@ -31,7 +31,7 @@ import { toMarkdown } from '../kbdoc.js';
 
 const STATUSES = ['open', 'in_progress', 'waiting', 'done'];
 import { TYPES, typesFor } from '../types.js';
-import { projectComponents } from '../components.js';
+import { projectComponents, componentNames } from '../components.js';
 const PRIOS = ['highest', 'high', 'medium', 'low'];
 /** Agents who may get this ticket: those of its project (the ticket says which) */
 const assignable = (tk) => (Array.isArray(tk.assignableIds) ? state.agents.filter((a) => tk.assignableIds.includes(a.id)) : state.agents);
@@ -57,8 +57,8 @@ export async function renderTicket(content, key) {
   let comps = agent ? await projectComponents(tk.projectId) : [];
   if (!content.isConnected) return;
   // A new ticket may still be with the AI (component detection runs in the background): look once more
-  if (agent && state.boot.aiFeatures?.classify && comps.length && !tk.component && !tk.componentSuggestion && Date.now() - new Date(tk.createdAt).getTime() < 120000) {
-    setTimeout(() => { if (content.isConnected && !tk.component && !tk.componentSuggestion) refresh().catch(() => {}); }, 8000);
+  if (agent && state.boot.aiFeatures?.classify && comps.length && !tk.components.length && !tk.componentSuggestion && Date.now() - new Date(tk.createdAt).getTime() < 120000) {
+    setTimeout(() => { if (content.isConnected && !tk.components.length && !tk.componentSuggestion) refresh().catch(() => {}); }, 8000);
   }
 
   const save = async (patch) => {
@@ -463,6 +463,21 @@ export async function renderTicket(content, key) {
     }, render(current));
   }
 
+  // Components (agents): any number, all equal – chips with ×, "Add component" offers the others
+  const otherComponents = () => comps.filter((c) => !tk.components.some((x) => x.id === c.id));
+  function componentsEl() {
+    const rest = otherComponents();
+    return h('div.participants', { 'data-components': '' },
+      tk.components.length ? tk.components.map((c) => h('span.chip.chip-text', { title: comps.find((x) => x.id === c.id)?.description || c.name },
+        h('span', c.name),
+        h('button.chip-x', { type: 'button', title: t('ticket.removeComponent', { name: c.name }), 'aria-label': t('ticket.removeComponent', { name: c.name }), onclick: () => save({ removeComponentIds: [c.id] }) }, '×')))
+        : h('span.muted', t('app.none')),
+      rest.length ? h('button.link', {
+        type: 'button', 'data-add-component': '',
+        onclick: (e) => dropdown(e.currentTarget, rest.map((c) => ({ label: c.name, onClick: () => save({ addComponentIds: [c.id] }) }))),
+      }, icon('plus'), t('ticket.addComponent')) : null);
+  }
+
   // Request participants: see the ticket, can comment, get notified
   function participantsEl() {
     const list = tk.participants || [];
@@ -600,7 +615,7 @@ export async function renderTicket(content, key) {
             e.currentTarget.setAttribute('aria-expanded', String(detailsOpen));
           },
         }, h('span', t('ticket.details')),
-        h('span.details-summary', [tk.assignee?.displayName || t('app.unassigned'), t(`priority.${tk.priority}`), t(`type.${tk.type}`), tk.component?.name].filter(Boolean).join(' · ')),
+        h('span.details-summary', [tk.assignee?.displayName || t('app.unassigned'), t(`priority.${tk.priority}`), t(`type.${tk.type}`), componentNames(tk)].filter(Boolean).join(' · ')),
         icon('chevron-down', 'details-chevron')),
         tk.sla ? detailRow(t('sla.kind.response'), slaChip(tk.sla.response)) : null,
         tk.sla ? detailRow(t('sla.kind.resolve'), slaChip(tk.sla.resolve)) : null,
@@ -615,11 +630,7 @@ export async function renderTicket(content, key) {
           (v) => h('span.person', priorityIcon(v), h('span', t(`priority.${v}`))))),
         detailRow(t('ticket.type'), pick(tk.type, TYPES.map((p) => [p, t(`type.${p}`), typeIcon(p)]), (v) => save({ type: v }),
           (v) => h('span.person', typeIcon(v), h('span', t(`type.${v}`))))),
-        agent && (comps.length || tk.component) ? detailRow(t('ticket.component'), h('div',
-          pick(tk.component?.id ?? null,
-            [[null, t('app.none')], ...comps.map((c) => [c.id, c.name])], (v) => save({ componentId: v }),
-            () => (tk.component ? h('span', { title: comps.find((c) => c.id === tk.component.id)?.description || '' }, tk.component.name) : h('span.muted', t('app.none')))),
-          tk.componentSuggestion ? suggestionBox() : null)) : null,
+        agent && (comps.length || tk.components.length) ? detailRow(t('ticket.components'), h('div', componentsEl(), tk.componentSuggestion ? suggestionBox() : null)) : null,
         detailRow(t('ticket.labels'), labels),
         detailRow(t('ticket.dueDate'), due),
         // Any project: a ticket in the wrong place goes where it belongs
@@ -691,7 +702,7 @@ export async function renderTicket(content, key) {
           tk.assignee ? { group: g('ticket.assignee'), label: t('app.unassigned'), run: () => save({ assigneeId: null }) } : null,
           ...PRIOS.filter((x) => x !== tk.priority).map((x) => ({ group: g('ticket.priority'), label: t(`priority.${x}`), run: () => save({ priority: x }) })),
           ...TYPES.filter((x) => x !== tk.type).map((x) => ({ group: g('ticket.type'), label: t(`type.${x}`), run: () => save({ type: x }) })),
-          ...comps.filter((c) => c.id !== tk.component?.id).map((c) => ({ group: g('ticket.component'), label: c.name, run: () => save({ componentId: c.id }) })),
+          ...otherComponents().map((c) => ({ group: g('ticket.addComponent'), label: c.name, run: () => save({ addComponentIds: [c.id] }) })),
           { group: g('ticket.comments'), label: t('ticket.addComment'), hint: 'm', run: focusComment },
           { group: g('ticket.comments'), label: t('canned.insertHint'), run: () => { focusComment(); setTimeout(() => click('[data-shortcut=template]'), 50); } },
           { group: g('ticket.labels'), label: t('keys.labels'), hint: 'l', run: () => click('[data-shortcut=labels]') },
@@ -821,13 +832,33 @@ export function openCreateDialog(defaults = {}) {
   const assignee = select([['', t('app.unassigned')], ...state.agents.map((a) => [a.id, a.displayName])], '');
   const labels = h('input', { placeholder: t('create.labelsHint') });
   const due = h('input', { type: 'date' });
-  // Component (agents): empty = "by rules" – keywords/sender decide after saving
+  // Components (agents): none chosen = "by rules" – keywords/sender decide after saving. Choosing one
+  // adds it as a chip; the list then offers the others.
   const component = select([['', t('create.componentAuto')]], '');
+  const componentChips = h('div.participants.comp-picked', { hidden: true });
   const componentField = field(t('create.component'), component);
+  componentField.append(componentChips);
   componentField.hidden = true;
+  let compList = [];
+  let compPicked = []; // ids
+  const drawComponents = () => {
+    const picked = compPicked.map((id) => compList.find((c) => c.id === id));
+    const rest = compList.filter((c) => !compPicked.includes(c.id));
+    component.replaceChildren(...[['', t(picked.length ? 'create.componentMore' : 'create.componentAuto')], ...rest.map((c) => [c.id, c.name])].map(([v, l]) => h('option', { value: v }, l)));
+    component.value = '';
+    component.disabled = !rest.length;
+    componentChips.hidden = !picked.length;
+    componentChips.replaceChildren(...picked.map((c) => h('span.chip.chip-text', h('span', c.name),
+      h('button.chip-x', { type: 'button', title: t('ticket.removeComponent', { name: c.name }), 'aria-label': t('ticket.removeComponent', { name: c.name }), onclick: () => { compPicked = compPicked.filter((x) => x !== c.id); drawComponents(); component.focus(); } }, '×'))));
+  };
+  component.addEventListener('change', () => { if (component.value) { compPicked.push(Number(component.value)); drawComponents(); } });
   const loadComponents = async () => {
-    const list = await projectComponents(Number(project.value));
-    component.replaceChildren(...[['', t('create.componentAuto')], ...list.map((c) => [c.id, c.name])].map(([v, l]) => h('option', { value: v }, l)));
+    const pid = Number(project.value);
+    const list = await projectComponents(pid);
+    if (Number(project.value) !== pid) return; // project changed again meanwhile
+    compList = list;
+    compPicked = compPicked.filter((id) => list.some((c) => c.id === id)); // components belong to a project
+    drawComponents();
     componentField.hidden = !list.length;
   };
   // Agents of the chosen project for the assignee field
@@ -863,7 +894,7 @@ export function openCreateDialog(defaults = {}) {
       submitBtn.disabled = true;
       try {
         const body = { projectId: Number(project.value), type: type.value, title: summary.value.trim(), description: desc.value, priority: prio.value };
-        if (agentFor()) Object.assign(body, { assigneeId: assignee.value ? Number(assignee.value) : null, labels: labels.value, dueDate: due.value || null, componentId: component.value ? Number(component.value) : null, ...reporter.value() });
+        if (agentFor()) Object.assign(body, { assigneeId: assignee.value ? Number(assignee.value) : null, labels: labels.value, dueDate: due.value || null, componentIds: componentField.hidden ? [] : compPicked, ...reporter.value() });
         const people = participants.value();
         if (people.length) body.participants = people;
         const pend = descPaste.takePending();
@@ -877,7 +908,7 @@ export function openCreateDialog(defaults = {}) {
           await api.updateTicket(r.ticket.key, { description: replacePending(desc.value, map) });
         }
         toast(t('create.done', { key: r.ticket.key }), 'success');
-        if (another.checked) { summary.value = ''; desc.value = ''; files.value = ''; participants.clear(); summary.focus(); }
+        if (another.checked) { summary.value = ''; desc.value = ''; files.value = ''; participants.clear(); compPicked = []; drawComponents(); summary.focus(); }
         else { dlg.close(); navigate(`/browse/${r.ticket.key}`); }
       } catch (ex) {
         err.textContent = ex.message;

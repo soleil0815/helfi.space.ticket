@@ -45,7 +45,7 @@ test('Components page: preview, start (rules), review list with bulk accept', { 
   assert.match(await panel.locator('.backfill-result').textContent(), /3 Tickets ohne Komponente – 1 per Regel, 0 an die KI/);
   await panel.getByRole('button', { name: 'Einordnen starten' }).click();
   await p.locator('.toast', { hasText: '1 Tickets per Regel eingeordnet' }).waitFor();
-  const forti = S.db.prepare('SELECT component_id, assignee_id FROM tickets WHERE title=?').get('FortiClient startet nicht');
+  const forti = S.db.prepare('SELECT (SELECT component_id FROM ticket_components WHERE ticket_id=t.id) component_id, assignee_id FROM tickets t WHERE title=?').get('FortiClient startet nicht');
   assert.deepEqual([forti.component_id, forti.assignee_id], [vpn.id, null]);
 
   await panel.locator('.backfill-review', { hasText: 'KI-Vorschläge prüfen (1)' }).click();
@@ -55,6 +55,6 @@ test('Components page: preview, start (rules), review list with bulk accept', { 
   await p.getByLabel('Alle auswählen').check();
   await p.getByRole('button', { name: '1 übernehmen' }).click();
   await p.locator('.empty-state', { hasText: 'Keine offenen Vorschläge' }).waitFor();
-  assert.equal(S.db.prepare('SELECT component_id FROM tickets WHERE title=?').get('Kein Zugang von zuhause').component_id, vpn.id);
+  assert.equal(S.db.prepare('SELECT component_id FROM ticket_components WHERE ticket_id=(SELECT id FROM tickets WHERE title=?)').get('Kein Zugang von zuhause').component_id, vpn.id);
   assert.deepEqual(errors, []);
 });
