@@ -57,10 +57,10 @@ test('D5 deleting a component writes a history entry on its tickets', async () =
   const p = S.ctx.tickets.projects.get('IT');
   const c = (await S.admin('POST', `/api/projects/${p.id}/components`, { name: 'VPN', keywords: 'vpn' })).body.component;
   const tk = (await karl('POST', '/api/tickets', { title: 'VPN geht nicht' })).body.ticket;
-  assert.equal((await anna('GET', `/api/tickets/${tk.key}`)).body.ticket.component?.name, 'VPN');
+  assert.equal((await anna('GET', `/api/tickets/${tk.key}`)).body.ticket.components[0]?.name, 'VPN');
   assert.equal((await S.admin('DELETE', `/api/components/${c.id}`)).status, 200);
   const t = (await anna('GET', `/api/tickets/${tk.key}`)).body.ticket;
-  assert.equal(t.component, null);
+  assert.deepEqual(t.components, []);
   const h = t.activity.filter((a) => a.field === 'component' && a.action === 'changed');
   assert.equal(h.length, 1, 'one history entry');
   assert.equal(h[0].oldValue, 'VPN');

@@ -1,11 +1,13 @@
 // Components: sub-areas of a project (e.g. "VPN & remote access") with a responsible person and
 // an optional deputy. New tickets are matched by keywords in title/description or by the sender
 // address; when nothing is assigned yet the ticket goes to the lead (or the deputy if the lead is
-// inactive). Everything is optional: without components nothing changes.
+// inactive). A ticket can have several, all equal; matching picks the best one, people add more.
+// Everything is optional: without components nothing changes.
 import { HttpError, notFound, str, int } from './lib/http.js';
 import { patternToRegExp } from './mail/rules.js';
 
 export const MAX_COMPONENTS = 100; // per project
+export const MAX_TICKET_COMPONENTS = 20; // per ticket
 const MAX_KEYWORDS = 60;
 const MAX_SENDERS = 30;
 const TITLE_WEIGHT = 3;
@@ -83,8 +85,8 @@ export function createComponents(db, users) {
     ticketCount: c.ticket_count ?? undefined, openCount: c.open_count ?? undefined,
   });
   const SELECT = `SELECT c.*, l.display_name lead_name, d.display_name deputy_name,
-      (SELECT COUNT(*) FROM tickets t WHERE t.component_id=c.id) ticket_count,
-      (SELECT COUNT(*) FROM tickets t WHERE t.component_id=c.id AND t.status<>'done') open_count
+      (SELECT COUNT(*) FROM ticket_components tc WHERE tc.component_id=c.id) ticket_count,
+      (SELECT COUNT(*) FROM ticket_components tc JOIN tickets t ON t.id=tc.ticket_id WHERE tc.component_id=c.id AND t.status<>'done') open_count
     FROM components c LEFT JOIN users l ON l.id=c.lead_id LEFT JOIN users d ON d.id=c.deputy_id`;
 
   function project(id) {
@@ -137,6 +139,46 @@ export function createComponents(db, users) {
     return c;
   }
 
+  // ---------- Components of a ticket ----------
+  const idsStmt = db.prepare('SELECT component_id FROM ticket_components WHERE ticket_id=?').pluck();
+  const addStmt = db.prepare('INSERT OR IGNORE INTO ticket_components(ticket_id, component_id) VALUES(?,?)');
+  const clearStmt = db.prepare('DELETE FROM ticket_components WHERE ticket_id=?');
+  /** Ids of a ticket's components */
+  const idsOf = (ticketId) => idsStmt.all(ticketId);
+  /** Names in the order of the project, as shown in the history ("Printers, Network"); null = none */
+  function namesOf(ids) {
+    return db.prepare('SELECT name FROM components WHERE id IN (SELECT value FROM json_each(?)) ORDER BY position, id').pluck().all(JSON.stringify(ids)).join(', ') || null;
+  }
+  /** Replace a ticket's components (call within a transaction; the caller checks the ids and writes the history) */
+  function setFor(ticketId, ids) {
+    clearStmt.run(ticketId);
+    for (const id of ids) addStmt.run(ticketId, id);
+  }
+  /**
+   * Wanted components from a request: componentIds = exactly these, addComponentIds / removeComponentIds
+   * change the current ones, componentId = exactly this one or none (automation rules "set component").
+   * Returns the new ids or null if the request says nothing about components. New ones must be active
+   * components of the project; one the ticket already has may stay even if it was archived meanwhile.
+   */
+  function wanted(data, projectId, current = []) {
+    const list = (field) => {
+      const v = data[field];
+      if (v === undefined) return null;
+      const ids = Array.isArray(v) ? v.map((x) => int(x)) : [null];
+      if (ids.some((x) => !x)) throw new HttpError(400, 'err.badRequest', field);
+      return ids;
+    };
+    const exact = data.componentId !== undefined ? (data.componentId ? [forProject(projectId, data.componentId).id] : []) : list('componentIds');
+    const add = list('addComponentIds');
+    const remove = list('removeComponentIds');
+    if (!exact && !add && !remove) return null;
+    const out = new Set([...(exact || current), ...(add || [])]);
+    for (const id of remove || []) out.delete(id);
+    for (const id of out) if (!current.includes(id)) forProject(projectId, id);
+    if (out.size > MAX_TICKET_COMPONENTS) throw new HttpError(400, 'err.tooManyTicketComponents', String(MAX_TICKET_COMPONENTS));
+    return [...out];
+  }
+
   function values(data, prev = null) {
     const name = data.name !== undefined ? str(data.name, 80).trim().replace(/\s+/g, ' ') : prev?.name;
     if (!name) throw new HttpError(400, 'err.componentName');
@@ -173,14 +215,17 @@ export function createComponents(db, users) {
   }
 
   /**
-   * Delete: the field of its tickets becomes empty (ON DELETE SET NULL); each ticket gets the
+   * Delete: its tickets lose it (ON DELETE CASCADE) and keep their others; each ticket gets the
    * same history entry as a manual component change, so the record shows what it was.
    */
   function remove(id, userId = null) {
     const c = raw(id);
     db.transaction(() => {
-      db.prepare(`INSERT INTO activity(ticket_id,user_id,action,field,old_value,new_value)
-        SELECT id, ?, 'changed', 'component', ?, NULL FROM tickets WHERE component_id=?`).run(userId, c.name, c.id);
+      const log = db.prepare("INSERT INTO activity(ticket_id,user_id,action,field,old_value,new_value) VALUES(?,?,'changed','component',?,?)");
+      for (const ticketId of db.prepare('SELECT ticket_id FROM ticket_components WHERE component_id=?').pluck().all(c.id)) {
+        const ids = idsOf(ticketId);
+        log.run(ticketId, userId, namesOf(ids), namesOf(ids.filter((x) => x !== c.id)));
+      }
       db.prepare('DELETE FROM components WHERE id=?').run(c.id);
     })();
     return { name: c.name, tickets: c.ticket_count };
@@ -227,7 +272,7 @@ export function createComponents(db, users) {
     return { component: { id: m.component.id, name: m.component.name }, kind: m.kind, detail: reasonDetail(m), score: m.score };
   }
 
-  return { list, active, activeAll, activeById, get, forProject, create, update, remove, reorder, addExamples, test, examples: () => EXAMPLES };
+  return { idsOf, namesOf, setFor, wanted, list, active, activeAll, activeById, get, forProject, create, update, remove, reorder, addExamples, test, examples: () => EXAMPLES };
 }
 
 // ---------- Examples to take over ----------

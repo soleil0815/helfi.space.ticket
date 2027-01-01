@@ -1218,6 +1218,22 @@ export const MIGRATIONS = [
       BEGIN SELECT RAISE(ABORT, 'kept privacy versions cannot be deleted'); END;
     `,
   },
+  {
+    id: 63,
+    name: 'Several components per ticket',
+    skipIf: (db) => db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ticket_components'").get(),
+    sql: `
+    CREATE TABLE ticket_components (
+      ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+      component_id INTEGER NOT NULL REFERENCES components(id) ON DELETE CASCADE,
+      PRIMARY KEY (ticket_id, component_id)
+    ) WITHOUT ROWID;
+    CREATE INDEX idx_ticket_components_component ON ticket_components(component_id);
+    INSERT INTO ticket_components(ticket_id, component_id) SELECT id, component_id FROM tickets WHERE component_id IS NOT NULL;
+    DROP INDEX idx_tickets_component;
+    ALTER TABLE tickets DROP COLUMN component_id;
+    `,
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].id;

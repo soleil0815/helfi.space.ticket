@@ -17,3 +17,6 @@ export async function projectComponents(projectId) {
 }
 
 export function clearComponentCache() { cache.clear(); }
+
+/** "Printers, Network" for lists and summaries */
+export const componentNames = (tk) => (tk.components || []).map((c) => c.name).join(', ');

@@ -21,7 +21,7 @@ import { log } from './lib/log.js';
 
 export const TRIGGERS = ['created', 'statusChanged', 'customerReplied', 'agentReplied', 'fieldChanged', 'time', 'sla'];
 export const TIME_BASES = ['status', 'created', 'activity'];
-export const ACTIONS = ['setStatus', 'setPriority', 'setComponent', 'assign', 'reply', 'note', 'notify'];
+export const ACTIONS = ['setStatus', 'setPriority', 'setComponent', 'addComponent', 'assign', 'reply', 'note', 'notify'];
 export const NOTIFY_ROLES = ['lead', 'deputy', 'assignee', 'componentLead'];
 export const MAX_RULES = 50; // per project (and for "all projects")
 export const MAX_ACTIONS = 10;
@@ -162,7 +162,7 @@ export function createAutomation({ db, tickets, users, settings, mailer = null, 
         return status === 'done' ? { type, status, resolution: oneOf(a.resolution || 'done', ['done', 'rejected'], f) } : { type, status };
       }
       if (type === 'setPriority') return { type, priority: oneOf(a.priority, PRIORITIES, f) };
-      if (type === 'setComponent') {
+      if (type === 'setComponent' || type === 'addComponent') {
         const id = int(a.componentId);
         if (!projectId || !id || !db.prepare('SELECT 1 FROM components WHERE id=? AND project_id=? AND archived=0').get(id, projectId)) throw bad(f);
         return { type, componentId: id };
@@ -304,8 +304,11 @@ export function createAutomation({ db, tickets, users, settings, mailer = null, 
     if (cond.channels && !cond.channels.includes(row.source === 'email' ? 'email' : 'web')) return false;
     if (cond.assigned === 'yes' && !row.assignee_id) return false;
     if (cond.assigned === 'no' && row.assignee_id) return false;
-    if (cond.withoutComponent && row.component_id) return false;
-    if (cond.componentIds && !cond.componentIds.includes(row.component_id)) return false;
+    if (cond.withoutComponent || cond.componentIds) {
+      const ids = tickets.components.idsOf(row.id);
+      if (cond.withoutComponent && ids.length) return false;
+      if (cond.componentIds && !cond.componentIds.some((id) => ids.includes(id))) return false; // one of them is enough
+    }
     if (cond.keywords) {
       const text = `${String(row.title || '').slice(0, 300)}\n${String(row.description || '').slice(0, MATCH_TEXT_LIMIT)}`;
       if (!cond.keywords.some((w) => keywordRegExp(w).test(text))) return false;
@@ -341,9 +344,8 @@ export function createAutomation({ db, tickets, users, settings, mailer = null, 
       if (role === 'lead' && p?.lead_id) ids.add(p.lead_id);
       if (role === 'deputy' && p?.deputy_id) ids.add(p.deputy_id);
       if (role === 'assignee' && row.assignee_id) ids.add(row.assignee_id);
-      if (role === 'componentLead' && row.component_id) {
-        const c = db.prepare('SELECT lead_id, deputy_id FROM components WHERE id=?').get(row.component_id);
-        if (c?.lead_id) ids.add(c.lead_id);
+      if (role === 'componentLead') {
+        for (const id of db.prepare('SELECT c.lead_id FROM ticket_components tc JOIN components c ON c.id=tc.component_id WHERE tc.ticket_id=? AND c.lead_id IS NOT NULL').pluck().all(row.id)) ids.add(id);
       }
     }
     // Only people who (still) work on the ticket's project – the mail names the ticket and its title
@@ -376,10 +378,10 @@ export function createAutomation({ db, tickets, users, settings, mailer = null, 
       return { type: a.type, ok: true };
     }
     if (a.type === 'setPriority') { tickets.update(by, key, { priority: a.priority }); return { type: a.type, ok: true }; }
-    if (a.type === 'setComponent') {
+    if (a.type === 'setComponent' || a.type === 'addComponent') {
       const c = db.prepare('SELECT 1 FROM components WHERE id=? AND project_id=? AND archived=0').get(a.componentId, fresh().project_id);
       if (!c) return { type: a.type, ok: false, skipped: 'component' };
-      tickets.update(by, key, { componentId: a.componentId });
+      tickets.update(by, key, a.type === 'addComponent' ? { addComponentIds: [a.componentId] } : { componentId: a.componentId });
       return { type: a.type, ok: true };
     }
     if (a.type === 'assign') {

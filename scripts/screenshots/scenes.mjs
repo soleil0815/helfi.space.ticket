@@ -369,6 +369,9 @@ scene('components', ['admin-components', 'admin-components-examples', 'admin-com
   });
   await step('ticket', async () => {
     const tk = await d.mk(d.max, { title: T('Outlook zeigt keine neuen Mails', 'Outlook shows no new mails'), description: T('Seit dem Mittag kommen keine Mails mehr im Postfach an.', 'Since noon no mails arrive in the mailbox.'), projectId: d.it.id });
+    // a second component added by hand
+    const second = (await d.admin('GET', `/api/projects/${d.it.id}/components`)).components.find((c) => /Software/.test(c.name));
+    await d.anna('PATCH', `/api/tickets/${tk.key}`, { addComponentIds: [second.id] });
     const p = await page('a.berger', { height: 900 });
     await go(p, `/browse/${tk.key}`);
     await p.locator('.activity-bar button, .tabs .tab').filter({ hasText: T('Alle', 'All') }).first().click(); await S.settle(p);
@@ -449,9 +452,9 @@ scene('ai', ['ai', 'ai-suggestion', 'ai-duplicate', 'kb-ai', 'ai-functions', 'ai
       for (const title of T(['Gerät wird beim Arbeiten sehr heiß', 'Ausdrucke kommen verschmiert heraus', 'Termine verschwinden aus der Übersicht', 'Neue Kollegin kann sich nicht einloggen', 'Toner fast leer', 'Outlook hängt beim Start', 'Kaffeemaschine leckt'],
         ['Device gets very hot while working', 'Copies come out smudged', 'Appointments disappear from the overview', 'New colleague cannot log on', 'Toner almost empty', 'Outlook hangs on start', 'Coffee machine leaks'])) {
         const tk = await d.mk(d.max, { title, projectId: d.it.id });
-        db.prepare('UPDATE tickets SET component_id=NULL WHERE id=?').run(d.keyRow(tk.key).id);
+        db.prepare('DELETE FROM ticket_components WHERE ticket_id=?').run(d.keyRow(tk.key).id);
       }
-      db.prepare("DELETE FROM component_suggestions WHERE ticket_id IN (SELECT id FROM tickets WHERE component_id IS NULL)").run();
+      db.prepare("DELETE FROM component_suggestions WHERE ticket_id IN (SELECT id FROM tickets EXCEPT SELECT ticket_id FROM ticket_components)").run();
       const a = await page('admin', { height: 1400 });
       await go(a, '/admin/components?project=IT');
       await a.locator('.backfill button', { hasText: T('Vorschau', 'Preview') }).click(); await a.waitForTimeout(500);

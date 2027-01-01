@@ -66,3 +66,9 @@ test('ci.yml: releases run every check, main after a merge only builds the image
   // workflow_dispatch (release) is not a pull request → changes.sh gets no SHAs → everything runs
   assert.match(job('changes'), /github\.event_name == 'pull_request' && github\.event\.pull_request\.base\.sha \|\| ''/);
 });
+
+test('Image check in CI: the final stage is always built fresh (a cached "apk upgrade" keeps old packages)', () => {
+  const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const stage = read('Dockerfile').match(/^FROM .* AS (\w+)$/gm).pop().split(' ').pop();
+  assert.ok(read('.github/workflows/ci.yml').includes(`no-cache-filters: ${stage}\n`));
+});

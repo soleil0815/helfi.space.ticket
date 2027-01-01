@@ -10,7 +10,7 @@ import { matchQueue, matchSaved, savedQuery } from '../queues.js';
 import { openSaveFilterDialog } from '../savedfilters.js';
 import { slaBadge } from './sla.js';
 import { CHOICES, ticketPicker } from './links.js';
-import { projectComponents } from '../components.js';
+import { projectComponents, componentNames } from '../components.js';
 
 const STATUSES = ['open', 'in_progress', 'waiting', 'done'];
 import { TYPES } from '../types.js';
@@ -312,13 +312,16 @@ export function ticketTable(tickets, { requests = false, sort, onSort, compact =
       onclick: async (e) => {
         const anchor = e.currentTarget;
         const comps = await projectComponents(pid);
+        // Add one (the tickets keep their others) or remove one the selected tickets have
+        const used = new Map(tickets.filter((tk) => sel.has(tk.key)).flatMap((tk) => tk.components).map((c) => [c.id, c.name]));
         dropdown(anchor, [
-          { label: t('filter.noComponent'), onClick: () => run({ changes: { componentId: null } }) },
-          ...(comps.length ? ['-'] : []),
-          ...comps.map((c) => ({ label: c.name, onClick: () => run({ changes: { componentId: c.id } }) })),
-        ]);
+          comps.length ? h('div.menu-head', t('bulk.componentAdd')) : null,
+          ...comps.map((c) => ({ label: c.name, onClick: () => run({ changes: { addComponentIds: [c.id] } }) })),
+          used.size ? h('div.menu-head', t('bulk.componentRemove')) : null,
+          ...[...used].map(([id, name]) => ({ label: name, icon: icon('close'), onClick: () => run({ changes: { removeComponentIds: [id] } }) })),
+        ].filter(Boolean));
       },
-    }, t('ticket.component'), icon('chevron-down'));
+    }, t('ticket.components'), icon('chevron-down'));
   }
 
   function drawBar() {
@@ -349,7 +352,7 @@ export function ticketTable(tickets, { requests = false, sort, onSort, compact =
 
   // SLA column only for agents when SLAs are enabled
   const showSla = !requests && tickets.some((tk) => tk.sla !== undefined);
-  const showComponent = !requests && !compact && tickets.some((tk) => tk.component);
+  const showComponent = !requests && !compact && tickets.some((tk) => tk.components.length);
   return h('div.table-wrap',
     compact ? null : h('div.table-count', count || t('list.count', { n: tickets.length })),
     bar,
@@ -389,7 +392,7 @@ export function ticketTable(tickets, { requests = false, sort, onSort, compact =
             h('span.match-src', tk.match.source === 'comment' || tk.match.source === 'internal' ? t(`search.src.${tk.match.source}`, { who: tk.match.author || '—' }) : t(`search.src.${tk.match.source}`)),
             ' ', highlight(tk.match.text, terms)) : null),
         h('td.col-status', lozenge(tk.status, tk.resolution)),
-        showComponent ? h('td.col-component', tk.component?.name || '') : null,
+        showComponent ? h('td.col-component', { title: componentNames(tk) }, componentNames(tk)) : null,
         showSla ? h('td.col-sla', slaBadge(tk.sla)) : null,
         requests ? null : h('td.col-person.col-assignee', h('span.person', avatar(tk.assignee, 'sm'), h('span', tk.assignee?.displayName || t('app.unassigned')))),
         requests || compact ? null : h('td.col-person.col-reporter', h('span.person', avatar(tk.reporter, 'sm'), h('span', tk.reporter?.displayName || '—'))),

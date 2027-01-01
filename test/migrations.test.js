@@ -19,6 +19,29 @@ test('Migration numbers are unique and strictly ascending, each with a name', ()
   assert.equal(SCHEMA_VERSION, last);
 });
 
+test('Migration 63: the one component of a ticket is kept, several are possible', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'helfi-mig63-'));
+  try {
+    const file = path.join(dir, 'h.sqlite');
+    let d = await openDatabase(file, { appVersion: '1.63.0', backupDir: path.join(dir, 'b') });
+    d.exec(`DROP TABLE ticket_components;
+      ALTER TABLE tickets ADD COLUMN component_id INTEGER REFERENCES components(id) ON DELETE SET NULL;
+      CREATE INDEX idx_tickets_component ON tickets(component_id);
+      INSERT INTO projects(id, key, name) VALUES(70, 'MX', 'M');
+      INSERT INTO components(id, project_id, name) VALUES(5, 70, 'VPN');
+      INSERT INTO tickets(id, project_id, number, title, component_id) VALUES(1, 70, 1, 'mit', 5), (2, 70, 2, 'ohne', NULL);`);
+    d.prepare("UPDATE meta SET value='62' WHERE key='schema_version'").run();
+    d.close();
+    d = await openDatabase(file, { appVersion: '1.64.0', backupDir: path.join(dir, 'b') });
+    assert.deepEqual(d.prepare('SELECT ticket_id, component_id FROM ticket_components').all(), [{ ticket_id: 1, component_id: 5 }]);
+    assert.ok(!d.prepare("SELECT 1 FROM pragma_table_info('tickets') WHERE name='component_id'").get());
+    assert.equal(d.prepare('SELECT COUNT(*) n FROM tickets').get().n, 2);
+    assert.deepEqual(d.pragma('foreign_key_check'), []);
+    assert.ok(fs.readdirSync(path.join(dir, 'b')).length, 'backup before the migration');
+    d.close();
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 const hasColumn = (d) => !!d.prepare("SELECT 1 FROM pragma_table_info('users') WHERE name='passkey_prompt_until'").get();
 
 test('Database of 1.48.0 (schema 47 incl. passkey hint): only the number moves on, data stays', async () => {

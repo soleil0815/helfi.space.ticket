@@ -15,7 +15,7 @@ COPY docker/prune-modules.sh /tmp/prune-modules.sh
 RUN sh /tmp/prune-modules.sh /app/node_modules \
  && node -e "const D=require('better-sqlite3');console.log('SQLite',new D(':memory:').prepare('select sqlite_version() v').get().v)"
 
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS runtime
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="Helfi.Space" \
       org.opencontainers.image.description="Ticket system with Active Directory integration, SSO and email retrieval" \

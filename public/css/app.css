@@ -427,6 +427,9 @@ table.issues, table.data { width: 100%; border-collapse: collapse; }
 .participants { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 1px 2px; border-radius: 12px; background: var(--bg-neutral); font-size: 12px; line-height: 20px; max-width: 100%; }
 .chip > span:not(.avatar) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip.chip-text { padding-left: 8px; }
+.comp-picked { margin-top: 6px; }
+.comp-picked[hidden] { display: none; }
 .chip-mail { display: inline-flex; color: var(--text-subtle); }
 .chip-mail .icon { width: 12px; height: 12px; }
 .chip-x { border: 0; background: none; cursor: pointer; color: var(--text-subtle); font-size: 14px; line-height: 1; padding: 0 2px; border-radius: 50%; }
@@ -492,6 +495,7 @@ table.issues, table.data { width: 100%; border-collapse: collapse; }
 .template-main .template-project { margin-left: 8px; vertical-align: 1px; }
 .template-actions { display: flex; gap: 4px; flex: none; }
 .menu-item.active { background: var(--blue-subtle); color: var(--blue); border-left-color: var(--blue); }
+.menu-head { padding: 6px 12px 2px; font-size: 11px; font-weight: 600; color: var(--text-subtle); }
 .menu-sep { height: 1px; background: var(--border); margin: 6px 0; }
 .overlay { position: fixed; inset: 0; background: #091E427D; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; overflow-y: auto; }
 .modal { background: var(--surface); border-radius: 4px; box-shadow: var(--shadow-overlay); width: 100%; max-width: 480px; }

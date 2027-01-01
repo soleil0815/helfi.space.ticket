@@ -6,7 +6,7 @@
 // - Importing again updates already imported tickets instead of creating duplicates
 // - NO emails are sent during the import
 import { normalizeLabels, AGENT_OF_PROJECT } from '../tickets.js';
-import { MAX_COMPONENTS } from '../components.js';
+import { MAX_COMPONENTS, MAX_TICKET_COMPONENTS } from '../components.js';
 import { log } from '../lib/log.js';
 import { HttpError } from '../lib/http.js';
 import { SourceError } from './http.js';
@@ -125,6 +125,27 @@ export function createImportCore({ db, tickets, users, kb = null }) {
     return db.prepare('INSERT INTO components(project_id,name,position) VALUES(?,?,?)').run(projectId, n, pos).lastInsertRowid;
   }
 
+  /** Components by name (see componentFor), each once */
+  const componentsFor = (projectId, names) => [...new Set((names || []).slice(0, MAX_TICKET_COMPONENTS).map((n) => componentFor(projectId, n)).filter(Boolean).map(Number))];
+  const logComponents = (ticketId, userId, old, next) => db.prepare("INSERT INTO activity(ticket_id,user_id,action,field,old_value,new_value) VALUES(?,?,'changed','component',?,?)")
+    .run(ticketId, userId, tickets.components.namesOf(old), tickets.components.namesOf(next));
+  const inProject = (ticketId, projectId) => db.prepare('SELECT project_id FROM tickets WHERE id=?').pluck().get(ticketId) === projectId;
+  /**
+   * Up to 1.63 only the first component of a ticket was taken over. A later run adds the others, also
+   * to tickets that did not change in the source – but never where the components were changed here
+   * (history) or the ticket was moved to another project. Returns true if something was added.
+   */
+  function addMissingComponents(ticketId, projectId, names, userId) {
+    if (!names || names.length < 2 || !inProject(ticketId, projectId)) return false;
+    if (db.prepare("SELECT 1 FROM activity WHERE ticket_id=? AND (action='classified' OR (action='changed' AND field='component'))").get(ticketId)) return false;
+    const old = tickets.components.idsOf(ticketId);
+    const next = [...new Set([...old, ...componentsFor(projectId, names)])];
+    if (next.length === old.length) return false;
+    logComponents(ticketId, userId, old, next);
+    tickets.components.setFor(ticketId, next);
+    return true;
+  }
+
   const agentCache = new Map();
   /** Assignee: an active account that works on the target project (admins, or the project's people) */
   function agentFor(p, projectId) {
@@ -195,25 +216,30 @@ export function createImportCore({ db, tickets, users, kb = null }) {
     // change either: an already imported ticket stays as it is.
     const srcUpdated = iso(it.updated);
     const unchanged = !!ticketId && !!mapped?.imported_at && (!srcUpdated || srcUpdated <= mapped.imported_at);
-    if (unchanged) job.counts.unchanged++;
+    let caughtUp = false;
     db.transaction(() => {
-      if (unchanged) return;
-      // Component by name in the target project (created if missing, without lead – the admin adds that)
-      const componentId = componentFor(project.id, it.component);
+      if (unchanged) { caughtUp = addMissingComponents(ticketId, project.id, it.components, cfg.userId); return; }
+      // Components by name in the target project (created if missing, without lead – the admin adds that)
+      const componentIds = componentsFor(project.id, it.components);
       if (ticketId) {
         // Record changed fields in the history (like a manual change) so nothing is overwritten without a trace
-        const old = db.prepare('SELECT title, description, type, status, resolution, priority, labels, due_date, assignee_id, component_id, duplicate_of FROM tickets WHERE id=?').get(ticketId);
+        const old = db.prepare('SELECT title, description, type, status, resolution, priority, labels, due_date, assignee_id, duplicate_of FROM tickets WHERE id=?').get(ticketId);
         const next = { title: values.title, description: values.description, type: values.type, status: values.status, resolution: values.resolution, priority: values.priority,
-          labels: values.labels, due_date: values.due, assignee_id: assigneeId ?? old.assignee_id, component_id: componentId ?? old.component_id };
-        const field = { due_date: 'dueDate', assignee_id: 'assignee', component_id: 'component' };
-        const show = (col, v) => (col === 'assignee_id' ? (v ? db.prepare('SELECT display_name n FROM users WHERE id=?').get(v)?.n ?? null : null)
-          : col === 'component_id' ? (v ? db.prepare('SELECT name FROM components WHERE id=?').get(v)?.name ?? null : null) : v);
+          labels: values.labels, due_date: values.due, assignee_id: assigneeId ?? old.assignee_id };
+        const field = { due_date: 'dueDate', assignee_id: 'assignee' };
+        const show = (col, v) => (col === 'assignee_id' ? (v ? db.prepare('SELECT display_name n FROM users WHERE id=?').get(v)?.n ?? null : null) : v);
         for (const col of Object.keys(next)) {
           if (String(old[col] ?? '') === String(next[col] ?? '')) continue;
           // Description: old and new text in the history, like a manual edit (can be restored from there)
           const [o, n] = col === 'description' ? [old[col] ?? '', next[col] ?? ''] : [show(col, old[col]), show(col, next[col])];
           db.prepare("INSERT INTO activity(ticket_id,user_id,action,field,old_value,new_value) VALUES(?,?,'changed',?,?,?)")
             .run(ticketId, cfg.userId, field[col] || col, o === null ? null : String(o), n === null ? null : String(n));
+        }
+        // Components as in the source (none there: the ones set here stay)
+        const oldComps = tickets.components.idsOf(ticketId);
+        if (componentIds.length && inProject(ticketId, project.id) && (componentIds.length !== oldComps.length || componentIds.some((x) => !oldComps.includes(x)))) {
+          logComponents(ticketId, cfg.userId, oldComps, componentIds);
+          tickets.components.setFor(ticketId, componentIds);
         }
         // Closed differently in the source (e.g. rejected) instead of as a duplicate: also remove the
         // "duplicates" link to the previous original, as when re-resolving in Helfi.Space (on reopening
@@ -230,9 +256,9 @@ export function createImportCore({ db, tickets, users, kb = null }) {
         db.prepare(`UPDATE tickets SET title=?, description=?, type=?, status=?, resolution=?,
           -- a local duplicate link only stays while the ticket is still closed as a duplicate
           duplicate_of=CASE WHEN ?='duplicate' THEN duplicate_of END, priority=?, labels=?, due_date=?, assignee_id=COALESCE(?,assignee_id),
-          component_id=COALESCE(?,component_id), updated_at=MAX(updated_at, ?), resolved_at=? WHERE id=?`).run(
+          updated_at=MAX(updated_at, ?), resolved_at=? WHERE id=?`).run(
           values.title, values.description, values.type, values.status, values.resolution, values.resolution ?? null, values.priority, values.labels, values.due,
-          assigneeId, componentId, values.updated, values.resolved, ticketId);
+          assigneeId, values.updated, values.resolved, ticketId);
       } else {
         // Keep the number if it is free and never used in the target project: do not reuse numbers of
         // moved tickets (history "IT-11 → OPS-3"), otherwise old references would point to a different ticket
@@ -242,18 +268,19 @@ export function createImportCore({ db, tickets, users, kb = null }) {
         if (number === null) number = db.prepare('UPDATE projects SET next_number=next_number+1 WHERE id=? RETURNING next_number-1 n').get(project.id).n;
         db.prepare('UPDATE projects SET next_number=MAX(next_number, ?) WHERE id=?').run(number + 1, project.id);
         const info = db.prepare(`INSERT INTO tickets(project_id,number,title,description,type,status,resolution,priority,reporter_id,reporter_email,reporter_name,
-          assignee_id,labels,due_date,source,rank,created_at,updated_at,resolved_at,component_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          assignee_id,labels,due_date,source,rank,created_at,updated_at,resolved_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
           project.id, number, values.title, values.description, values.type, values.status, values.resolution, values.priority,
           reporter?.id ?? null, reporter?.email ?? null, reporter?.name ?? null, assigneeId, values.labels, values.due, adapter.ticketSource || 'import',
-          new Date(values.created).getTime() / 1e6, values.created, values.updated, values.resolved, componentId);
+          new Date(values.created).getTime() / 1e6, values.created, values.updated, values.resolved);
         ticketId = info.lastInsertRowid;
+        tickets.components.setFor(ticketId, componentIds);
         const unmapped = it.assignee && !assigneeId ? (it.assignee.name || it.assignee.username || '') : null;
         db.prepare("INSERT INTO activity(ticket_id,user_id,action,old_value,new_value,created_at) VALUES(?,?,'imported',?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now'))")
           .run(ticketId, cfg.userId, String(it.extKey || extId), unmapped);
       }
       mapSet.run(source, 'issue', extId, ticketId, String(it.extKey || extId));
     })();
-    if (!unchanged) job.counts[created ? 'created' : 'updated']++;
+    job.counts[unchanged && !caughtUp ? 'unchanged' : created ? 'created' : 'updated']++;
     const label = it.extKey || extId;
 
     if (options.comments && it.comments) {

@@ -37,7 +37,7 @@ before(async () => {
 after(async () => { await S?.stop(); fake.close(); });
 
 const ticket = async (key) => (await admin('GET', `/api/tickets/${key}`)).body.ticket;
-const raw = (key) => S.db.prepare("SELECT t.* FROM tickets t JOIN projects p ON p.id=t.project_id WHERE p.key || '-' || t.number = ?").get(key);
+const raw = (key) => S.db.prepare("SELECT t.*, (SELECT component_id FROM ticket_components WHERE ticket_id=t.id) component_id FROM tickets t JOIN projects p ON p.id=t.project_id WHERE p.key || '-' || t.number = ?").get(key);
 const preview = async (q = '') => (await admin('GET', `/api/admin/components/backfill?project=${project.id}${q}`)).body;
 const finished = () => S.ctx.aiClassifier.backfillIdle();
 

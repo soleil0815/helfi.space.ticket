@@ -70,21 +70,51 @@ test('Agent: component in the ticket, changeable; history, list filter and colum
   await p.goto(`${S.base}/browse/${tk.key}`);
   await p.waitForSelector('.ticket-side');
   const row = p.locator('.detail-row', { hasText: 'Komponente' });
-  assert.equal((await row.locator('.detail-value').textContent()).trim(), 'VPN & Fernzugriff');
+  const chips = () => row.locator('.chip > span').allTextContents();
+  assert.deepEqual(await chips(), ['VPN & Fernzugriff']);
   await p.click('.tabs .tab >> nth=1');
   await p.waitForSelector('.history >> text=Schlagwörter: vpn');
   // Nobody is assigned automatically – the component's person is information only
   assert.equal((await p.$$eval('.history', (x) => x.map((e) => e.textContent).join(' '))).includes('verantwortlich für'), false);
-  // change via the dropdown
-  await row.locator('.detail-pick').click();
+  // add a second one: the menu offers only the others; both stay, the list shows both
+  await row.locator('[data-add-component]').click();
+  assert.ok(!(await p.locator('.menu .menu-item').allTextContents()).includes('VPN & Fernzugriff'));
   await p.click('.menu >> text=Drucker & Scanner');
-  await p.waitForFunction(() => [...document.querySelectorAll('.detail-row')].some((r) => r.textContent.includes('Komponente') && r.textContent.includes('Drucker & Scanner')));
+  await row.locator('.chip >> nth=1').waitFor();
+  assert.deepEqual((await chips()).sort(), ['Drucker & Scanner', 'VPN & Fernzugriff']);
+  await p.goto(`${S.base}/issues?project=${project.key}`);
+  const cell = await p.locator('tr', { hasText: tk.key }).locator('td.col-component').textContent();
+  assert.ok(cell.includes('VPN & Fernzugriff') && cell.includes('Drucker & Scanner'), cell);
+  // take one off
+  await p.goto(`${S.base}/browse/${tk.key}`);
+  await row.getByRole('button', { name: 'Komponente „VPN & Fernzugriff“ entfernen' }).click();
+  await p.waitForFunction(() => document.querySelectorAll('[data-components] .chip').length === 1);
+  assert.deepEqual(await chips(), ['Drucker & Scanner']);
   // list: filter and column
   await p.goto(`${S.base}/issues?project=${project.key}`);
   await p.waitForSelector('table.issues');
   assert.ok((await p.$$eval('table.issues th', (x) => x.map((e) => e.textContent))).includes('Komponente'));
   await p.selectOption('select[aria-label="Komponente"]', 'none');
   await p.waitForURL(/component=none/);
+  assert.deepEqual(errors, []);
+});
+
+test('New ticket: several components picked as chips; changing the project clears them', { skip }, async () => {
+  const { p, errors } = await page('anna');
+  await p.goto(`${S.base}/issues`);
+  await p.getByRole('button', { name: 'Erstellen' }).first().click();
+  const f = p.locator('#create-form');
+  await f.locator('input[maxlength="255"]').fill('Druckt nicht über Fernzugriff');
+  const sel = f.getByLabel('Komponenten');
+  await sel.selectOption({ label: 'VPN & Fernzugriff' });
+  await sel.selectOption({ label: 'Drucker & Scanner' });
+  assert.equal(await f.locator('.comp-picked .chip').count(), 2);
+  assert.ok(!(await sel.locator('option').allTextContents()).includes('Drucker & Scanner'), 'chosen ones are not offered again');
+  await p.locator('.modal button[type=submit]').click();
+  await p.waitForURL(/browse/);
+  const key = p.url().split('/').pop();
+  const t = (await S.admin('GET', `/api/tickets/${key}`)).body.ticket;
+  assert.deepEqual(t.components.map((c) => c.name).sort(), ['Drucker & Scanner', 'VPN & Fernzugriff']);
   assert.deepEqual(errors, []);
 });
 
@@ -96,15 +126,30 @@ test('Phone: component under details, choose from a sheet', { skip }, async () =
   await p.tap('.m-details-btn');
   await p.waitForSelector('.m-details');
   const dts = await p.$$eval('.m-details dt', (x) => x.map((e) => e.textContent));
-  assert.ok(dts.includes('Komponente'));
+  assert.ok(dts.includes('Komponenten'));
   await p.tap('.m-drow-edit >> text=Drucker & Scanner');
   await p.waitForSelector('.m-choices');
-  await p.tap('.m-choice-row >> text=Keine');
+  await p.tap('.m-choice-row >> text=VPN & Fernzugriff');
+  await p.tap('[data-apply]');
   for (let i = 0; i < 40; i++) {
-    const r = await S.admin('GET', `/api/tickets/${tk.key}`);
-    if (r.body.ticket.component === null) break;
+    if ((await S.admin('GET', `/api/tickets/${tk.key}`)).body.ticket.components.length === 2) break;
     await new Promise((x) => setTimeout(x, 100));
   }
-  assert.equal((await S.admin('GET', `/api/tickets/${tk.key}`)).body.ticket.component, null);
+  assert.equal((await S.admin('GET', `/api/tickets/${tk.key}`)).body.ticket.components.length, 2);
+  // open again, take both off
+  await p.waitForSelector('.m-sheet', { state: 'detached' });
+  await p.tap('.m-details-btn');
+  await p.tap('.m-drow-edit >> text=Drucker & Scanner');
+  await p.waitForSelector('.m-choices');
+  assert.equal(await p.locator('.m-choice-row[aria-selected=true]').count(), 2);
+  await p.tap('.m-choice-row >> text=VPN & Fernzugriff');
+  await p.tap('.m-choice-row >> text=Drucker & Scanner');
+  await p.tap('[data-apply]');
+  for (let i = 0; i < 40; i++) {
+    const r = await S.admin('GET', `/api/tickets/${tk.key}`);
+    if (!r.body.ticket.components.length) break;
+    await new Promise((x) => setTimeout(x, 100));
+  }
+  assert.deepEqual((await S.admin('GET', `/api/tickets/${tk.key}`)).body.ticket.components, []);
   assert.deepEqual(errors, []);
 });

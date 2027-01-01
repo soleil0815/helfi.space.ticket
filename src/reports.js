@@ -115,20 +115,28 @@ export function createReports(db) {
 
   /**
    * Tickets created in the period per component (incl. "without component"): total, still open,
-   * resolved and the average resolution time of those resolved.
+   * resolved and the average resolution time of those resolved. A ticket with several components
+   * counts for each of them.
    */
   function byComponent(range, projectId) {
-    return db.prepare(`SELECT t.component_id id, c.name, pr.key project_key,
+    return db.prepare(`SELECT c.id id, c.name, pr.key project_key,
         COUNT(*) total, SUM(t.status<>'done') open, SUM(t.status='done') resolved,
         SUM(t.status='done' AND t.resolution IN ('rejected','duplicate')) rejected,
         -- rejected and duplicates would distort the resolution time: only really solved ones
         AVG(CASE WHEN t.status='done' AND COALESCE(t.resolution,'done')='done' AND t.resolved_at IS NOT NULL THEN (julianday(t.resolved_at)-julianday(t.created_at))*24 END) avg_hours
-      FROM tickets t JOIN projects pr ON pr.id=t.project_id LEFT JOIN components c ON c.id=t.component_id
+      FROM tickets t JOIN projects pr ON pr.id=t.project_id LEFT JOIN ticket_components tc ON tc.ticket_id=t.id LEFT JOIN components c ON c.id=tc.component_id
       WHERE t.created_at >= ? AND t.created_at < ? ${projectId ? 'AND t.project_id IN (SELECT value FROM json_each(?))' : 'AND pr.archived=0'}
-      GROUP BY t.component_id, pr.key ORDER BY total DESC, c.name`).all(range.fromIso, range.toIso, ...(projectId ? [JSON.stringify(projectId)] : [])).map((r) => ({
+      GROUP BY c.id, pr.key ORDER BY total DESC, c.name`).all(range.fromIso, range.toIso, ...(projectId ? [JSON.stringify(projectId)] : [])).map((r) => ({
       componentId: r.id, name: r.name, projectKey: r.project_key, total: r.total, open: r.open, resolved: r.resolved, rejected: r.rejected || 0,
       avgResolutionHours: r.avg_hours === null ? null : Math.round(r.avg_hours * 10) / 10,
     }));
+  }
+
+  /** Tickets of the period with more than one component (then the rows add up to more than the tickets) */
+  function severalComponents(range, projectId) {
+    return db.prepare(`SELECT COUNT(*) FROM tickets t JOIN projects pr ON pr.id=t.project_id
+      WHERE t.created_at >= ? AND t.created_at < ? ${projectId ? 'AND t.project_id IN (SELECT value FROM json_each(?))' : 'AND pr.archived=0'}
+        AND (SELECT COUNT(*) FROM ticket_components tc WHERE tc.ticket_id=t.id) > 1`).pluck().get(range.fromIso, range.toIso, ...(projectId ? [JSON.stringify(projectId)] : []));
   }
 
   /**
@@ -164,6 +172,7 @@ export function createReports(db) {
       agents: list,
       series: s,
       components: byComponent(range, projectId),
+      severalComponents: severalComponents(range, projectId),
     };
   }
 

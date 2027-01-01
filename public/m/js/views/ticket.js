@@ -18,11 +18,11 @@ import { section } from '../ui.js';
 import { changePlanView } from '/js/changeplan.js';
 import { replyBar } from '../reply.js';
 import {
-  openActionSheet, openStatusSheet, openAssigneeSheet, openPrioritySheet, openTypeSheet, openParticipantsSheet, openLinkSheet, openChoiceSheet,
+  openActionSheet, openStatusSheet, openAssigneeSheet, openPrioritySheet, openTypeSheet, openParticipantsSheet, openLinkSheet, openMultiSheet,
   openReporterSheet,
   openResolveSheet,
 } from '../actions.js';
-import { projectComponents } from '/js/components.js';
+import { projectComponents, componentNames } from '/js/components.js';
 import { commentView, createCommentField } from '/js/commentfield.js';
 import { toMarkdown } from '/js/kbdoc.js';
 import { mailView } from '/js/mailview.js';
@@ -472,13 +472,20 @@ export async function renderTicket(page, ctx) {
         await reloadAfterChange();
       } catch (e) { toast(e.message, 'error'); }
     };
-    // Component (agents): choice from the project's components
+    // Components (agents): any number from the project's components
     const componentSheet = async () => {
       const list = await projectComponents(tk.projectId);
-      openChoiceSheet({
-        title: t('ticket.component'), current: tk.component?.id ?? null,
-        options: [{ value: null, label: t('app.none') }, ...list.map((c) => ({ value: c.id, label: c.name, sub: c.description || '' }))],
-        onPick: (v, o) => save({ componentId: v }, { component: v ? { id: v, name: o.label } : null }),
+      const had = tk.components;
+      // An archived component the ticket still has is listed too, so it can be taken off
+      const options = [...list, ...had.filter((c) => !list.some((x) => x.id === c.id))];
+      openMultiSheet({
+        title: t('ticket.components'), chosen: had.map((c) => c.id),
+        options: options.map((c) => ({ value: c.id, label: c.name, sub: c.description || '' })),
+        onDone: (ids) => {
+          const add = ids.filter((id) => !had.some((c) => c.id === id));
+          const remove = had.map((c) => c.id).filter((id) => !ids.includes(id));
+          if (add.length || remove.length) save({ addComponentIds: add, removeComponentIds: remove }, { components: options.filter((c) => ids.includes(c.id)).map((c) => ({ id: c.id, name: c.name })) });
+        },
       });
     };
     // Reporter (agents): choose, then confirm (with or without a mail to the new reporter)
@@ -519,8 +526,8 @@ export async function renderTicket(page, ctx) {
       tk.sla ? row(t('sla.kind.resolve'), slaChip(tk.sla.resolve)) : null,
       agent ? row(t('itil.impact'), level(tk.impact)) : null,
       agent ? row(t('itil.urgency'), level(tk.urgency)) : null,
-      agent ? row(t('ticket.component'), h('div.m-stack',
-        edit(tk.component ? h('span', tk.component.name) : none(), componentSheet, t('ticket.component')),
+      agent ? row(t('ticket.components'), h('div.m-stack',
+        edit(tk.components.length ? h('span', componentNames(tk)) : none(), componentSheet, t('ticket.components')),
         tk.componentSuggestion ? h('div.m-ai-suggest',
           h('span', icon('sparkle'), ' ', t('ai.suggests'), ' ', h('strong', tk.componentSuggestion.name)),
           tk.componentSuggestion.reason ? h('span.m-muted', tk.componentSuggestion.reason) : null,

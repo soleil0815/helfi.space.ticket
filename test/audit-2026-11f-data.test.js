@@ -171,7 +171,7 @@ test('An AI answer that arrives after a manual move does not move the ticket aga
     releaseAi();
     await new Promise((x) => setTimeout(x, 50));
     await S.ctx.aiClassifier.idle();
-    const after = S.db.prepare('SELECT p.key, t.component_id FROM tickets t JOIN projects p ON p.id=t.project_id WHERE t.id=?').get(r.ticketId);
+    const after = S.db.prepare('SELECT p.key, (SELECT component_id FROM ticket_components WHERE ticket_id=t.id) component_id FROM tickets t JOIN projects p ON p.id=t.project_id WHERE t.id=?').get(r.ticketId);
     assert.deepEqual(after, { key: 'FI', component_id: null });
   } finally {
     await S.admin('PUT', '/api/admin/settings', { settings: { 'ai.enabled': false, 'ai.classify': false } });

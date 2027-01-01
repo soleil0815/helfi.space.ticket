@@ -63,9 +63,9 @@ test('Admins manage components; agents read them, users not at all', async () =>
 
 test('New ticket: component by keywords, nobody assigned automatically, history shows the reason', async () => {
   const tk = (await karl('POST', '/api/tickets', { title: 'VPN bricht ab', description: 'FortiClient meldet Fehler' })).body.ticket;
-  assert.equal(tk.component, null, 'users do not see the component');
+  assert.deepEqual(tk.components, [], 'users do not see the component');
   const full = (await anna('GET', `/api/tickets/${tk.key}`)).body.ticket;
-  assert.deepEqual(full.component, { id: vpn.id, name: 'VPN & Fernzugriff' });
+  assert.deepEqual(full.components, [{ id: vpn.id, name: 'VPN & Fernzugriff' }]);
   assert.equal(full.assignee, null, 'the responsible person is not assigned – agents take tickets themselves');
   const cl = full.activity.find((a) => a.action === 'classified');
   assert.deepEqual([cl.field, cl.oldValue, cl.newValue], ['keywords', 'vpn, forticlient', 'VPN & Fernzugriff']);
@@ -79,26 +79,26 @@ test('Inactive lead: nobody assigned either; an assignee chosen by hand is kept;
   assert.equal(full.assignee, null, 'not the deputy either');
   await admin('PATCH', `/api/users/${S.ids.anna}`, { active: true });
   tk = (await bert('POST', '/api/tickets', { title: 'Toner leer', assigneeId: S.ids.anna })).body.ticket;
-  assert.deepEqual([tk.component.name, tk.assignee.id], ['Drucker', S.ids.anna], 'an agent who picks someone by hand');
+  assert.deepEqual([tk.components[0].name, tk.assignee.id], ['Drucker', S.ids.anna], 'an agent who picks someone by hand');
   tk = (await karl('POST', '/api/tickets', { title: 'Kaffeemaschine' })).body.ticket;
   full = (await bert('GET', `/api/tickets/${tk.key}`)).body.ticket;
-  assert.equal(full.component, null);
+  assert.deepEqual(full.components, []);
   assert.equal(full.assignee, null);
   assert.ok(!full.activity.some((a) => a.action === 'classified'));
 });
 
 test('Mail sender pattern decides; agents choose or change the component, history records it', async () => {
   const t = S.ctx.tickets.create(null, { title: 'PROBLEM: Disk full', projectId: project.id }, { source: 'email', reporterEmail: 'alerts@zabbix.firma.local', reporterId: null });
-  assert.equal(t.component.name, 'Monitoring');
+  assert.equal(t.components[0].name, 'Monitoring');
   const full = (await bert('GET', `/api/tickets/${t.key}`)).body.ticket;
   assert.deepEqual(full.activity.find((a) => a.action === 'classified').field, 'sender');
   assert.equal(full.assignee, null, 'no lead → stays unassigned');
   // Agent picks the component when creating: no rule, no "classified" entry
   let tk = (await bert('POST', '/api/tickets', { title: 'VPN', componentId: printer.id })).body.ticket;
-  assert.equal(tk.component.name, 'Drucker');
+  assert.equal(tk.components[0].name, 'Drucker');
   // Change
   let r = await bert('PATCH', `/api/tickets/${tk.key}`, { componentId: vpn.id });
-  assert.equal(r.body.ticket.component.name, 'VPN & Fernzugriff');
+  assert.equal(r.body.ticket.components[0].name, 'VPN & Fernzugriff');
   const ch = (await bert('GET', `/api/tickets/${tk.key}`)).body.ticket.activity.find((a) => a.action === 'changed' && a.field === 'component');
   assert.deepEqual([ch.oldValue, ch.newValue], ['Drucker', 'VPN & Fernzugriff']);
   assert.equal((await karl('PATCH', `/api/tickets/${tk.key}`, { componentId: printer.id })).status, 404, 'not his ticket');
@@ -108,19 +108,19 @@ test('Mail sender pattern decides; agents choose or change the component, histor
   assert.equal((await bert('PATCH', `/api/tickets/${tk.key}`, { componentId: heat.id })).status, 400);
   // Project move clears the old component, a new one of the target project can be set at the same time
   r = await bert('PATCH', `/api/tickets/${tk.key}`, { projectId: other.id });
-  assert.equal(r.body.ticket.component, null);
+  assert.deepEqual(r.body.ticket.components, []);
   tk = r.body.ticket;
   r = await bert('PATCH', `/api/tickets/${tk.id}`, { projectId: project.id, componentId: printer.id });
-  assert.equal(r.body.ticket.component.name, 'Drucker');
+  assert.equal(r.body.ticket.components[0].name, 'Drucker');
   r = await bert('PATCH', `/api/tickets/${tk.id}`, { componentId: null });
-  assert.equal(r.body.ticket.component, null);
+  assert.deepEqual(r.body.ticket.components, []);
 });
 
 test('List filter by component and report per component', async () => {
   const list = (await bert('GET', `/api/tickets?component=${vpn.id}`)).body.tickets;
-  assert.ok(list.length >= 2 && list.every((x) => x.component.id === vpn.id));
+  assert.ok(list.length >= 2 && list.every((x) => x.components.some((c) => c.id === vpn.id)));
   const none = (await bert('GET', '/api/tickets?component=none')).body.tickets;
-  assert.ok(none.length && none.every((x) => !x.component));
+  assert.ok(none.length && none.every((x) => !x.components.length));
   const rep = (await bert('GET', '/api/reports')).body.components;
   const row = rep.find((x) => x.componentId === vpn.id);
   assert.ok(row.total >= 2);
@@ -140,8 +140,8 @@ test('Examples: take over by key, existing names skipped; delete keeps tickets',
   assert.deepEqual(r.body.skipped, ['VPN & remote access'], 'already there under its German name');
   // Delete: tickets stay, field empty
   const tk = (await bert('POST', '/api/tickets', { title: 'Druckerproblem', projectId: p.id })).body.ticket;
-  assert.equal(tk.component.name, 'Drucker & Scanner');
-  const del = await admin('DELETE', `/api/components/${tk.component.id}`);
+  assert.equal(tk.components[0].name, 'Drucker & Scanner');
+  const del = await admin('DELETE', `/api/components/${tk.components[0].id}`);
   assert.equal(del.body.tickets, 1);
-  assert.equal((await bert('GET', `/api/tickets/${tk.key}`)).body.ticket.component, null);
+  assert.deepEqual((await bert('GET', `/api/tickets/${tk.key}`)).body.ticket.components, []);
 });
