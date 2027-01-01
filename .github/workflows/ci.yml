@@ -158,6 +158,9 @@ jobs:
           load: true
           tags: helfi-test:ci
           build-args: VERSION=0.0.0-ci
+          # Final stage always fresh: a cached "apk upgrade" layer keeps old Alpine packages, and the
+          # vulnerability check then complains about gaps every published image (built without cache) has closed
+          no-cache-filters: runtime
           cache-from: type=gha
           # Write the cache from main only (PRs cannot poison it)
           cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
